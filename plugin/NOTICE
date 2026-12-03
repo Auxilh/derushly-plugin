@@ -1,0 +1,15 @@
+Derushly
+Copyright 2026 Auxilh
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+packages/core/docker/Dockerfile derives from the Dockerfile of HyperFrames
+(https://github.com/heygen-com/hyperframes, Apache-2.0, Copyright 2026 HeyGen, Inc.).
+
+The plugin bundle (plugin/server/) and the editor page include third-party
+software; their licenses are in server/THIRD_PARTY_NOTICES.md (plugin) and
+ui-dist/THIRD_PARTY_NOTICES.md (@derushly/editor).
+
+The render image is built on the user's machine from the Dockerfile: it
+downloads Debian packages, Chromium and an FFmpeg build under their own
+licenses (FFmpeg: GPL). Derushly does not distribute them.

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "derushly",
+  "version": "0.1.1",
+  "description": "Edit and render HyperFrames videos from your agent: texts, scenes, audio, captions, correction notes, checks, snapshots, offline MP4 renders.",
+  "author": {
+    "name": "Auxilh",
+    "url": "https://github.com/Auxilh"
+  },
+  "homepage": "https://github.com/Auxilh/derushly-plugin",
+  "repository": "https://github.com/Auxilh/derushly-plugin",
+  "keywords": [
+    "video",
+    "hyperframes",
+    "mcp",
+    "editing",
+    "render"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./mcp.json",
+  "license": "Apache-2.0"
+}

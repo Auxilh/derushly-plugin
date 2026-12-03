@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "derushly": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/server/derushly-mcp.mjs"]
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "derushly",
+  "description": "Derushly: video editing tools for coding agents (HyperFrames).",
+  "owner": {
+    "name": "Auxilh",
+    "url": "https://github.com/Auxilh"
+  },
+  "plugins": [
+    {
+      "name": "derushly",
+      "source": "./plugin",
+      "description": "Edit and render HyperFrames videos from your agent (MCP server + skill)."
+    }
+  ]
+}
