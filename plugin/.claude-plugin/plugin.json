@@ -1,7 +1,7 @@
 {
   "name": "derushly",
   "displayName": "Derushly",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Edit and render HyperFrames videos from your agent: texts, scenes, audio, captions, correction notes, checks, snapshots, offline MP4 renders.",
   "author": {
     "name": "Auxilh",

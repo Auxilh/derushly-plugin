@@ -13,3 +13,15 @@ ui-dist/THIRD_PARTY_NOTICES.md (@derushly/editor).
 The render image is built on the user's machine from the Dockerfile: it
 downloads Debian packages, Chromium and an FFmpeg build under their own
 licenses (FFmpeg: GPL). Derushly does not distribute them.
+
+When FFmpeg is missing, Derushly downloads a static FFmpeg 6.1.1 build (GPL)
+published by the ffmpeg-static project (github.com/eugeneware/ffmpeg-static),
+checked against pinned SHA-256 digests, into its cache with its license.
+Derushly runs it as a separate program and does not distribute it.
+
+The free local voice is downloaded on first use, after the user agrees, into
+Derushly's cache, each file checked against a pinned digest: the Kokoro-82M
+model (Apache-2.0, onnx-community/Kokoro-82M-v1.0-ONNX on Hugging Face), ONNX
+Runtime (MIT, Microsoft) and eSpeak NG compiled to WebAssembly (the espeak-ng
+npm package, GPL-3.0-or-later). Derushly runs them in a separate program and
+does not distribute them.

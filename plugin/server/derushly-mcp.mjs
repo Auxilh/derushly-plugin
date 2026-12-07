@@ -1253,10 +1253,10 @@ var require_decode = __commonJS({
           this.state = EntityDecoderState.NumericDecimal;
           return this.stateNumericDecimal(str, offset);
         };
-        EntityDecoder2.prototype.addToNumericResult = function(str, start, end, base) {
+        EntityDecoder2.prototype.addToNumericResult = function(str, start, end, base2) {
           if (start !== end) {
             var digitCount = end - start;
-            this.result = this.result * Math.pow(base, digitCount) + parseInt(str.substr(start, digitCount), base);
+            this.result = this.result * Math.pow(base2, digitCount) + parseInt(str.substr(start, digitCount), base2);
             this.consumed += digitCount;
           }
         };
@@ -1996,10 +1996,10 @@ var require_lib4 = __commonJS({
       if (!opts.xmlMode && foreignElements.has(elem.name)) {
         opts = __assign(__assign({}, opts), { xmlMode: "foreign" });
       }
-      var tag = "<".concat(elem.name);
+      var tag2 = "<".concat(elem.name);
       var attribs = formatAttributes(elem.attribs, opts);
       if (attribs) {
-        tag += " ".concat(attribs);
+        tag2 += " ".concat(attribs);
       }
       if (elem.children.length === 0 && (opts.xmlMode ? (
         // In XML mode or foreign mode, and user hasn't explicitly turned off self-closing tags
@@ -2009,18 +2009,18 @@ var require_lib4 = __commonJS({
         opts.selfClosingTags && singleTag.has(elem.name)
       ))) {
         if (!opts.xmlMode)
-          tag += " ";
-        tag += "/>";
+          tag2 += " ";
+        tag2 += "/>";
       } else {
-        tag += ">";
+        tag2 += ">";
         if (elem.children.length > 0) {
-          tag += render2(elem.children, opts);
+          tag2 += render2(elem.children, opts);
         }
         if (opts.xmlMode || !singleTag.has(elem.name)) {
-          tag += "</".concat(elem.name, ">");
+          tag2 += "</".concat(elem.name, ">");
         }
       }
-      return tag;
+      return tag2;
     }
     function renderDirective(elem) {
       return "<".concat(elem.data, ">");
@@ -3763,10 +3763,10 @@ var require_lib6 = __commonJS({
       return (0, compile_js_1.compile)((0, parse_js_1.parse)(formula));
     }
     exports.default = nthCheck;
-    function sequence(formula) {
+    function sequence2(formula) {
       return (0, compile_js_1.generate)((0, parse_js_1.parse)(formula));
     }
-    exports.sequence = sequence;
+    exports.sequence = sequence2;
   }
 });
 
@@ -4259,7 +4259,7 @@ var require_general = __commonJS({
           if (!options.xmlMode || options.lowerCaseTags) {
             name_1 = name_1.toLowerCase();
           }
-          return function tag(elem) {
+          return function tag2(elem) {
             return adapter.getName(elem) === name_1 && next(elem);
           };
         }
@@ -4737,23 +4737,23 @@ var require_void_tag = __commonJS({
       constructor(addClosingSlash = false, tags) {
         this.addClosingSlash = addClosingSlash;
         if (Array.isArray(tags)) {
-          this.voidTags = tags.reduce((set2, tag) => {
-            return set2.add(tag.toLowerCase()).add(tag.toUpperCase()).add(tag);
+          this.voidTags = tags.reduce((set2, tag2) => {
+            return set2.add(tag2.toLowerCase()).add(tag2.toUpperCase()).add(tag2);
           }, /* @__PURE__ */ new Set());
         } else {
-          this.voidTags = ["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"].reduce((set2, tag) => {
-            return set2.add(tag.toLowerCase()).add(tag.toUpperCase()).add(tag);
+          this.voidTags = ["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"].reduce((set2, tag2) => {
+            return set2.add(tag2.toLowerCase()).add(tag2.toUpperCase()).add(tag2);
           }, /* @__PURE__ */ new Set());
         }
       }
-      formatNode(tag, attrs, innerHTML) {
+      formatNode(tag2, attrs, innerHTML) {
         const addClosingSlash = this.addClosingSlash;
         const closingSpace = addClosingSlash && attrs && !attrs.endsWith(" ") ? " " : "";
         const closingSlash = addClosingSlash ? `${closingSpace}/` : "";
-        return this.isVoidElement(tag.toLowerCase()) ? `<${tag}${attrs}${closingSlash}>` : `<${tag}${attrs}>${innerHTML}</${tag}>`;
+        return this.isVoidElement(tag2.toLowerCase()) ? `<${tag2}${attrs}${closingSlash}>` : `<${tag2}${attrs}>${innerHTML}</${tag2}>`;
       }
-      isVoidElement(tag) {
-        return this.voidTags.has(tag);
+      isVoidElement(tag2) {
+        return this.voidTags.has(tag2);
       }
     };
     exports.default = VoidTag;
@@ -5104,10 +5104,10 @@ var require_html = __commonJS({
         }).join("\n").replace(/\s+$/, "");
       }
       toString() {
-        const tag = this.rawTagName;
-        if (tag) {
+        const tag2 = this.rawTagName;
+        if (tag2) {
           const attrs = this.rawAttrs ? ` ${this.rawAttrs}` : "";
-          return this.voidTag.formatNode(tag, attrs, this.innerHTML);
+          return this.voidTag.formatNode(tag2, attrs, this.innerHTML);
         }
         return this.innerHTML;
       }
@@ -5734,11 +5734,11 @@ var require_html = __commonJS({
       const element_names = Object.keys(elements);
       const kBlockTextElements = element_names.map((it) => new RegExp(`^${it}$`, "i"));
       const kIgnoreElements = element_names.filter((it) => Boolean(elements[it])).map((it) => new RegExp(`^${it}$`, "i"));
-      function element_should_be_ignore(tag) {
-        return kIgnoreElements.some((it) => it.test(tag));
+      function element_should_be_ignore(tag2) {
+        return kIgnoreElements.some((it) => it.test(tag2));
       }
-      function is_block_text_element(tag) {
-        return kBlockTextElements.some((it) => it.test(tag));
+      function is_block_text_element(tag2) {
+        return kBlockTextElements.some((it) => it.test(tag2));
       }
       const createRange = (startPos, endPos) => [startPos - frameFlagOffset, endPos - frameFlagOffset];
       const root = new HTMLElement(null, {}, "", null, [0, data.length], voidTag, options);
@@ -8936,7 +8936,7 @@ var require_compile3 = __commonJS({
       const schOrFunc = root.refs[ref];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve8.call(this, root, ref);
+      let _sch = resolve9.call(this, root, ref);
       if (_sch === void 0) {
         const schema = (_a3 = root.localRefs) === null || _a3 === void 0 ? void 0 : _a3[ref];
         const { schemaId } = this.opts;
@@ -8963,7 +8963,7 @@ var require_compile3 = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve8(root, ref) {
+    function resolve9(root, ref) {
       let sch;
       while (typeof (sch = this.refs[ref]) == "string")
         ref = sch;
@@ -9827,7 +9827,7 @@ var require_fast_uri = __commonJS({
       }
       return uri;
     }
-    function resolve8(baseURI, relativeURI, options) {
+    function resolve9(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
       const {
         parsed: baseParsed,
@@ -9863,10 +9863,10 @@ var require_fast_uri = __commonJS({
       schemelessOptions.skipEscape = true;
       return serialize(resolved, schemelessOptions);
     }
-    function resolveComponent(base, relative6, options, skipNormalization) {
+    function resolveComponent(base2, relative6, options, skipNormalization) {
       const target = {};
       if (!skipNormalization) {
-        base = parse5(serialize(base, options), options);
+        base2 = parse5(serialize(base2, options), options);
         relative6 = parse5(serialize(relative6, options), options);
       }
       options = options || {};
@@ -9886,33 +9886,33 @@ var require_fast_uri = __commonJS({
           target.query = relative6.query;
         } else {
           if (!relative6.path) {
-            target.path = base.path;
+            target.path = base2.path;
             if (relative6.query !== void 0) {
               target.query = relative6.query;
             } else {
-              target.query = base.query;
+              target.query = base2.query;
             }
           } else {
             if (relative6.path[0] === "/") {
               target.path = removeDotSegments(relative6.path);
             } else {
-              const baseHasAuthority = base.userinfo !== void 0 || base.host !== void 0 || base.port !== void 0;
-              if (baseHasAuthority && !base.path) {
+              const baseHasAuthority = base2.userinfo !== void 0 || base2.host !== void 0 || base2.port !== void 0;
+              if (baseHasAuthority && !base2.path) {
                 target.path = "/" + relative6.path;
-              } else if (!base.path) {
+              } else if (!base2.path) {
                 target.path = relative6.path;
               } else {
-                target.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative6.path;
+                target.path = base2.path.slice(0, base2.path.lastIndexOf("/") + 1) + relative6.path;
               }
-              target.path = base.scheme === void 0 && !baseHasAuthority && target.path[0] !== "/" ? removeDotSegmentsRelative(target.path) : removeDotSegments(target.path);
+              target.path = base2.scheme === void 0 && !baseHasAuthority && target.path[0] !== "/" ? removeDotSegmentsRelative(target.path) : removeDotSegments(target.path);
             }
             target.query = relative6.query;
           }
-          target.userinfo = base.userinfo;
-          target.host = base.host;
-          target.port = base.port;
+          target.userinfo = base2.userinfo;
+          target.host = base2.host;
+          target.port = base2.port;
         }
-        target.scheme = base.scheme;
+        target.scheme = base2.scheme;
       }
       target.fragment = relative6.fragment;
       return target;
@@ -10218,7 +10218,7 @@ var require_fast_uri = __commonJS({
     var fastUri = {
       SCHEMES,
       normalize,
-      resolve: resolve8,
+      resolve: resolve9,
       resolveComponent,
       equal,
       serialize,
@@ -12570,7 +12570,7 @@ var require_discriminator = __commonJS({
     var util_1 = require_util();
     var error62 = {
       message: ({ params: { discrError, tagName } }) => discrError === types_1.DiscrError.Tag ? `tag "${tagName}" must be string` : `value of tag "${tagName}" must be in oneOf`,
-      params: ({ params: { discrError, tag, tagName } }) => (0, codegen_1._)`{error: ${discrError}, tag: ${tagName}, tagValue: ${tag}}`
+      params: ({ params: { discrError, tag: tag2, tagName } }) => (0, codegen_1._)`{error: ${discrError}, tag: ${tagName}, tagValue: ${tag2}}`
     };
     var def = {
       keyword: "discriminator",
@@ -12591,18 +12591,18 @@ var require_discriminator = __commonJS({
         if (!oneOf)
           throw new Error("discriminator: requires oneOf keyword");
         const valid = gen.let("valid", false);
-        const tag = gen.const("tag", (0, codegen_1._)`${data}${(0, codegen_1.getProperty)(tagName)}`);
-        gen.if((0, codegen_1._)`typeof ${tag} == "string"`, () => validateMapping(), () => cxt.error(false, { discrError: types_1.DiscrError.Tag, tag, tagName }));
+        const tag2 = gen.const("tag", (0, codegen_1._)`${data}${(0, codegen_1.getProperty)(tagName)}`);
+        gen.if((0, codegen_1._)`typeof ${tag2} == "string"`, () => validateMapping(), () => cxt.error(false, { discrError: types_1.DiscrError.Tag, tag: tag2, tagName }));
         cxt.ok(valid);
         function validateMapping() {
           const mapping = getMapping();
           gen.if(false);
           for (const tagValue in mapping) {
-            gen.elseIf((0, codegen_1._)`${tag} === ${tagValue}`);
+            gen.elseIf((0, codegen_1._)`${tag2} === ${tagValue}`);
             gen.assign(valid, applyTagSchema(mapping[tagValue]));
           }
           gen.else();
-          cxt.error(false, { discrError: types_1.DiscrError.Mapping, tag, tagName });
+          cxt.error(false, { discrError: types_1.DiscrError.Mapping, tag: tag2, tagName });
           gen.endIf();
         }
         function applyTagSchema(schemaProp) {
@@ -15203,10 +15203,10 @@ function nanoidOfLength(length) {
 var duration = /^P(?:(\d+W)|(?!.*W)(?=\d|T\d)(\d+Y)?(\d+M)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+([.,]\d+)?S)?)?)$/;
 var extendedDuration = /^[-+]?P(?!$)(?:(?:[-+]?\d+Y)|(?:[-+]?\d+[.,]\d+Y$))?(?:(?:[-+]?\d+M)|(?:[-+]?\d+[.,]\d+M$))?(?:(?:[-+]?\d+W)|(?:[-+]?\d+[.,]\d+W$))?(?:(?:[-+]?\d+D)|(?:[-+]?\d+[.,]\d+D$))?(?:T(?=[\d+-])(?:(?:[-+]?\d+H)|(?:[-+]?\d+[.,]\d+H$))?(?:(?:[-+]?\d+M)|(?:[-+]?\d+[.,]\d+M$))?(?:[-+]?\d+(?:[.,]\d+)?S)?)??$/;
 var guid = /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$/;
-var uuid = (version4) => {
-  if (!version4)
+var uuid = (version3) => {
+  if (!version3)
     return /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/;
-  return new RegExp(`^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-${version4}[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`);
+  return new RegExp(`^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-${version3}[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`);
 };
 var uuid4 = /* @__PURE__ */ uuid(4);
 var uuid6 = /* @__PURE__ */ uuid(6);
@@ -16722,7 +16722,7 @@ function handleCatchall(proms, input2, payload, ctx, def, inst, abortEarly) {
     }
     const r2 = _catchall.run({ value: input2[key], issues: [] }, ctx);
     if (r2 instanceof Promise) {
-      proms.push(r2.then((r3) => handlePropertyResult(r3, payload, key, input2, optin, optout)));
+      proms.push(r2.then((r4) => handlePropertyResult(r4, payload, key, input2, optin, optout)));
     } else {
       handlePropertyResult(r2, payload, key, input2, optin, optout);
     }
@@ -16762,14 +16762,14 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     const shape = zod.def.shape;
     const propValues = {};
     for (const key in shape) {
-      const field = shape[key]._zod;
-      if (field.values) {
+      const field2 = shape[key]._zod;
+      if (field2.values) {
         if (!Object.prototype.hasOwnProperty.call(propValues, key)) {
           assignProp(propValues, key, /* @__PURE__ */ new Set());
         }
-        for (const v of field.values)
+        for (const v of field2.values)
           propValues[key].add(v);
-        if (field.optin !== void 0)
+        if (field2.optin !== void 0)
           propValues[key].add(void 0);
       }
     }
@@ -16810,7 +16810,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
       const optout = el._zod.optout;
       const r2 = el._zod.run({ value: input2[key], issues: [] }, ctx);
       if (r2 instanceof Promise) {
-        proms.push(r2.then((r3) => handlePropertyResult(r3, payload, key, input2, optin, optout)));
+        proms.push(r2.then((r4) => handlePropertyResult(r4, payload, key, input2, optin, optout)));
       } else {
         handlePropertyResult(r2, payload, key, input2, optin, optout);
       }
@@ -18237,7 +18237,7 @@ var $ZodCustom = /* @__PURE__ */ $constructor("$ZodCustom", (inst, def) => {
     const input2 = payload.value;
     const r2 = def.fn(input2);
     if (r2 instanceof Promise) {
-      return r2.then((r3) => handleRefineResult(r3, payload, input2, inst));
+      return r2.then((r4) => handleRefineResult(r4, payload, input2, inst));
     }
     handleRefineResult(r2, payload, input2, inst);
     return;
@@ -18280,17 +18280,17 @@ var recursive = /* @__PURE__ */ new WeakMap();
 var NONE = 0;
 var ASSUMED = 1;
 var PROVEN = 2;
-function isRecursive(inst, stack, resolve8) {
-  const cached2 = recursive.get(inst);
-  if (cached2 !== void 0)
-    return cached2 ? PROVEN : NONE;
+function isRecursive(inst, stack, resolve9) {
+  const cached3 = recursive.get(inst);
+  if (cached3 !== void 0)
+    return cached3 ? PROVEN : NONE;
   if (stack.has(inst))
     return PROVEN;
   stack.add(inst);
   let result = NONE;
   const check3 = (child) => {
     if (result !== PROVEN && child?._zod) {
-      const answer = isRecursive(child, stack, resolve8);
+      const answer = isRecursive(child, stack, resolve9);
       if (answer > result)
         result = answer;
     }
@@ -18301,7 +18301,7 @@ function isRecursive(inst, stack, resolve8) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
       if (spread && !desc.enumerable)
         continue;
-      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve8) : NONE;
+      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve9) : NONE;
       if (child > answer)
         answer = child;
     }
@@ -18365,7 +18365,7 @@ function isRecursive(inst, stack, resolve8) {
       break;
     // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
     case "lazy": {
-      const inner = def._cachedInner ?? (resolve8 ? inst._zod.innerType : void 0);
+      const inner = def._cachedInner ?? (resolve9 ? inst._zod.innerType : void 0);
       merge2(inner ? isRecursive(inner, stack, false) : ASSUMED);
       break;
     }
@@ -18445,14 +18445,14 @@ var memo = {
     var _a3;
     (_a3 = inst._zod).deferred ?? (_a3.deferred = []);
     inst._zod.deferred.push(() => {
-      const base = inst._zod.parse;
+      const base2 = inst._zod.parse;
       const wrapped = (payload, ctx) => {
         if (ctx.direction !== "backward" && isBackEdge(ctx, payload.value))
           throw new $ZodCyclicError();
-        return base(payload, ctx);
+        return base2(payload, ctx);
       };
       inst._zod.parse = wrapped;
-      if (inst._zod.run === base)
+      if (inst._zod.run === base2)
         inst._zod.run = wrapped;
     });
   },
@@ -18464,15 +18464,15 @@ var memo = {
     let lastBucket;
     (_a3 = inst._zod).deferred ?? (_a3.deferred = []);
     inst._zod.deferred.push(() => {
-      const base = inst._zod.parse;
+      const base2 = inst._zod.parse;
       const wrapped = (payload, ctx) => {
         if (isRecursiveInst === void 0) {
           const walked = isRecursive(inst, /* @__PURE__ */ new Set(), false);
           if (walked === NONE) {
-            inst._zod.parse = base;
+            inst._zod.parse = base2;
             if (inst._zod.run === wrapped)
-              inst._zod.run = base;
-            return base(payload, ctx);
+              inst._zod.run = base2;
+            return base2(payload, ctx);
           }
           if (walked === PROVEN || rechecked)
             isRecursiveInst = true;
@@ -18481,7 +18481,7 @@ var memo = {
         }
         const input2 = payload.value;
         if (!isRef(input2))
-          return base(payload, ctx);
+          return base2(payload, ctx);
         let state = ctx[STATE];
         if (!state) {
           state = { buckets: /* @__PURE__ */ new WeakMap(), backEdges: void 0 };
@@ -18510,7 +18510,7 @@ var memo = {
         }
         handoff = bucket;
         const depth = open.length;
-        const result = base(payload, ctx);
+        const result = base2(payload, ctx);
         handoff = void 0;
         const entry = open.length > depth ? open.pop() : void 0;
         if (result instanceof Promise) {
@@ -18525,7 +18525,7 @@ var memo = {
         return result;
       };
       inst._zod.parse = wrapped;
-      if (inst._zod.run === base)
+      if (inst._zod.run === base2)
         inst._zod.run = wrapped;
     });
   }
@@ -26181,9 +26181,9 @@ function compileValidator(schema, parser) {
 function compile(schema, options) {
   try {
     const parser = compileFn(schema);
-    const clone3 = withParser(schema, parser);
-    clone3._zod.bag.validator = compileValidator(schema, parser);
-    return clone3;
+    const clone4 = withParser(schema, parser);
+    clone4._zod.bag.validator = compileValidator(schema, parser);
+    return clone4;
   } catch (err) {
     if (options?.strict)
       throw err;
@@ -26194,7 +26194,7 @@ function withParser(schema, parser) {
   if (isRecursiveSchema(schema)) {
     throw new ZodCompileUnsupportedError("a schema whose subtree contains a reference cycle");
   }
-  const clone3 = clone(schema);
+  const clone4 = clone(schema);
   const liveRun = schema._zod.run;
   const originalRun = liveRun.__originalRun ?? liveRun;
   const wrapped = (payload, ctx) => {
@@ -26214,12 +26214,12 @@ function withParser(schema, parser) {
     return originalRun(payload, ctx);
   };
   wrapped.__originalRun = originalRun;
-  clone3._zod.bag.fallbackRun = originalRun;
-  clone3._zod.bag.validator = parser;
-  clone3._zod.run = wrapped;
+  clone4._zod.bag.fallbackRun = originalRun;
+  clone4._zod.bag.validator = parser;
+  clone4._zod.run = wrapped;
   if (!liveRun.__originalRun)
-    installCompiledUserMethods(clone3, schema, parser);
-  return clone3;
+    installCompiledUserMethods(clone4, schema, parser);
+  return clone4;
 }
 function installCompiledUserMethods(target, source, parser) {
   const targetAny = target;
@@ -29707,8 +29707,8 @@ var objectProcessor = (schema, ctx, _json, params) => {
   }
   const requiredKeys = [];
   for (const key of Object.keys(shape)) {
-    const field = def.shape[key];
-    if (ctx.io === "input" ? inputOptin(field) === void 0 : field._zod.optout === void 0) {
+    const field2 = def.shape[key];
+    if (ctx.io === "input" ? inputOptin(field2) === void 0 : field2._zod.optout === void 0) {
       requiredKeys.push(key);
     }
   }
@@ -32695,10 +32695,10 @@ function fromJSONSchema(schema, params) {
   } catch {
     throw new Error("fromJSONSchema input is not valid JSON (possibly cyclic); use $defs/$ref for recursive schemas");
   }
-  const version4 = detectVersion(normalized, params?.defaultTarget);
+  const version3 = detectVersion(normalized, params?.defaultTarget);
   const defs = normalized.$defs || normalized.definitions || {};
   const ctx = {
-    version: version4,
+    version: version3,
     defs,
     refs: /* @__PURE__ */ new Map(),
     processing: /* @__PURE__ */ new Set(),
@@ -32715,21 +32715,21 @@ function visit(schema, fnOrHandlers) {
     const h = fnOrHandlers[node2._zod.def.type];
     return h ? h(node2, rewritten) : node2;
   };
-  const cache = /* @__PURE__ */ new Map();
+  const cache2 = /* @__PURE__ */ new Map();
   function run2(s2) {
-    const cached2 = cache.get(s2);
-    if (cached2 === RESOLVING) {
+    const cached3 = cache2.get(s2);
+    if (cached3 === RESOLVING) {
       return new $ZodLazy({
         type: "lazy",
-        getter: () => cache.get(s2)
+        getter: () => cache2.get(s2)
       });
     }
-    if (cached2 !== void 0)
-      return cached2;
-    cache.set(s2, RESOLVING);
+    if (cached3 !== void 0)
+      return cached3;
+    cache2.set(s2, RESOLVING);
     const inner = mapInner(s2);
     const mapped = fn(inner, inner !== s2);
-    cache.set(s2, mapped);
+    cache2.set(s2, mapped);
     return mapped;
   }
   function mapInner(s2) {
@@ -34554,21 +34554,21 @@ var StdioServerTransport = class {
     this.onclose?.();
   }
   send(message) {
-    return new Promise((resolve8) => {
+    return new Promise((resolve9) => {
       const json2 = serializeMessage(message);
       if (this._stdout.write(json2)) {
-        resolve8();
+        resolve9();
       } else {
-        this._stdout.once("drain", resolve8);
+        this._stdout.once("drain", resolve9);
       }
     });
   }
 };
 
 // packages/mcp/dist/server.js
-import { spawn as spawn3, spawnSync as spawnSync9 } from "node:child_process";
-import { existsSync as existsSync20, readdirSync as readdirSync7, readFileSync as readFileSync14, realpathSync as realpathSync2, statSync as statSync7 } from "node:fs";
-import { dirname as dirname5, isAbsolute as isAbsolute4, join as join18, relative as relative5, resolve as resolve7 } from "node:path";
+import { spawn as spawn4, spawnSync as spawnSync10 } from "node:child_process";
+import { existsSync as existsSync25, readdirSync as readdirSync8, readFileSync as readFileSync17, realpathSync as realpathSync3, statSync as statSync9 } from "node:fs";
+import { dirname as dirname6, isAbsolute as isAbsolute4, join as join25, relative as relative5, resolve as resolve8 } from "node:path";
 import { fileURLToPath as fileURLToPath3, pathToFileURL as pathToFileURL2 } from "node:url";
 
 // packages/core/dist/types.js
@@ -34854,10 +34854,10 @@ function checkPaths(dir, p, captions) {
   }
 }
 function loadKits(dir) {
-  const base = join2(dir, BRANDS_DIR);
-  if (!existsSync2(base))
+  const base2 = join2(dir, BRANDS_DIR);
+  if (!existsSync2(base2))
     return [];
-  return readdirSync(base, { withFileTypes: true }).filter((e) => e.isDirectory() && existsSync2(join2(base, e.name, "kit.json"))).map((e) => ({ ...readJson(dir, `${BRANDS_DIR}/${e.name}/kit.json`), id: e.name })).sort((a, b) => a.id.localeCompare(b.id));
+  return readdirSync(base2, { withFileTypes: true }).filter((e) => e.isDirectory() && existsSync2(join2(base2, e.name, "kit.json"))).map((e) => ({ ...readJson(dir, `${BRANDS_DIR}/${e.name}/kit.json`), id: e.name })).sort((a, b) => a.id.localeCompare(b.id));
 }
 function writeState(dir, s2) {
   writeJson(dir, FILES.project, s2.project);
@@ -34910,17 +34910,164 @@ function migrate01(dir) {
 }
 
 // packages/core/dist/ops/brand.js
-import { copyFileSync, existsSync as existsSync7, mkdirSync as mkdirSync4, rmSync as rmSync3, statSync as statSync2 } from "node:fs";
-import { basename as basename2, extname as extname2, isAbsolute as isAbsolute2, join as join7, relative as relative2, resolve as resolve2 } from "node:path";
+import { copyFileSync, existsSync as existsSync8, mkdirSync as mkdirSync5, rmSync as rmSync4, statSync as statSync2 } from "node:fs";
+import { basename as basename2, extname as extname2, isAbsolute as isAbsolute2, join as join9, relative as relative2, resolve as resolve2 } from "node:path";
 
 // packages/core/dist/media.js
+import { spawnSync as spawnSync2 } from "node:child_process";
+import { closeSync, existsSync as existsSync7, openSync, readdirSync as readdirSync2, readFileSync as readFileSync5, readSync, statSync } from "node:fs";
+import { extname, join as join8 } from "node:path";
+
+// packages/core/dist/engine/ffmpeg.js
 import { spawnSync } from "node:child_process";
-import { closeSync, existsSync as existsSync6, openSync, readdirSync as readdirSync2, readFileSync as readFileSync5, readSync, statSync } from "node:fs";
-import { extname, join as join6 } from "node:path";
+import { createHash } from "node:crypto";
+import { chmodSync, existsSync as existsSync3, mkdirSync as mkdirSync2, renameSync as renameSync2, rmSync as rmSync2, writeFileSync as writeFileSync2 } from "node:fs";
+import { join as join4 } from "node:path";
+import { gunzipSync } from "node:zlib";
+
+// packages/core/dist/engine/home.js
+import { homedir } from "node:os";
+import { join as join3 } from "node:path";
+function derushlyHome() {
+  if (process.env.DERUSHLY_HOME)
+    return process.env.DERUSHLY_HOME;
+  if (process.platform === "win32" && process.env.LOCALAPPDATA)
+    return join3(process.env.LOCALAPPDATA, "derushly");
+  return join3(process.env.XDG_CACHE_HOME || join3(homedir(), ".cache"), "derushly");
+}
+
+// packages/core/dist/engine/ffmpeg.js
+var FFMPEG_RELEASE = "b6.1.1";
+var SOURCE = `https://github.com/eugeneware/ffmpeg-static/releases/download/${FFMPEG_RELEASE}`;
+var DIGESTS = {
+  "win32-x64": {
+    ffmpeg: "8883a3dffbd0a16cf4ef95206ea05283f78908dbfb118f73c83f4951dcc06d77",
+    ffprobe: "f309e6223ad89d2fe54bccd420a7709b66fd27540674e92309578ed491a43c8d",
+    license: "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+  },
+  "darwin-x64": {
+    ffmpeg: "929b375c1182d956c51f7ac25e0b2b0411fb01f6f407aa15c9758efeb4242106",
+    ffprobe: "d4da574d6e2e197bd259b47d69cf262df9e312af24ad960444f6d806d3d4c186",
+    license: "2e1d16c72fd74e12063776371da757322f8b77589386532f4fd8634bde7de1af"
+  },
+  "darwin-arm64": {
+    ffmpeg: "8923876afa8db5585022d7860ec7e589af192f441c56793971276d450ed3bbfa",
+    ffprobe: "d986a8ec7b030899fe66a8a288ed809a3543338705a3ce178cfb85869c5d80be",
+    license: "cb48bf09a11f5fb576cddb0431c8f5ed0a60157a9ec942adffc13907cbe083f2"
+  },
+  "linux-x64": {
+    ffmpeg: "bfe8a8fc511530457b528c48d77b5737527b504a3797a9bc4866aeca69c2dffa",
+    ffprobe: "25d9b6ccb05e3d9de9e04e31e2506d8dd7f9f0418981965ac6df12e8d3afd067",
+    license: "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+  },
+  "linux-arm64": {
+    ffmpeg: "754a678672298bc68156adff58aa7385a592c2b30b1d0ae8750c45c915c4bac0",
+    ffprobe: "2ab6aba60ee84412dff9188720703376cb4e7aaf7e0b5e43aa8249f2acae5bf8",
+    license: "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+  }
+};
+var FFMPEG_DOWNLOAD_MB = 60;
+var platform = () => `${process.platform}-${process.arch}`;
+var ffmpegDir = () => join4(derushlyHome(), "ffmpeg", FFMPEG_RELEASE);
+var cached2 = (name) => join4(ffmpegDir(), process.platform === "win32" ? `${name}.exe` : name);
+function ffmpegPath() {
+  if (process.env.DERUSHLY_FFMPEG)
+    return process.env.DERUSHLY_FFMPEG;
+  return existsSync3(cached2("ffmpeg")) ? cached2("ffmpeg") : "ffmpeg";
+}
+function ffprobePath() {
+  if (process.env.DERUSHLY_FFPROBE || process.env.HYPERFRAMES_FFPROBE_PATH)
+    return process.env.DERUSHLY_FFPROBE || process.env.HYPERFRAMES_FFPROBE_PATH;
+  return existsSync3(cached2("ffprobe")) ? cached2("ffprobe") : "ffprobe";
+}
+function toolVersion(cmd) {
+  const r2 = spawnSync(cmd, ["-version"], { encoding: "utf8", windowsHide: true, timeout: 15e3 });
+  return r2.status === 0 ? (r2.stdout || r2.stderr).split("\n")[0].trim() : null;
+}
+var ffmpegReady = () => toolVersion(ffmpegPath()) !== null && toolVersion(ffprobePath()) !== null;
+function ffmpegEnv() {
+  const env = {};
+  const ffmpeg = ffmpegPath();
+  const ffprobe = ffprobePath();
+  if (ffmpeg !== "ffmpeg")
+    env.HYPERFRAMES_FFMPEG_PATH = ffmpeg;
+  if (ffprobe !== "ffprobe")
+    env.HYPERFRAMES_FFPROBE_PATH = ffprobe;
+  return env;
+}
+var FFMPEG_HINT = "check the network, or install FFmpeg yourself and set DERUSHLY_FFMPEG / DERUSHLY_FFPROBE";
+var download = (url2, sha256, onBytes, signal) => downloadChecked(url2, sha256, { onBytes, hint: FFMPEG_HINT, ...signal ? { signal } : {} });
+async function downloadChecked(url2, digest, opts = {}) {
+  const signal = opts.signal;
+  const onBytes = opts.onBytes ?? (() => {
+  });
+  const npm = digest.match(/^(sha512|sha384|sha256)-(.+)$/);
+  let res;
+  try {
+    res = await fetch(url2, { redirect: "follow", ...signal ? { signal } : {} });
+  } catch (e) {
+    throw new DerushlyError("engine", `could not download ${url2} (${e.message}): ${opts.hint ?? "check the network"}`);
+  }
+  if (!res.ok || !res.body)
+    throw new DerushlyError("engine", `could not download ${url2}: HTTP ${res.status}`);
+  const chunks = [];
+  const hash2 = createHash(npm ? npm[1] : "sha256");
+  for await (const chunk of res.body) {
+    const b = Buffer.from(chunk);
+    chunks.push(b);
+    hash2.update(b);
+    onBytes(b.length);
+  }
+  const got = hash2.digest(npm ? "base64" : "hex");
+  if (got !== (npm ? npm[2] : digest))
+    throw new DerushlyError("engine", `${url2}: the file does not match its expected digest (${got}): nothing was installed`);
+  return Buffer.concat(chunks);
+}
+async function installFfmpeg(opts = {}) {
+  const digests = DIGESTS[platform()];
+  if (!digests)
+    throw new DerushlyError("not_found", `no FFmpeg build for ${platform()}: install FFmpeg yourself (it includes ffprobe), or set DERUSHLY_FFMPEG and DERUSHLY_FFPROBE`);
+  const dir = ffmpegDir();
+  mkdirSync2(dir, { recursive: true });
+  const names = ["ffmpeg", "ffprobe"];
+  const sizes = {
+    "win32-x64": 59102951,
+    "darwin-x64": 50535869,
+    "darwin-arm64": 38453275,
+    "linux-x64": 58631825,
+    "linux-arm64": 51062264
+  };
+  const total = sizes[platform()] ?? 0;
+  let received = 0;
+  const tick = (n2) => {
+    received += n2;
+    opts.onProgress?.(received, Math.max(total, received));
+  };
+  opts.onProgress?.(0, total);
+  const installed = [];
+  for (const name of names) {
+    const gz = await download(`${SOURCE}/${name}-${platform()}.gz`, digests[name], tick, opts.signal);
+    const target = cached2(name);
+    const tmp = `${target}.download`;
+    rmSync2(tmp, { force: true });
+    writeFileSync2(tmp, gunzipSync(gz));
+    if (process.platform !== "win32")
+      chmodSync(tmp, 493);
+    renameSync2(tmp, target);
+    installed.push(target);
+  }
+  const license = await download(`${SOURCE}/${platform()}.LICENSE`, digests.license, () => {
+  }, opts.signal);
+  writeFileSync2(join4(dir, "LICENSE.txt"), license);
+  writeFileSync2(join4(dir, "README.txt"), `FFmpeg ${FFMPEG_RELEASE.slice(1)} static build (${platform()}), from ${SOURCE}.
+FFmpeg is free software under the GPL (see LICENSE.txt); source: https://ffmpeg.org. Derushly runs it as a separate program.
+`);
+  return installed;
+}
 
 // packages/core/dist/project/store.js
-import { appendFileSync as appendFileSync2, existsSync as existsSync5, mkdirSync as mkdirSync3, readFileSync as readFileSync4, rmSync as rmSync2 } from "node:fs";
-import { join as join5 } from "node:path";
+import { appendFileSync as appendFileSync2, existsSync as existsSync6, mkdirSync as mkdirSync4, readFileSync as readFileSync4, rmSync as rmSync3 } from "node:fs";
+import { join as join7 } from "node:path";
 
 // packages/core/dist/context.js
 import { AsyncLocalStorage } from "node:async_hooks";
@@ -34929,9 +35076,200 @@ var context = () => store.getStore() ?? {};
 
 // packages/core/dist/hyperframes/build.js
 var import_node_html_parser2 = __toESM(require_dist(), 1);
-import { createHash } from "node:crypto";
-import { existsSync as existsSync4, readFileSync as readFileSync3, writeFileSync as writeFileSync3 } from "node:fs";
-import { join as join4 } from "node:path";
+import { createHash as createHash2 } from "node:crypto";
+import { existsSync as existsSync5, readFileSync as readFileSync3 } from "node:fs";
+import { join as join6 } from "node:path";
+
+// packages/core/dist/project/languages.js
+var RTL = /* @__PURE__ */ new Set(["ar", "he", "iw", "fa", "ur", "ps", "sd", "ug", "yi", "dv", "ckb", "syr", "arc", "ku-arab"]);
+var LANGUAGE_ID = /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/;
+function directionOf(id) {
+  if (!id)
+    return "ltr";
+  const code = id.toLowerCase();
+  return RTL.has(code) || RTL.has(code.split("-")[0]) || /-arab$/.test(code) || /-hebr$/.test(code) ? "rtl" : "ltr";
+}
+var mainLanguageId = (p) => p.language ?? "main";
+var dirOf = (p, l) => l ? l.dir ?? directionOf(l.id) : p.dir ?? directionOf(p.language);
+var clone2 = (x) => JSON.parse(JSON.stringify(x));
+function applyLanguage(s2, l) {
+  const out = clone2(s2);
+  for (const sc of out.project.scenes) {
+    const t2 = l.texts?.[sc.id];
+    if (t2)
+      sc.params = { ...sc.params ?? {}, ...clone2(t2) };
+  }
+  for (const a of out.project.audio) {
+    const swap = l.audio?.[a.id];
+    if (!swap)
+      continue;
+    a.src = swap.src;
+    a.duration = swap.duration;
+    if (swap.mediaStart !== void 0)
+      a.mediaStart = swap.mediaStart;
+    else
+      delete a.mediaStart;
+    for (const k of ["fadeIn", "fadeOut"])
+      if ((a[k] ?? 0) > a.duration)
+        a[k] = a.duration;
+  }
+  if (out.captions)
+    out.captions.cues = clone2(l.captions ?? []);
+  out.project.language = l.id;
+  out.project.dir = dirOf(s2.project, l);
+  delete out.project.languages;
+  return out;
+}
+function pruneLanguages(p) {
+  for (const l of p.languages ?? []) {
+    if (l.texts) {
+      for (const [sid, values] of Object.entries(l.texts)) {
+        const sc = p.scenes.find((x) => x.id === sid && !x.media);
+        const declared = new Set((sc?.variables ?? []).map((v) => v.id));
+        for (const k of Object.keys(values))
+          if (!declared.has(k))
+            delete values[k];
+        if (!sc || !Object.keys(values).length)
+          delete l.texts[sid];
+      }
+      if (!Object.keys(l.texts).length)
+        delete l.texts;
+    }
+    if (l.audio) {
+      for (const id of Object.keys(l.audio))
+        if (!p.audio.some((a) => a.id === id))
+          delete l.audio[id];
+      if (!Object.keys(l.audio).length)
+        delete l.audio;
+    }
+  }
+}
+var isNum = (n2) => typeof n2 === "number" && Number.isFinite(n2);
+var EPS = 1e-6;
+function validateLanguages(p, captions) {
+  const errors = [];
+  if (p.language !== void 0 && !LANGUAGE_ID.test(p.language))
+    errors.push(`language "${p.language}": a language code such as fr, en, ar, pt-br`);
+  for (const [k, d] of [["dir", p.dir]])
+    if (d !== void 0 && d !== "ltr" && d !== "rtl")
+      errors.push(`${k} must be ltr or rtl`);
+  const ids = /* @__PURE__ */ new Set([mainLanguageId(p)]);
+  const total = p.composition.duration;
+  for (const l of p.languages ?? []) {
+    const at = `language ${l.id}`;
+    if (!LANGUAGE_ID.test(l.id ?? ""))
+      errors.push(`language "${l.id}": a language code such as en, ar, pt-br`);
+    if (ids.has(l.id))
+      errors.push(`${at}: ${l.id === mainLanguageId(p) ? "is the main language" : "duplicate id"}`);
+    ids.add(l.id);
+    if (l.dir !== void 0 && l.dir !== "ltr" && l.dir !== "rtl")
+      errors.push(`${at}: dir must be ltr or rtl`);
+    for (const [sid, values] of Object.entries(l.texts ?? {})) {
+      const sc = p.scenes.find((x) => x.id === sid);
+      if (!sc || sc.media) {
+        errors.push(`${at}: texts for "${sid}", which is not a scene with variables`);
+        continue;
+      }
+      errors.push(...validateParams({ ...sc, params: values }).map((e) => `${at}: ${e}`));
+    }
+    if (l.captions) {
+      if (!captions)
+        errors.push(`${at}: captions given, but the video has no captions track`);
+      const cueIds = /* @__PURE__ */ new Set();
+      for (const c of l.captions) {
+        if (cueIds.has(c.id))
+          errors.push(`${at}: caption ${c.id}: duplicate id`);
+        cueIds.add(c.id);
+        if (!c.text?.trim())
+          errors.push(`${at}: caption ${c.id}: empty text`);
+        if (!isNum(c.start) || c.start < 0)
+          errors.push(`${at}: caption ${c.id}: start must be >= 0`);
+        if (!isNum(c.duration) || c.duration <= 0)
+          errors.push(`${at}: caption ${c.id}: duration must be > 0`);
+        if (c.start + c.duration > total + EPS)
+          errors.push(`${at}: caption ${c.id}: ends after the composition (${c.start + c.duration}s > ${total}s)`);
+      }
+    }
+    for (const [id, a] of Object.entries(l.audio ?? {})) {
+      const clip = p.audio.find((x) => x.id === id);
+      if (!clip) {
+        errors.push(`${at}: audio "${id}" is not a clip of the video`);
+        continue;
+      }
+      if (badPath(a.src))
+        errors.push(`${at}: audio ${id}: src "${a.src}" must be a path inside the project`);
+      if (!isNum(a.duration) || a.duration <= 0)
+        errors.push(`${at}: audio ${id}: duration must be > 0`);
+      else if (clip.start + a.duration > total + EPS)
+        errors.push(`${at}: audio ${id} ends at ${Math.round((clip.start + a.duration) * 1e3) / 1e3}s, after the end of the video (${total}s): lengthen the video or shorten the line`);
+      if (a.mediaStart !== void 0 && (!isNum(a.mediaStart) || a.mediaStart < 0))
+        errors.push(`${at}: audio ${id}: mediaStart must be >= 0`);
+    }
+  }
+  return errors;
+}
+var hasWords = (v) => (Array.isArray(v) ? v : [v]).some((x) => new RegExp("\\p{L}", "u").test(x));
+function translationSheet(s2, l) {
+  const p = s2.project;
+  const texts = [];
+  for (const sc of p.scenes) {
+    if (sc.media || sc.captions)
+      continue;
+    for (const v of sc.variables ?? []) {
+      if (v.type !== "string" && v.type !== "list")
+        continue;
+      const main = variableValue(sc, v);
+      const value = l.texts?.[sc.id]?.[v.id];
+      const rich = v.type === "list" ? v.items.some((it) => it.mode === "rich") : v.mode === "rich";
+      texts.push({ scene: sc.id, variable: v.id, main, ...value !== void 0 ? { value } : {}, ...rich ? { rich } : {} });
+    }
+  }
+  const captions = (s2.captions?.cues ?? []).map((c) => ({ id: c.id, start: c.start, duration: c.duration, main: c.text }));
+  const voice = p.audio.filter((a) => a.role === "voice").map((a) => {
+    const swap = l.audio?.[a.id];
+    const spoken = (src) => p.media?.[src]?.text;
+    return {
+      clip: a.id,
+      start: a.start,
+      duration: a.duration,
+      ...spoken(a.src) ? { main: spoken(a.src) } : {},
+      ...swap ? { value: { src: swap.src, duration: swap.duration, ...spoken(swap.src) ? { text: spoken(swap.src) } : {} } } : {}
+    };
+  });
+  return {
+    language: l.id,
+    main: mainLanguageId(p),
+    dir: dirOf(p, l),
+    texts,
+    captions,
+    versionCaptions: l.captions ?? [],
+    voice,
+    missing: {
+      texts: texts.filter((t2) => t2.value === void 0 && hasWords(t2.main)).length,
+      captions: captions.length > 0 && !l.captions?.length,
+      voice: voice.filter((v) => !v.value).map((v) => v.clip)
+    }
+  };
+}
+function shownTexts(s2) {
+  const out = [];
+  for (const sc of s2.project.scenes) {
+    if (sc.media || sc.captions)
+      continue;
+    const vars = new Map((sc.variables ?? []).map((v) => [v.id, v]));
+    for (const e of elementVars(sc)) {
+      const v = vars.get(e.variable);
+      if (!v || v.type !== "string" && v.type !== "list")
+        continue;
+      const text2 = elementValue(sc, e);
+      if (text2)
+        out.push({ where: `${sc.id}.${e.index === void 0 ? e.variable : `${e.variable}[${e.index + 1}]`}`, text: text2.replace(/\*/g, ""), captions: false });
+    }
+  }
+  for (const c of s2.captions?.cues ?? [])
+    out.push({ where: `caption ${c.id}`, text: c.text.replace(/\*/g, ""), captions: true });
+  return out;
+}
 
 // packages/core/dist/hyperframes/generated.js
 var OPEN = "<!--derushly:generated-->";
@@ -35034,8 +35372,8 @@ function withBlocks(html, head2, tail) {
 
 // packages/core/dist/hyperframes/import.js
 var import_node_html_parser = __toESM(require_dist(), 1);
-import { cpSync, existsSync as existsSync3, mkdirSync as mkdirSync2, readFileSync as readFileSync2, writeFileSync as writeFileSync2 } from "node:fs";
-import { basename, join as join3 } from "node:path";
+import { cpSync, existsSync as existsSync4, mkdirSync as mkdirSync3, readFileSync as readFileSync2, writeFileSync as writeFileSync3 } from "node:fs";
+import { basename, join as join5 } from "node:path";
 var COPY_EXCLUDE = /* @__PURE__ */ new Set([".env", "renders", "node_modules", ".hyperframes", "snapshots", "capture", ".media", ".thumbnails", ".waveform-cache"]);
 var TIMELINE_MARK = "<!--MVI:TIMELINE-->";
 var CAPTIONS_MARK = "<!--MVI:CAPTIONS-->";
@@ -35046,16 +35384,16 @@ var isText = (n2) => n2.nodeType === 3;
 var tagOf = (el) => el.rawTagName?.toLowerCase() ?? "";
 function importProject(srcDir, outDir, { log = (_) => {
 } } = {}) {
-  if (!existsSync3(join3(srcDir, "index.html")))
+  if (!existsSync4(join5(srcDir, "index.html")))
     throw new DerushlyError("not_found", `No index.html in ${srcDir}`);
-  if (existsSync3(join3(outDir, "project.json")))
+  if (existsSync4(join5(outDir, "project.json")))
     throw new DerushlyError("exists", `${outDir} already holds a project.json`);
-  mkdirSync2(outDir, { recursive: true });
+  mkdirSync3(outDir, { recursive: true });
   cpSync(srcDir, outDir, {
     recursive: true,
     filter: (p) => !COPY_EXCLUDE.has(basename(p)) && !basename(p).startsWith(".env") && notLink(p)
   });
-  const indexHtml = readFileSync2(join3(outDir, "index.html"), "utf8");
+  const indexHtml = readFileSync2(join5(outDir, "index.html"), "utf8");
   const root = findRoot((0, import_node_html_parser.parse)(indexHtml, { comment: true }));
   if (!root)
     throw new DerushlyError("invalid", "No root composition (an element with data-composition-id and no data-composition-src)");
@@ -35071,10 +35409,10 @@ function importProject(srcDir, outDir, { log = (_) => {
     const component = scene.component;
     if (!component) {
     } else if (scene.kind === "captions") {
-      const parsed = parseCaptions(readFileSync2(join3(outDir, component), "utf8"), component, report);
+      const parsed = parseCaptions(readFileSync2(join5(outDir, component), "utf8"), component, report);
       if (parsed) {
-        mkdirSync2(join3(outDir, META_DIR), { recursive: true });
-        writeFileSync2(join3(outDir, META_DIR, "captions.template.html"), parsed.template);
+        mkdirSync3(join5(outDir, META_DIR), { recursive: true });
+        writeFileSync3(join5(outDir, META_DIR, "captions.template.html"), parsed.template);
         captions = { scene: scene.id, component, ...parsed.data };
       }
       scene.captions = "captions.json";
@@ -35083,8 +35421,8 @@ function importProject(srcDir, outDir, { log = (_) => {
     }
     scenes.push(scene);
   }
-  mkdirSync2(join3(outDir, META_DIR), { recursive: true });
-  writeFileSync2(join3(outDir, META_DIR, "shell.html"), makeShell(indexHtml, root));
+  mkdirSync3(join5(outDir, META_DIR), { recursive: true });
+  writeFileSync3(join5(outDir, META_DIR, "shell.html"), makeShell(indexHtml, root));
   for (const s2 of scenes)
     if (s2.variables?.length)
       groupLists(s2);
@@ -35118,7 +35456,7 @@ function readTimeline(root, report) {
   for (const el of root.childNodes) {
     if (!isEl(el))
       continue;
-    const tag = tagOf(el);
+    const tag2 = tagOf(el);
     if (el.getAttribute("data-composition-src")) {
       const scene = clean({
         id: el.getAttribute("data-composition-id"),
@@ -35137,7 +35475,7 @@ function readTimeline(root, report) {
         scene.params = JSON.parse(values);
       readTransitions(el, scene);
       scenes.push(scene);
-    } else if ((tag === "video" || tag === "img") && el.getAttribute("data-start") !== void 0 && el.getAttribute("src")) {
+    } else if ((tag2 === "video" || tag2 === "img") && el.getAttribute("data-start") !== void 0 && el.getAttribute("src")) {
       const fit = el.getAttribute("data-fit");
       const motion = el.getAttribute("data-motion");
       const scene = clean({
@@ -35146,8 +35484,8 @@ function readTimeline(root, report) {
           src: el.getAttribute("src"),
           mediaStart: num(el.getAttribute("data-media-start")),
           fit: fit === "contain" || fit === "cover" ? fit : void 0,
-          volume: tag === "video" && el.getAttribute("data-has-audio") === "true" ? num(el.getAttribute("data-volume")) ?? 1 : void 0,
-          muted: tag === "video" && el.getAttribute("data-has-audio") !== "true" ? true : void 0,
+          volume: tag2 === "video" && el.getAttribute("data-has-audio") === "true" ? num(el.getAttribute("data-volume")) ?? 1 : void 0,
+          muted: tag2 === "video" && el.getAttribute("data-has-audio") !== "true" ? true : void 0,
           motion: motion === "zoom-in" || motion === "zoom-out" ? motion : void 0
         }),
         start: num(el.getAttribute("data-start")),
@@ -35157,7 +35495,7 @@ function readTimeline(root, report) {
       });
       readTransitions(el, scene);
       scenes.push(scene);
-    } else if (tag === "audio") {
+    } else if (tag2 === "audio") {
       const src = el.getAttribute("src") ?? "";
       audio.push(clean({
         id: el.getAttribute("id"),
@@ -35172,7 +35510,7 @@ function readTimeline(root, report) {
         track: num(el.getAttribute("data-track-index"))
       }));
     } else {
-      report.warnings.push(`index.html: <${tag}${el.id ? " id=" + el.id : ""}> under the root is not a scene or audio clip; it is dropped from the timeline`);
+      report.warnings.push(`index.html: <${tag2}${el.id ? " id=" + el.id : ""}> under the root is not a scene or audio clip; it is dropped from the timeline`);
     }
   }
   return { scenes, audio };
@@ -35216,7 +35554,7 @@ function declAttr(list3) {
 }
 function readEngineVersion(dir) {
   try {
-    const pkg = JSON.parse(readFileSync2(join3(dir, "package.json"), "utf8"));
+    const pkg = JSON.parse(readFileSync2(join5(dir, "package.json"), "utf8"));
     const m = JSON.stringify(pkg.scripts || {}).match(/hyperframes@(\d+\.\d+\.\d+)/);
     return m ? m[1] : void 0;
   } catch {
@@ -35228,7 +35566,7 @@ var NOT_TEXT = ["script", "style", "template"];
 var INLINE = /* @__PURE__ */ new Set(["span", "em", "strong", "b", "i", "u", "mark", "small", "a", "sup", "sub"]);
 var strip = (vars) => vars.map(({ spanAttrs: _, ...rest }) => rest);
 function extractVariables(dir, src, sceneId, report) {
-  const file3 = join3(dir, src);
+  const file3 = join5(dir, src);
   let html = readFileSync2(file3, "utf8");
   let doc = (0, import_node_html_parser.parse)(html, { comment: true });
   let { vars, seen, mixed } = classify(doc, sceneId);
@@ -35256,8 +35594,8 @@ function uncaptured(doc, seen) {
     return false;
   };
   return doc.querySelectorAll("*").filter((el) => {
-    const tag = tagOf(el);
-    if (!tag || NOT_TEXT.includes(tag) || el.closest("svg") || el.getAttribute("id") || captured(el))
+    const tag2 = tagOf(el);
+    if (!tag2 || NOT_TEXT.includes(tag2) || el.closest("svg") || el.getAttribute("id") || captured(el))
       return false;
     return el.childNodes.some((c) => isText(c) && c.rawText.trim());
   });
@@ -35275,10 +35613,10 @@ function assignIds(html, doc, seen, sceneId) {
   }
   const count = {};
   const inserts = [...targets].map((el) => {
-    const base = `${sceneId}-${(el.getAttribute("class") || "").trim().split(/\s+/)[0] || tagOf(el)}`;
+    const base2 = `${sceneId}-${(el.getAttribute("class") || "").trim().split(/\s+/)[0] || tagOf(el)}`;
     let id;
     do
-      id = `${base}-${count[base] = (count[base] || 0) + 1}`;
+      id = `${base2}-${count[base2] = (count[base2] || 0) + 1}`;
     while (taken.has(id));
     taken.add(id);
     const start = el.range[0];
@@ -35301,8 +35639,8 @@ function classify(doc, sceneId) {
     seen.add(id);
   };
   for (const el of doc.querySelectorAll("[id]")) {
-    const tag = tagOf(el);
-    if (!tag || SKIP_TAGS.includes(tag) || el.closest("svg"))
+    const tag2 = tagOf(el);
+    if (!tag2 || SKIP_TAGS.includes(tag2) || el.closest("svg"))
       continue;
     const id = el.getAttribute("id");
     const elementChildren = el.childNodes.filter(isEl);
@@ -35417,7 +35755,7 @@ function declareVariables(file3, src, html, vars, report) {
     const end = html.indexOf(">", scriptOpen) + 1;
     html = html.slice(0, end) + prelude + html.slice(end);
   }
-  writeFileSync2(file3, html);
+  writeFileSync3(file3, html);
   return strip(vars);
 }
 function parseCaptions(html, src, report) {
@@ -35462,7 +35800,7 @@ function parseCaptions(html, src, report) {
 var esc2 = (s2) => String(s2).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 var escAttr = (s2) => esc2(s2).replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 var attr = (name, v) => v === void 0 || v === null ? "" : ` ${name}="${escAttr(v)}"`;
-var sha = (s2) => createHash("sha256").update(s2).digest("hex").slice(0, 16);
+var sha = (s2) => createHash2("sha256").update(s2).digest("hex").slice(0, 16);
 var usesOf = (project) => {
   const n2 = {};
   for (const s2 of project.scenes)
@@ -35474,19 +35812,19 @@ var shared = (uses, s2) => !!s2.component && (uses[s2.component] ?? 0) > 1;
 var defaultsOf = (list3) => Object.fromEntries(list3.map((d) => [d.id, d.default]));
 var sameDefaults = (a, b) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
 function fingerprints(dir) {
-  return existsSync4(join4(dir, FILES.fingerprints)) ? JSON.parse(readText(dir, FILES.fingerprints)) : null;
+  return existsSync5(join6(dir, FILES.fingerprints)) ? JSON.parse(readText(dir, FILES.fingerprints)) : null;
 }
 function detectDrift(dir) {
   const fp = fingerprints(dir);
   if (!fp)
     return [];
   const out = [];
-  if (existsSync4(join4(dir, "index.html")) && sha(readText(dir, "index.html")) !== fp.index)
+  if (existsSync5(join6(dir, "index.html")) && sha(readText(dir, "index.html")) !== fp.index)
     out.push({ file: "index.html", what: "timeline" });
-  if (fp.captions && existsSync4(join4(dir, fp.captions.file)) && sha(readText(dir, fp.captions.file)) !== fp.captions.sha)
+  if (fp.captions && existsSync5(join6(dir, fp.captions.file)) && sha(readText(dir, fp.captions.file)) !== fp.captions.sha)
     out.push({ file: fp.captions.file, what: "captions" });
   for (const [file3, defaults] of Object.entries(fp.decls || {})) {
-    const d = existsSync4(join4(dir, file3)) ? readDecl(readText(dir, file3)) : null;
+    const d = existsSync5(join6(dir, file3)) ? readDecl(readText(dir, file3)) : null;
     if (!d || !sameDefaults(defaultsOf(d.list), defaults))
       out.push({ file: file3, what: "variables" });
   }
@@ -35508,13 +35846,29 @@ function build(dir, { force = false } = {}) {
     if (drift.length)
       throw driftError(drift);
   }
+  const out = buildFiles(dir, s2);
+  for (const [rel, content] of Object.entries(out.files))
+    writeAtomic(join6(dir, rel), content);
+  writeAtomic(join6(dir, FILES.fingerprints), JSON.stringify(out.fp, null, 2) + "\n");
+  return out.result;
+}
+var HTML_TAG = /<html(\s[^>]*)?>/i;
+function withLanguage(html, lang, dir) {
+  return html.replace(HTML_TAG, (tag2) => {
+    let t2 = tag2.replace(/\s(lang|dir)="[^"]*"/gi, "");
+    t2 = t2.replace(/^<html/i, `<html${lang ? ` lang="${escAttr(lang)}"` : ""} dir="${dir}"`);
+    return t2;
+  });
+}
+function buildFiles(dir, s2) {
+  const files = {};
   const { project, captions } = s2;
   const fp = { decls: {} };
   const uses = usesOf(project);
   for (const scene of project.scenes) {
     if (!scene.variables?.length || !scene.component)
       continue;
-    const file3 = join4(dir, scene.component);
+    const file3 = join6(dir, scene.component);
     const html = readFileSync3(file3, "utf8");
     const d = readDecl(html);
     if (!d)
@@ -35526,7 +35880,7 @@ function build(dir, { force = false } = {}) {
     });
     const next = html.replace(d.raw, declAttr(list3)).replace(PRELUDE_V_OLD, PRELUDE_V);
     if (next !== html)
-      writeFileSync3(file3, next);
+      files[scene.component] = next;
     fp.decls[scene.component] = defaultsOf(list3);
   }
   const ind = "      ";
@@ -35555,10 +35909,12 @@ function build(dir, { force = false } = {}) {
   const rootId = project.composition.id;
   shell = shell.replace(new RegExp(`(data-composition-id="${rootId}"[^>]*?data-duration=")[^"]*(")`), `$1${project.composition.duration}$2`);
   const kit = project.brand ? s2.kits?.find((k) => k.id === project.brand) : void 0;
-  const index = withBlocks(shell.replace(`
+  let index = withBlocks(shell.replace(`
       ${TIMELINE_MARK}
     `, "\n" + lines.join("\n") + "\n    "), headBlock(project, kit), tailBlock(project));
-  writeAtomic(join4(dir, "index.html"), index);
+  if (project.language || project.dir)
+    index = withLanguage(index, project.language, dirOf(project, null));
+  files["index.html"] = index;
   fp.index = sha(index);
   if (captions) {
     const tpl = readText(dir, FILES.captionsTemplate);
@@ -35573,11 +35929,10 @@ function build(dir, { force = false } = {}) {
       return captions.cuePattern.replace("{{ID}}", escAttr(c.id)).replace("{{START}}", String(c.start)).replace("{{DURATION}}", String(c.duration)).replace("{{WORDS}}", words);
     });
     const html = tpl.replace(CAPTIONS_MARK, cues.join("\n    "));
-    writeAtomic(join4(dir, captions.component), html);
+    files[captions.component] = html;
     fp.captions = { file: captions.component, sha: sha(html) };
   }
-  writeAtomic(join4(dir, FILES.fingerprints), JSON.stringify(fp, null, 2) + "\n");
-  return { scenes: project.scenes.length, audio: project.audio.length, captions: captions?.cues.length ?? 0 };
+  return { files, fp, result: { scenes: project.scenes.length, audio: project.audio.length, captions: captions?.cues.length ?? 0 } };
 }
 var SCENE_KEYS = ["start", "duration", "track", "width", "height", "style"];
 function readBack(dir, state) {
@@ -35660,7 +36015,7 @@ function readBack(dir, state) {
     files[FILES.shell] = makeShell(html, root);
   }
   for (const d of drift.filter((x) => x.what === "variables")) {
-    const decl = existsSync4(join4(dir, d.file)) ? readDecl(readText(dir, d.file)) : null;
+    const decl = existsSync5(join6(dir, d.file)) ? readDecl(readText(dir, d.file)) : null;
     for (const s2 of project.scenes.filter((x) => x.component === d.file && x.variables?.length)) {
       if (shared(uses, s2))
         continue;
@@ -35698,11 +36053,11 @@ function readBack(dir, state) {
 
 // packages/core/dist/project/store.js
 var HISTORY_LIMIT = 200;
-var indexPath = (dir) => join5(dir, HISTORY_DIR, "index.json");
-var entryPath = (dir, n2) => join5(dir, HISTORY_DIR, `${String(n2).padStart(6, "0")}.json`);
-var clone2 = (x) => JSON.parse(JSON.stringify(x));
+var indexPath = (dir) => join7(dir, HISTORY_DIR, "index.json");
+var entryPath = (dir, n2) => join7(dir, HISTORY_DIR, `${String(n2).padStart(6, "0")}.json`);
+var clone3 = (x) => JSON.parse(JSON.stringify(x));
 function readIndex(dir) {
-  return existsSync5(indexPath(dir)) ? JSON.parse(readFileSync4(indexPath(dir), "utf8")) : null;
+  return existsSync6(indexPath(dir)) ? JSON.parse(readFileSync4(indexPath(dir), "utf8")) : null;
 }
 function writeIndex(dir, idx) {
   writeAtomic(indexPath(dir), JSON.stringify(idx) + "\n");
@@ -35711,28 +36066,28 @@ function readEntry(dir, n2) {
   return JSON.parse(readFileSync4(entryPath(dir, n2), "utf8"));
 }
 function record2(dir, op, args, state) {
-  mkdirSync3(join5(dir, HISTORY_DIR), { recursive: true });
+  mkdirSync4(join7(dir, HISTORY_DIR), { recursive: true });
   const idx = readIndex(dir) ?? { cursor: -1, states: [] };
   for (const n2 of idx.states.slice(idx.cursor + 1))
-    rmSync2(entryPath(dir, n2), { force: true });
+    rmSync3(entryPath(dir, n2), { force: true });
   idx.states = idx.states.slice(0, idx.cursor + 1);
-  const version4 = (idx.states.at(-1) ?? -1) + 1;
-  const entry = { version: version4, op, ...args === void 0 ? {} : { args }, time: (/* @__PURE__ */ new Date()).toISOString(), state };
-  writeAtomic(entryPath(dir, version4), JSON.stringify(entry) + "\n");
-  idx.states.push(version4);
+  const version3 = (idx.states.at(-1) ?? -1) + 1;
+  const entry = { version: version3, op, ...args === void 0 ? {} : { args }, time: (/* @__PURE__ */ new Date()).toISOString(), state };
+  writeAtomic(entryPath(dir, version3), JSON.stringify(entry) + "\n");
+  idx.states.push(version3);
   while (idx.states.length > HISTORY_LIMIT)
-    rmSync2(entryPath(dir, idx.states.shift()), { force: true });
+    rmSync3(entryPath(dir, idx.states.shift()), { force: true });
   idx.cursor = idx.states.length - 1;
   writeIndex(dir, idx);
-  return version4;
+  return version3;
 }
 var actor = "library";
 function setActor(name) {
   actor = name;
 }
 function journal(dir, line) {
-  mkdirSync3(join5(dir, ".derushly"), { recursive: true });
-  appendFileSync2(join5(dir, FILES.journal), JSON.stringify({ time: (/* @__PURE__ */ new Date()).toISOString(), actor: context().actor ?? actor, ...line }) + "\n");
+  mkdirSync4(join7(dir, ".derushly"), { recursive: true });
+  appendFileSync2(join7(dir, FILES.journal), JSON.stringify({ time: (/* @__PURE__ */ new Date()).toISOString(), actor: context().actor ?? actor, ...line }) + "\n");
 }
 function currentVersion(dir) {
   const idx = readIndex(dir);
@@ -35742,9 +36097,9 @@ function openProject(dir) {
   const s2 = loadState(dir);
   const { migrated, ...state } = s2;
   if (!readIndex(dir))
-    record2(dir, migrated ? `migrate ${migrated}` : "initial", void 0, clone2(state));
+    record2(dir, migrated ? `migrate ${migrated}` : "initial", void 0, clone3(state));
   else if (migrated)
-    record2(dir, `migrate ${migrated}`, void 0, clone2(state));
+    record2(dir, `migrate ${migrated}`, void 0, clone3(state));
   if (migrated)
     journal(dir, { op: "migrate", args: migrated });
   return { ...state, version: currentVersion(dir), ...migrated ? { migrated } : {} };
@@ -35758,17 +36113,20 @@ function mutate(dir, op, args, fn, opts = {}) {
       throw driftError(drift);
   }
   const { version: from, migrated, ...current } = opened;
-  const next = clone2(current);
+  const next = clone3(current);
   const pending = {};
   const result = fn(next, { write: (p, c) => void (pending[p] = c) });
+  pruneLanguages(next.project);
+  if (next.project.languages && !next.project.languages.length)
+    delete next.project.languages;
   assertValid(next, `${op} refused, nothing changed`);
   writeState(dir, next);
   for (const [p, c] of Object.entries(pending))
-    writeAtomic(join5(dir, p), c);
+    writeAtomic(join7(dir, p), c);
   const built = rebuild2 ? build(dir, { force: !!opts.allowDrift }) : void 0;
-  const version4 = record2(dir, op, args, clone2(next));
-  journal(dir, { op, args, from, to: version4 });
-  return { result, version: version4, ...built ? { built } : {}, ...migrated ? { migrated } : {} };
+  const version3 = record2(dir, op, args, clone3(next));
+  journal(dir, { op, args, from, to: version3 });
+  return { result, version: version3, ...built ? { built } : {}, ...migrated ? { migrated } : {} };
 }
 function move(dir, step) {
   openProject(dir);
@@ -35801,9 +36159,9 @@ function history(dir, limit = 20) {
   });
 }
 function journalEntries(dir, limit = 50) {
-  if (!existsSync5(join5(dir, FILES.journal)))
+  if (!existsSync6(join7(dir, FILES.journal)))
     return [];
-  return readFileSync4(join5(dir, FILES.journal), "utf8").trim().split("\n").filter(Boolean).reverse().slice(0, limit).map((l) => JSON.parse(l));
+  return readFileSync4(join7(dir, FILES.journal), "utf8").trim().split("\n").filter(Boolean).reverse().slice(0, limit).map((l) => JSON.parse(l));
 }
 
 // packages/core/dist/media.js
@@ -35892,11 +36250,8 @@ var COMPATIBLE = {
   ttf: [".ttf"]
 };
 var extensionMatches = (detected, ext) => (COMPATIBLE[detected] ?? []).includes(ext.toLowerCase());
-function ffprobePath() {
-  return process.env.DERUSHLY_FFPROBE || process.env.HYPERFRAMES_FFPROBE_PATH || "ffprobe";
-}
 function hasFfprobe() {
-  return spawnSync(ffprobePath(), ["-version"], { stdio: "ignore", windowsHide: true }).status === 0;
+  return spawnSync2(ffprobePath(), ["-version"], { stdio: "ignore", windowsHide: true }).status === 0;
 }
 var rate = (r2) => {
   if (!r2 || r2 === "0/0")
@@ -35905,7 +36260,7 @@ var rate = (r2) => {
   return a && b ? Math.round(a / b * 1e3) / 1e3 : void 0;
 };
 function probe(path) {
-  const r2 = spawnSync(ffprobePath(), ["-v", "error", "-print_format", "json", "-show_format", "-show_streams", path], { encoding: "utf8", windowsHide: true, timeout: 3e4 });
+  const r2 = spawnSync2(ffprobePath(), ["-v", "error", "-print_format", "json", "-show_format", "-show_streams", path], { encoding: "utf8", windowsHide: true, timeout: 3e4 });
   if (r2.status !== 0)
     return void 0;
   const j = JSON.parse(r2.stdout);
@@ -35949,9 +36304,9 @@ function references(html) {
 var VENDORED = /^(https?:)?\/\/cdn\.jsdelivr\.net\/npm\/gsap@(3\.14\.2|3\.15\.0)\/dist\//i;
 var isRemote = (ref) => /^(https?:)?\/\//i.test(ref);
 function walk(dir, rel = "") {
-  if (!existsSync6(join6(dir, rel)))
+  if (!existsSync7(join8(dir, rel)))
     return [];
-  return readdirSync2(join6(dir, rel), { withFileTypes: true }).flatMap((e) => {
+  return readdirSync2(join8(dir, rel), { withFileTypes: true }).flatMap((e) => {
     const p = rel ? `${rel}/${e.name}` : e.name;
     return e.isDirectory() ? walk(dir, p) : [p];
   });
@@ -35975,14 +36330,26 @@ function analyzeMedia(dir, limits = DEFAULT_LIMITS) {
         use(value, `scene ${s2.id}`);
     }
   }
+  for (const l of project.languages ?? []) {
+    for (const [id, a] of Object.entries(l.audio ?? {}))
+      use(a.src, `audio ${id} (${l.id})`);
+    for (const [sid, values] of Object.entries(l.texts ?? {})) {
+      const s2 = project.scenes.find((x) => x.id === sid);
+      for (const v of s2?.variables ?? []) {
+        const value = values[v.id];
+        if (v.type === "media" && typeof value === "string" && value)
+          use(value, `scene ${sid} (${l.id})`);
+      }
+    }
+  }
   for (const k of kits ?? [])
     for (const f of kitFiles(k))
       use(f, `brand ${k.id}`);
   const htmlFiles = ["index.html", ...new Set(project.scenes.flatMap((s2) => s2.component ? [s2.component] : []))];
   for (const f of htmlFiles) {
-    if (!existsSync6(join6(dir, f)))
+    if (!existsSync7(join8(dir, f)))
       continue;
-    for (const ref of references(readFileSync5(join6(dir, f), "utf8"))) {
+    for (const ref of references(readFileSync5(join8(dir, f), "utf8"))) {
       if (isRemote(ref))
         remote.push({ url: ref, usedBy: f, vendored: VENDORED.test(ref) });
       else if (f === "index.html" && (project.audio.some((x) => x.src === ref) || project.scenes.some((x) => x.media?.src === ref)))
@@ -36002,9 +36369,9 @@ function analyzeMedia(dir, limits = DEFAULT_LIMITS) {
     const kind = KINDS[ext] ?? "other";
     if (kind === "other" && ![...by].some(Boolean))
       continue;
-    const full = join6(dir, path);
+    const full = join8(dir, path);
     const usedBy = [...by].filter(Boolean);
-    const f = { path, kind, exists: existsSync6(full), usedBy, errors: [], warnings: [] };
+    const f = { path, kind, exists: existsSync7(full), usedBy, errors: [], warnings: [] };
     if (path.split("/").includes(".."))
       f.errors.push("outside the project folder");
     if (!f.exists) {
@@ -36140,11 +36507,11 @@ var colorOf = (k, v) => {
 };
 var CAPTION_Y = { bottom: void 0, middle: "50%", top: "16%" };
 function brandCss(k) {
-  const base = `${BRANDS_DIR}/${k.id}/`;
+  const base2 = `${BRANDS_DIR}/${k.id}/`;
   const lines = [];
   for (const f of Object.values(k.fonts ?? {})) {
     const ext = extname2(f.file).toLowerCase();
-    lines.push(`@font-face { font-family: ${cssString(f.family)}; src: url("${encodeURI(base + f.file)}") format("${FONT_FORMAT[ext]}"); font-weight: ${f.weight ?? "100 900"}; font-style: ${f.style ?? "normal"}; font-display: block; }`);
+    lines.push(`@font-face { font-family: ${cssString(f.family)}; src: url("${encodeURI(base2 + f.file)}") format("${FONT_FORMAT[ext]}"); font-weight: ${f.weight ?? "100 900"}; font-style: ${f.style ?? "normal"}; font-display: block; }`);
   }
   const vars = [];
   for (const [name, c] of Object.entries(k.colors ?? {}))
@@ -36152,7 +36519,7 @@ function brandCss(k) {
   for (const [role, f] of Object.entries(k.fonts ?? {}))
     vars.push(`--brand-font-${role}: ${cssString(f.family)}, system-ui, sans-serif;`);
   for (const [name, logo] of Object.entries(k.logos ?? {}))
-    vars.push(`--brand-logo-${name}: url("${encodeURI(base + logo)}");`);
+    vars.push(`--brand-logo-${name}: url("${encodeURI(base2 + logo)}");`);
   const cap = k.captions ?? {};
   const capVars = {
     color: colorOf(k, cap.color),
@@ -36172,7 +36539,7 @@ function brandCss(k) {
 }
 function intoKit(dir, id, file3, sub, exts, copies) {
   const full = isAbsolute2(file3) ? file3 : resolve2(dir, file3);
-  if (!existsSync7(full) || !statSync2(full).isFile())
+  if (!existsSync8(full) || !statSync2(full).isFile())
     throw new DerushlyError("not_found", `${file3} does not exist`);
   const ext = extname2(full).toLowerCase();
   if (!exts.has(ext))
@@ -36186,9 +36553,9 @@ function intoKit(dir, id, file3, sub, exts, copies) {
   const rel = relative2(kitDir, full);
   if (!rel.startsWith("..") && !isAbsolute2(rel))
     return rel.split(/[\\/]/).join("/");
-  const target = join7(kitDir, sub, basename2(full));
-  if (!existsSync7(target)) {
-    mkdirSync4(join7(kitDir, sub), { recursive: true });
+  const target = join9(kitDir, sub, basename2(full));
+  if (!existsSync8(target)) {
+    mkdirSync5(join9(kitDir, sub), { recursive: true });
     copyFileSync(full, target);
     copies.push(target);
   }
@@ -36241,7 +36608,7 @@ function setBrand(dir, input2) {
     });
   } catch (e) {
     for (const c of copies)
-      rmSync3(c, { force: true });
+      rmSync4(c, { force: true });
     throw e;
   }
 }
@@ -36276,15 +36643,15 @@ function kitFiles(k) {
 }
 
 // packages/core/dist/project/validate.js
-var EPS = 1e-6;
-var isNum = (n2) => typeof n2 === "number" && Number.isFinite(n2);
+var EPS2 = 1e-6;
+var isNum2 = (n2) => typeof n2 === "number" && Number.isFinite(n2);
 var TRANSITIONS = TRANSITION_TYPES;
 var VIDEO = /.(mp4|mov|webm|m4v)$/i;
 var IMAGE = /.(png|jpe?g|webp|gif|svg)$/i;
 function validate2(project, captions, notes, kits) {
   const errors = [];
   const total = project.composition.duration;
-  if (!isNum(total) || total <= 0)
+  if (!isNum2(total) || total <= 0)
     errors.push(`composition: duration must be > 0`);
   const ids = /* @__PURE__ */ new Set();
   const unique = (kind, id) => {
@@ -36305,11 +36672,11 @@ function validate2(project, captions, notes, kits) {
       else if (!VIDEO.test(m.src) && !IMAGE.test(m.src))
         errors.push(`scene ${s2.id}: media "${m.src}" must be a video (.mp4, .mov, .webm, .m4v) or an image (.png, .jpg, .webp, .gif, .svg)`);
       const video = VIDEO.test(m.src ?? "");
-      if (m.mediaStart !== void 0 && (!isNum(m.mediaStart) || m.mediaStart < 0))
+      if (m.mediaStart !== void 0 && (!isNum2(m.mediaStart) || m.mediaStart < 0))
         errors.push(`scene ${s2.id}: mediaStart must be >= 0`);
       if (m.mediaStart !== void 0 && !video)
         errors.push(`scene ${s2.id}: mediaStart only applies to a video`);
-      if (m.volume !== void 0 && (!isNum(m.volume) || m.volume < 0 || m.volume > 4))
+      if (m.volume !== void 0 && (!isNum2(m.volume) || m.volume < 0 || m.volume > 4))
         errors.push(`scene ${s2.id}: volume out of range 0..4`);
       if ((m.volume !== void 0 || m.muted !== void 0) && !video)
         errors.push(`scene ${s2.id}: volume and muted only apply to a video`);
@@ -36326,7 +36693,7 @@ function validate2(project, captions, notes, kits) {
         return;
       if (!TRANSITIONS.includes(t2.type))
         errors.push(`scene ${s2.id}: ${k} must be one of ${TRANSITIONS.join(", ")}`);
-      if (t2.duration !== void 0 && (!isNum(t2.duration) || t2.duration <= 0 || t2.duration > s2.duration + EPS))
+      if (t2.duration !== void 0 && (!isNum2(t2.duration) || t2.duration <= 0 || t2.duration > s2.duration + EPS2))
         errors.push(`scene ${s2.id}: ${k} lasts between 0 and the scene's duration (${s2.duration}s)`);
     };
     tr("transitionIn", s2.transitionIn);
@@ -36339,15 +36706,15 @@ function validate2(project, captions, notes, kits) {
         const range = limits[k];
         if (!range)
           errors.push(`scene ${s2.id}: transform takes x, y, scale, rotation, opacity, not "${k}"`);
-        else if (!isNum(v) || v < range[0] || v > range[1])
+        else if (!isNum2(v) || v < range[0] || v > range[1])
           errors.push(`scene ${s2.id}: transform.${k} must be between ${range[0]} and ${range[1]}`);
       }
     }
     if (s2.captions && (s2.transitionIn || s2.transitionOut))
       errors.push(`scene ${s2.id}: the captions track takes no transition`);
-    if (!isNum(s2.duration) || s2.duration <= 0)
+    if (!isNum2(s2.duration) || s2.duration <= 0)
       errors.push(`scene ${s2.id}: duration must be > 0`);
-    if (!isNum(s2.start) || s2.start < 0)
+    if (!isNum2(s2.start) || s2.start < 0)
       errors.push(`scene ${s2.id}: start must be >= 0`);
     errors.push(...validateParams(s2));
   }
@@ -36355,17 +36722,17 @@ function validate2(project, captions, notes, kits) {
     unique("audio", a.id);
     if (badPath(a.src))
       errors.push(`audio ${a.id}: src "${a.src}" must be a path inside the project`);
-    if (!isNum(a.duration) || a.duration <= 0)
+    if (!isNum2(a.duration) || a.duration <= 0)
       errors.push(`audio ${a.id}: duration must be > 0`);
-    if (!isNum(a.start) || a.start < 0)
+    if (!isNum2(a.start) || a.start < 0)
       errors.push(`audio ${a.id}: start must be >= 0`);
-    if (a.mediaStart !== void 0 && (!isNum(a.mediaStart) || a.mediaStart < 0))
+    if (a.mediaStart !== void 0 && (!isNum2(a.mediaStart) || a.mediaStart < 0))
       errors.push(`audio ${a.id}: mediaStart must be >= 0`);
-    if (a.volume !== void 0 && (!isNum(a.volume) || a.volume < 0 || a.volume > 4))
+    if (a.volume !== void 0 && (!isNum2(a.volume) || a.volume < 0 || a.volume > 4))
       errors.push(`audio ${a.id}: volume out of range 0..4`);
     for (const k of ["fadeIn", "fadeOut"]) {
       const f = a[k];
-      if (f !== void 0 && (!isNum(f) || f < 0 || f > a.duration + EPS))
+      if (f !== void 0 && (!isNum2(f) || f < 0 || f > a.duration + EPS2))
         errors.push(`audio ${a.id}: ${k} must be between 0 and the clip duration (${a.duration}s)`);
     }
   }
@@ -36397,11 +36764,12 @@ function validate2(project, captions, notes, kits) {
     if (!["import", "tts", "brand"].includes(o?.origin))
       errors.push(`media ${path}: origin must be import, tts or brand`);
   }
+  errors.push(...validateLanguages(project, captions));
   if (kits || project.brand !== void 0)
     errors.push(...validateKits(kits ?? [], project.brand, () => true));
   const ends = [...project.scenes.map((s2) => s2.start + s2.duration), ...project.audio.map((a) => a.start + a.duration)];
   const end = ends.length ? Math.max(...ends) : 0;
-  if (end > total + EPS)
+  if (end > total + EPS2)
     errors.push(`timeline ends at ${round(end)}s, after the composition duration ${total}s`);
   if (captions) {
     const cueIds = /* @__PURE__ */ new Set();
@@ -36411,11 +36779,11 @@ function validate2(project, captions, notes, kits) {
       cueIds.add(c.id);
       if (!c.text?.trim())
         errors.push(`caption ${c.id}: empty text`);
-      if (!isNum(c.start) || c.start < 0)
+      if (!isNum2(c.start) || c.start < 0)
         errors.push(`caption ${c.id}: start must be >= 0`);
-      if (!isNum(c.duration) || c.duration <= 0)
+      if (!isNum2(c.duration) || c.duration <= 0)
         errors.push(`caption ${c.id}: duration must be > 0`);
-      if (c.start + c.duration > total + EPS)
+      if (c.start + c.duration > total + EPS2)
         errors.push(`caption ${c.id}: ends after the composition (${round(c.start + c.duration)}s > ${total}s)`);
     }
   }
@@ -36425,7 +36793,7 @@ function validate2(project, captions, notes, kits) {
       if (noteIds.has(n2.id))
         errors.push(`note ${n2.id}: duplicate id`);
       noteIds.add(n2.id);
-      if (!isNum(n2.from) || !isNum(n2.to) || n2.from < 0 || n2.to <= n2.from)
+      if (!isNum2(n2.from) || !isNum2(n2.to) || n2.from < 0 || n2.to <= n2.from)
         errors.push(`note ${n2.id}: needs 0 <= from < to`);
       if (!n2.text?.trim())
         errors.push(`note ${n2.id}: empty text`);
@@ -36510,7 +36878,7 @@ function describe3(dir) {
 }
 
 // packages/core/dist/ops/timeline.js
-import { existsSync as existsSync8 } from "node:fs";
+import { existsSync as existsSync9 } from "node:fs";
 import { extname as extname3 } from "node:path";
 
 // packages/core/dist/library/components.js
@@ -36654,12 +37022,14 @@ var picture = {
     const portrait = size.height > size.width;
     return file2("picture", size, picture.variables, (u, l) => `
     .fill { position: absolute; inset: 0; background: var(--bg, #111418); }
-    .card { position: absolute; left: 50%; top: ${portrait ? 36 : 44}%; transform: translate(-50%, -50%); width: ${portrait ? 70 * u : 120 * u}px; height: ${portrait ? 80 * u : 64 * u}px; border-radius: ${3 * u}px; overflow: hidden; background: rgba(255,255,255,0.06); box-shadow: 0 ${3 * u}px ${8 * u}px rgba(0,0,0,0.45); border: ${0.5 * u}px solid var(--accent, #ffd400); }
+    .slot { position: absolute; left: 50%; top: ${portrait ? 36 : 44}%; transform: translate(-50%, -50%); width: ${portrait ? 70 * u : 120 * u}px; height: ${portrait ? 80 * u : 64 * u}px; }
+    .card { width: 100%; height: 100%; border-radius: ${3 * u}px; overflow: hidden; background: rgba(255,255,255,0.06); box-shadow: 0 ${3 * u}px ${8 * u}px rgba(0,0,0,0.45); border: ${0.5 * u}px solid var(--accent, #ffd400); }
     .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .caption { position: absolute; left: ${l.left}px; right: ${l.rightLow}px; top: ${portrait ? 61 : 86}%; transform: translateY(-50%); color: var(--fg, #ffffff); text-align: center; font-family: ${heading}; font-weight: 800; font-size: ${5.4 * u}px; line-height: 1.15; }`, `    <div id="picture-bg" class="v"><div id="picture-fg" class="v"><div id="picture-accent" class="v">
+    .cap { position: absolute; left: ${l.left}px; right: ${l.rightLow}px; top: ${portrait ? 64 : 86}%; transform: translateY(-50%); }
+    .caption { color: var(--fg, #ffffff); text-align: center; font-family: ${heading}; font-weight: 800; font-size: ${5.4 * u}px; line-height: 1.15; }`, `    <div id="picture-bg" class="v"><div id="picture-fg" class="v"><div id="picture-accent" class="v">
       <div class="fill"></div>
-      <div class="card"><img id="picture-src" alt="" /></div>
-      <div class="caption" id="picture-caption">Tout est l\xE0, en un coup d'\u0153il.</div>
+      <div class="slot"><div class="card"><img id="picture-src" alt="" /></div></div>
+      <div class="cap"><div class="caption" id="picture-caption">Tout est l\xE0, en un coup d'\u0153il.</div></div>
     </div></div></div>`, `tl.from(".card", { y: 80, opacity: 0, scale: 0.94, duration: 0.6, ease: "power3.out" }, 0.1);
    tl.from(".caption", { y: 30, opacity: 0, duration: 0.45, ease: "power2.out" }, 0.45);`);
   }
@@ -36758,7 +37128,7 @@ function captionsTemplate(size, mark) {
 }
 
 // packages/core/dist/ops/timeline.js
-var EPS2 = 1e-6;
+var EPS3 = 1e-6;
 var clean2 = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== void 0 && v !== null));
 function extendTo(s2, end) {
   const old = s2.project.composition.duration;
@@ -36769,7 +37139,7 @@ function extendTo(s2, end) {
     if (sc.captions)
       sc.duration = end;
   for (const a of s2.project.audio)
-    if (a.role === "music" && Math.abs(a.start + a.duration - old) < EPS2)
+    if (a.role === "music" && Math.abs(a.start + a.duration - old) < EPS3)
       a.duration = round(end - a.start);
 }
 function sceneOf(s2, id) {
@@ -36794,9 +37164,9 @@ function cueOf(s2, id) {
 }
 function ripple(s2, at, delta, except, cut2 = false) {
   const moved = [];
-  const leadsIn = (x) => cut2 && delta < 0 && x.start >= at + delta - EPS2 && x.start + x.duration > at + EPS2;
+  const leadsIn = (x) => cut2 && delta < 0 && x.start >= at + delta - EPS3 && x.start + x.duration > at + EPS3;
   const shift = (x, label) => {
-    if (x.start >= at - EPS2 || leadsIn(x)) {
+    if (x.start >= at - EPS3 || leadsIn(x)) {
       x.start = Math.max(0, round(x.start + delta));
       moved.push(label);
     }
@@ -36817,9 +37187,9 @@ function ripple(s2, at, delta, except, cut2 = false) {
   for (const a of s2.project.audio) {
     if (a.role !== "music")
       continue;
-    if (a.start + a.duration > total + EPS2)
+    if (a.start + a.duration > total + EPS3)
       a.duration = round(total - a.start);
-    else if (delta > 0 && Math.abs(a.start + a.duration - (total - delta)) < EPS2)
+    else if (delta > 0 && Math.abs(a.start + a.duration - (total - delta)) < EPS3)
       a.duration = round(a.duration + delta);
     for (const k of ["fadeIn", "fadeOut"])
       if ((a[k] ?? 0) > a.duration)
@@ -36918,14 +37288,14 @@ function clipDuration(dir, m) {
   if (!/\.(mp4|mov|webm|m4v)$/i.test(m.src))
     return 3;
   const full = inside(dir, m.src);
-  const d = existsSync8(full) ? probe(full)?.duration : void 0;
+  const d = existsSync9(full) ? probe(full)?.duration : void 0;
   if (!d)
     throw new DerushlyError("invalid", `${m.src}: cannot read the video's duration (missing file or no ffprobe): give duration`);
   return round(d - (m.mediaStart ?? 0));
 }
 function checkClipMedia(dir, m) {
   const full = inside(dir, m.src);
-  if (!existsSync8(full))
+  if (!existsSync9(full))
     throw new DerushlyError("not_found", `${m.src} does not exist in the project (import it with media import first)`);
   const detected = sniff(full);
   if (!detected || !extensionMatches(detected, extname3(m.src)))
@@ -36995,7 +37365,7 @@ function removeScene(dir, id, { ripple: doRipple = false } = {}) {
     s2.project.scenes = s2.project.scenes.filter((x) => x !== scene);
     let moved = [];
     if (doRipple) {
-      const within = (x) => x.start >= from - EPS2 && x.start + x.duration <= to + EPS2;
+      const within = (x) => x.start >= from - EPS3 && x.start + x.duration <= to + EPS3;
       s2.project.audio = s2.project.audio.filter((a) => {
         const drop = a.role !== "music" && within(a);
         if (drop)
@@ -37063,7 +37433,7 @@ function addAudio(dir, input2) {
     const full = inside(dir, input2.src);
     if (!AUDIO_EXT.test(input2.src))
       throw new DerushlyError("invalid", `${input2.src}: expected an audio file (.mp3, .wav, .m4a, .aac, .ogg) or a video with sound`);
-    if (!existsSync8(full))
+    if (!existsSync9(full))
       throw new DerushlyError("not_found", `${input2.src} does not exist in the project (import it with media import first)`);
     const p = probe(full);
     if (p && !p.hasAudio)
@@ -37077,10 +37447,10 @@ function addAudio(dir, input2) {
     const role = input2.role ?? (/(^|\/)vo\/|(^|[\/_-])(vo|voix|voice|voiceover|narration)([-_. ]|\d)[^\/]*$/i.test(input2.src) ? "voice" : /(^|\/)(bgm|music)\/|(^|[\/_-])(bgm|music|musique)[^\/]*$/i.test(input2.src) ? "music" : /(^|\/)sfx\//.test(input2.src) ? "sfx" : "audio");
     if (!id) {
       let n2 = 1;
-      const base = role === "voice" ? "vo" : role === "music" ? "music" : role === "sfx" ? "fx" : "audio";
-      while (ids.has(`${base}${n2}`))
+      const base2 = role === "voice" ? "vo" : role === "music" ? "music" : role === "sfx" ? "fx" : "audio";
+      while (ids.has(`${base2}${n2}`))
         n2++;
-      id = `${base}${n2}`;
+      id = `${base2}${n2}`;
     }
     const total = s2.project.composition.duration;
     let duration3 = input2.duration ?? (p?.duration !== void 0 ? round(p.duration - (input2.mediaStart ?? 0)) : void 0);
@@ -37123,7 +37493,7 @@ function setDuration(dir, duration3) {
         if (sc.captions)
           sc.duration = round(duration3);
       for (const a of s2.project.audio) {
-        if (a.role === "music" && a.start + a.duration > duration3 + EPS2)
+        if (a.role === "music" && a.start + a.duration > duration3 + EPS3)
           a.duration = round(duration3 - a.start);
         for (const k of ["fadeIn", "fadeOut"])
           if ((a[k] ?? 0) > a.duration)
@@ -37179,9 +37549,9 @@ function removeCaption(dir, id) {
   });
 }
 var VIDEO_SRC = /\.(mp4|mov|webm|m4v)$/i;
-var freeId = (s2, base) => {
+var freeId = (s2, base2) => {
   const ids = /* @__PURE__ */ new Set([...s2.project.scenes.map((x) => x.id), ...s2.project.audio.map((x) => x.id)]);
-  const stem = base.replace(/-\d+$/, "");
+  const stem = base2.replace(/-\d+$/, "");
   let n2 = 2;
   while (ids.has(`${stem}-${n2}`))
     n2++;
@@ -37299,7 +37669,7 @@ function duplicateClip(dir, id, { at, track, extend: extend2 } = {}) {
       copy.track = track;
     if (extend2)
       extendTo(s2, round(copy.start + copy.duration));
-    if (copy.start + copy.duration > s2.project.composition.duration + EPS2)
+    if (copy.start + copy.duration > s2.project.composition.duration + EPS3)
       throw new DerushlyError("invalid", `the copy would end at ${round(copy.start + copy.duration)}s, after the video (${s2.project.composition.duration}s): give another time, or extend`);
     if (item.scene)
       s2.project.scenes.splice(s2.project.scenes.indexOf(item.scene) + 1, 0, copy);
@@ -37360,7 +37730,7 @@ function listNotes(dir, { status } = {}) {
   }));
 }
 function addNote(dir, input2) {
-  const version4 = (openProject(dir), currentVersion(dir));
+  const version3 = (openProject(dir), currentVersion(dir));
   return mutate(dir, "note add", input2, (s2) => {
     let n2 = s2.notes.notes.length + 1;
     while (s2.notes.notes.some((x) => x.id === `n${n2}`))
@@ -37374,7 +37744,7 @@ function addNote(dir, input2) {
       ...input2.format ? { format: input2.format } : {},
       status: "open",
       ...input2.snapshot ? { snapshot: input2.snapshot } : {},
-      projectVersion: version4,
+      projectVersion: version3,
       created: (/* @__PURE__ */ new Date()).toISOString()
     };
     s2.notes.notes.push(note);
@@ -37410,15 +37780,14 @@ function reopenNote(dir, id, why) {
 var noteText = (dir, id) => noteOf(openProject(dir), id).text;
 
 // packages/core/dist/ops/render.js
-import { existsSync as existsSync11, mkdirSync as mkdirSync6, readdirSync as readdirSync3, readFileSync as readFileSync7, renameSync as renameSync2, rmSync as rmSync5 } from "node:fs";
-import { spawnSync as spawnSync4 } from "node:child_process";
-import { join as join10 } from "node:path";
+import { existsSync as existsSync14, mkdirSync as mkdirSync7, readdirSync as readdirSync3, readFileSync as readFileSync9, renameSync as renameSync3, rmSync as rmSync6 } from "node:fs";
+import { spawnSync as spawnSync6 } from "node:child_process";
+import { join as join13 } from "node:path";
 
 // packages/core/dist/adapters/pauses.js
-import { spawnSync as spawnSync2 } from "node:child_process";
-var ffmpegPath = () => process.env.DERUSHLY_FFMPEG || "ffmpeg";
+import { spawnSync as spawnSync3 } from "node:child_process";
 function speechSpans(file3, opts = {}) {
-  const r2 = spawnSync2(ffmpegPath(), ["-hide_banner", "-nostats", "-i", file3, "-af", `silencedetect=noise=${opts.noise ?? "-35dB"}:d=${opts.minSilence ?? 0.18}`, "-f", "null", "-"], { encoding: "utf8", windowsHide: true, timeout: 12e4, maxBuffer: 32 * 1024 * 1024 });
+  const r2 = spawnSync3(ffmpegPath(), ["-hide_banner", "-nostats", "-i", file3, "-af", `silencedetect=noise=${opts.noise ?? "-35dB"}:d=${opts.minSilence ?? 0.18}`, "-f", "null", "-"], { encoding: "utf8", windowsHide: true, timeout: 12e4, maxBuffer: 32 * 1024 * 1024 });
   if (r2.error || r2.status !== 0)
     throw new DerushlyError("engine", `ffmpeg could not read ${file3}: ${(r2.stderr || String(r2.error)).slice(-400)}`);
   const log = r2.stderr;
@@ -37505,13 +37874,13 @@ function alignWords(text2, spans) {
     }
     return spans.at(-1).end;
   };
-  const r3 = (n2) => Math.round(n2 * 1e3) / 1e3;
+  const r32 = (n2) => Math.round(n2 * 1e3) / 1e3;
   return words.map((text3, i) => {
     const a = remap(pos[i]);
     const b = remap(pos[i + 1]);
     const start = toTime(a, false);
     const end = Math.max(toTime(b, true), start + 0.05);
-    return { text: text3, start: r3(start), end: r3(end) };
+    return { text: text3, start: r32(start), end: r32(end) };
   });
 }
 var pauses = {
@@ -37527,8 +37896,8 @@ var pauses = {
   license: "the captions are yours (made from your text and your audio)",
   account: false,
   check: () => {
-    const r2 = spawnSync2(ffmpegPath(), ["-version"], { stdio: "ignore", windowsHide: true });
-    return r2.status === 0 ? { ready: true } : { ready: false, reason: "ffmpeg not found: install FFmpeg or set DERUSHLY_FFMPEG" };
+    const r2 = spawnSync3(ffmpegPath(), ["-version"], { stdio: "ignore", windowsHide: true });
+    return r2.status === 0 ? { ready: true } : { ready: false, reason: "ffmpeg not found: run `derushly doctor --fix` (downloads it), install FFmpeg, or set DERUSHLY_FFMPEG" };
   },
   transcribe: async (file3, opts, env) => {
     if (!opts.text?.trim())
@@ -37539,14 +37908,14 @@ var pauses = {
 };
 
 // packages/core/dist/engine/runner.js
-import { spawn, spawnSync as spawnSync3 } from "node:child_process";
-import { cpSync as cpSync2, existsSync as existsSync9, mkdirSync as mkdirSync5, mkdtempSync, rmSync as rmSync4, writeFileSync as writeFileSync4 } from "node:fs";
-import { homedir, tmpdir } from "node:os";
-import { basename as basename3, dirname as dirname2, join as join8, resolve as resolve3 } from "node:path";
+import { spawn, spawnSync as spawnSync4 } from "node:child_process";
+import { cpSync as cpSync2, existsSync as existsSync10, mkdirSync as mkdirSync6, mkdtempSync, rmSync as rmSync5, writeFileSync as writeFileSync4 } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename as basename3, dirname as dirname2, join as join10, resolve as resolve3 } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 var HERE = dirname2(fileURLToPath(import.meta.url));
-var DOCKER_CONTEXT = [resolve3(HERE, "..", "..", "docker"), join8(HERE, "docker")].find((p) => existsSync9(join8(p, "Dockerfile"))) ?? resolve3(HERE, "..", "..", "docker");
-var NETGUARD = [join8(HERE, "netguard.js"), resolve3(HERE, "..", "..", "dist", "engine", "netguard.js")].find((p) => existsSync9(p));
+var DOCKER_CONTEXT = [resolve3(HERE, "..", "..", "docker"), join10(HERE, "docker")].find((p) => existsSync10(join10(p, "Dockerfile"))) ?? resolve3(HERE, "..", "..", "docker");
+var NETGUARD = [join10(HERE, "netguard.js"), resolve3(HERE, "..", "..", "dist", "engine", "netguard.js")].find((p) => existsSync10(p));
 var ENGINE_ENV = {
   HYPERFRAMES_NO_TELEMETRY: "1",
   DO_NOT_TRACK: "1",
@@ -37554,97 +37923,121 @@ var ENGINE_ENV = {
   HYPERFRAMES_NO_OPTIONAL_INSTALL: "1",
   HYPERFRAMES_NO_CAPTURE_DOTENV: "1"
 };
-function derushlyHome() {
-  if (process.env.DERUSHLY_HOME)
-    return process.env.DERUSHLY_HOME;
-  if (process.platform === "win32" && process.env.LOCALAPPDATA)
-    return join8(process.env.LOCALAPPDATA, "derushly");
-  return join8(process.env.XDG_CACHE_HOME || join8(homedir(), ".cache"), "derushly");
-}
-var engineDir = (version4) => join8(derushlyHome(), "engines", `hyperframes-${version4}`);
-var engineBin = (version4) => join8(engineDir(version4), "node_modules", "hyperframes", "bin", "hyperframes.mjs");
-var imageTag = (version4) => `derushly/render:hf-${version4}`;
+var engineDir = (version3) => join10(derushlyHome(), "engines", `hyperframes-${version3}`);
+var engineBin = (version3) => join10(engineDir(version3), "node_modules", "hyperframes", "bin", "hyperframes.mjs");
+var imageTag = (version3) => `derushly/render:hf-${version3}`;
 var quiet = { stdio: "ignore", windowsHide: true, timeout: 15e3 };
 function dockerAvailable() {
-  return spawnSync3("docker", ["info", "--format", "{{.ServerVersion}}"], quiet).status === 0;
+  return spawnSync4("docker", ["info", "--format", "{{.ServerVersion}}"], quiet).status === 0;
 }
-function imagePresent(version4) {
-  return spawnSync3("docker", ["image", "inspect", imageTag(version4)], quiet).status === 0;
+function imagePresent(version3) {
+  return spawnSync4("docker", ["image", "inspect", imageTag(version3)], quiet).status === 0;
 }
-function engineInstalled(version4) {
-  return existsSync9(engineBin(version4));
-}
-function runNpm(args, env = process.env) {
-  const opts = { encoding: "utf8", windowsHide: true, env };
-  return process.platform === "win32" ? spawnSync3(["npm", ...args.map((a) => `"${a}"`)].join(" "), { ...opts, shell: true }) : spawnSync3("npm", args, opts);
+function engineInstalled(version3) {
+  return existsSync10(engineBin(version3));
 }
 var cpuLimit = (wanted, available) => available > 0 ? Math.min(wanted, available) : wanted;
 var dockerUser = () => process.getuid && process.getgid ? ["--user", `${process.getuid()}:${process.getgid()}`, "-e", "HOME=/tmp"] : [];
-var dockerCpus = () => Number(spawnSync3("docker", ["info", "--format", "{{.NCPU}}"], { encoding: "utf8", windowsHide: true, timeout: 15e3 }).stdout?.trim()) || 0;
-function installEngine(version4, log = () => {
-}) {
-  if (!/^\d+\.\d+\.\d+$/.test(version4))
-    throw new DerushlyError("invalid", `engine version "${version4}" is not an exact version`);
-  const dir = engineDir(version4);
-  mkdirSync5(dir, { recursive: true });
-  log(`installing hyperframes@${version4} in ${dir}`);
-  const args = ["install", "--prefix", dir, "--no-audit", "--no-fund", "--omit=dev", `hyperframes@${version4}`];
-  const npm = runNpm(args, { ...process.env, ...ENGINE_ENV });
-  if (npm.status !== 0)
-    throw new DerushlyError("internal", `npm install hyperframes@${version4} failed:
-${(npm.stderr || npm.stdout).slice(-2e3)}`);
-  log("downloading the browser used for rendering");
-  const browser = spawnSync3(process.execPath, [engineBin(version4), "browser", "ensure"], { encoding: "utf8", windowsHide: true, env: { ...process.env, ...ENGINE_ENV, HYPERFRAMES_NO_AUTO_INSTALL: "" } });
-  if (browser.status !== 0)
-    throw new DerushlyError("internal", `hyperframes browser ensure failed:
-${(browser.stderr || browser.stdout).slice(-2e3)}`);
+var dockerCpus = () => Number(spawnSync4("docker", ["info", "--format", "{{.NCPU}}"], { encoding: "utf8", windowsHide: true, timeout: 15e3 }).stdout?.trim()) || 0;
+function runLines(cmd, args, opts) {
+  return new Promise((done, fail2) => {
+    const child = spawn(cmd, args, { env: opts.env, windowsHide: true, ...opts.shell ? { shell: true } : {}, ...opts.signal ? { signal: opts.signal } : {} });
+    let output2 = "";
+    const take = (c) => {
+      output2 = (output2 + c).slice(-2e4);
+      for (const line of c.split(/\r?\n|\r/))
+        if (line.trim())
+          opts.onLine?.(line);
+    };
+    child.stdout.setEncoding("utf8").on("data", take);
+    child.stderr.setEncoding("utf8").on("data", take);
+    child.on("error", fail2);
+    child.on("close", (code) => done({ code, output: output2 }));
+  });
 }
-function buildImage(version4, log = () => {
+var ANSI = /\x1b\[[0-9;?]*[A-Za-z]/g;
+async function installEngine(version3, opts = {}) {
+  if (!/^\d+\.\d+\.\d+$/.test(version3))
+    throw new DerushlyError("invalid", `engine version "${version3}" is not an exact version`);
+  const log = opts.log ?? (() => {
+  });
+  const dir = engineDir(version3);
+  if (!engineInstalled(version3)) {
+    mkdirSync6(dir, { recursive: true });
+    log(`installing hyperframes@${version3} in ${dir}`);
+    opts.onStep?.({ step: "engine" });
+    const args = ["install", "--prefix", dir, "--no-audit", "--no-fund", "--omit=dev", `hyperframes@${version3}`];
+    const env = { ...process.env, ...ENGINE_ENV };
+    const npm = process.platform === "win32" ? await runLines(["npm", ...args.map((a) => `"${a}"`)].join(" "), [], { env, shell: true, ...opts.signal ? { signal: opts.signal } : {} }) : await runLines("npm", args, { env, ...opts.signal ? { signal: opts.signal } : {} });
+    if (npm.code !== 0)
+      throw new DerushlyError("internal", `npm install hyperframes@${version3} failed:
+${npm.output.slice(-2e3)}`);
+  }
+  log("downloading the browser used for rendering");
+  opts.onStep?.({ step: "browser" });
+  let last = -1;
+  const browser = await runLines(process.execPath, [engineBin(version3), "browser", "ensure"], {
+    env: { ...process.env, ...ENGINE_ENV, HYPERFRAMES_NO_AUTO_INSTALL: "" },
+    ...opts.signal ? { signal: opts.signal } : {},
+    onLine: (line) => {
+      const m = line.replace(ANSI, "").match(/(\d{1,3})%/);
+      const pct = m ? Number(m[1]) : NaN;
+      if (pct >= 0 && pct <= 100 && pct !== last) {
+        last = pct;
+        opts.onStep?.({ step: "browser", fraction: pct / 100 });
+      }
+    }
+  });
+  if (browser.code !== 0)
+    throw new DerushlyError("internal", `hyperframes browser ensure failed:
+${browser.output.replace(ANSI, "").slice(-2e3)}`);
+}
+function buildImage(version3, log = () => {
 }) {
-  log(`building ${imageTag(version4)}`);
-  const r2 = spawnSync3("docker", ["build", "-t", imageTag(version4), "--build-arg", `HYPERFRAMES_VERSION=${version4}`, DOCKER_CONTEXT], { encoding: "utf8", windowsHide: true, maxBuffer: 64 * 1024 * 1024 });
+  log(`building ${imageTag(version3)}`);
+  const r2 = spawnSync4("docker", ["build", "-t", imageTag(version3), "--build-arg", `HYPERFRAMES_VERSION=${version3}`, DOCKER_CONTEXT], { encoding: "utf8", windowsHide: true, maxBuffer: 64 * 1024 * 1024 });
   if (r2.status !== 0)
     throw new DerushlyError("internal", `docker build failed:
 ${(r2.stderr || r2.stdout).slice(-2e3)}`);
 }
-function chooseRunner(mode2, version4) {
+function chooseRunner(mode2, version3) {
   if (mode2 === "docker") {
     if (!dockerAvailable())
       throw new DerushlyError("not_found", "Docker is not running. Start Docker Desktop, or render with --local.");
-    if (!imagePresent(version4))
-      throw new DerushlyError("not_found", `the render image ${imageTag(version4)} is not built: run \`derushly doctor --fix --docker\``);
+    if (!imagePresent(version3))
+      throw new DerushlyError("not_found", `the render image ${imageTag(version3)} is not built: run \`derushly doctor --fix --docker\``);
     return "docker";
   }
   if (mode2 === "local") {
-    if (!engineInstalled(version4))
-      throw new DerushlyError("not_found", `hyperframes@${version4} is not installed for local renders: run \`derushly doctor --fix\``);
+    if (!engineInstalled(version3))
+      throw new DerushlyError("not_found", `hyperframes@${version3} is not installed for local renders: run \`derushly doctor --fix\``);
     return "local";
   }
-  if (dockerAvailable() && imagePresent(version4))
+  if (dockerAvailable() && imagePresent(version3))
     return "docker";
-  if (engineInstalled(version4))
+  if (engineInstalled(version3))
     return "local";
-  throw new DerushlyError("not_found", `no render engine ready for hyperframes@${version4}: run \`derushly doctor --fix\` (local) or \`derushly doctor --fix --docker\``);
+  throw new DerushlyError("not_found", `no render engine ready for hyperframes@${version3}: run \`derushly doctor --fix\` (local) or \`derushly doctor --fix --docker\``);
 }
 var COPY_SKIP = /* @__PURE__ */ new Set([".history", "exports", ".derushly", ".notes", "node_modules", ".hyperframes", "renders", ".git", ".env"]);
 async function runEngine(o) {
   const runner = chooseRunner(o.mode ?? "auto", o.version);
-  mkdirSync5(o.output, { recursive: true });
+  mkdirSync6(o.output, { recursive: true });
   const started = Date.now();
   let cmd;
   let argv2;
   let cwd;
-  let env = { ...process.env, ...ENGINE_ENV };
+  let env = { ...process.env, ...ENGINE_ENV, ...runner === "local" ? ffmpegEnv() : {} };
   let workspace;
   let source = resolve3(o.project);
   if (runner === "local" || o.overlay) {
     if (runner === "local" && !NETGUARD)
       throw new DerushlyError("internal", "the network guard (netguard.js) is missing: rebuild Derushly (npm run build)");
-    workspace = mkdtempSync(join8(tmpdir(), "derushly-render-"));
-    source = join8(workspace, basename3(o.project));
+    workspace = mkdtempSync(join10(tmpdir(), "derushly-render-"));
+    source = join10(workspace, basename3(o.project));
     cpSync2(o.project, source, { recursive: true, filter: (p) => !COPY_SKIP.has(basename3(p)) && !basename3(p).startsWith(".env") && notLink(p) });
     for (const [rel, content] of Object.entries(o.overlay ?? {}))
-      writeFileSync4(join8(source, rel), content);
+      writeFileSync4(join10(source, rel), content);
   }
   if (runner === "docker") {
     const args = o.args.map((a) => a.replaceAll("{project}", "/project").replaceAll("{output}", "/output"));
@@ -37723,7 +38116,7 @@ async function runEngine(o) {
   } finally {
     if (workspace) {
       try {
-        rmSync4(workspace, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
+        rmSync5(workspace, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
       } catch {
         o.onLine?.(`warning: could not remove the temporary copy ${workspace}`);
       }
@@ -37731,9 +38124,97 @@ async function runEngine(o) {
   }
 }
 
+// packages/core/dist/engine/setup.js
+import { spawnSync as spawnSync5 } from "node:child_process";
+import { existsSync as existsSync11 } from "node:fs";
+var WEIGHT = { ffmpeg: 25, engine: 30, browser: 45 };
+var LABEL = {
+  ffmpeg: "Downloading FFmpeg",
+  engine: "Installing the render engine",
+  browser: "Downloading the render browser"
+};
+var SIZE_MB = { ffmpeg: FFMPEG_DOWNLOAD_MB, engine: 80, browser: 180 };
+function browserPath(engine) {
+  if (!engineInstalled(engine))
+    return null;
+  const r2 = spawnSync5(process.execPath, [engineBin(engine), "browser", "path"], { encoding: "utf8", windowsHide: true, timeout: 3e4, env: { ...process.env, ...ENGINE_ENV } });
+  const path = r2.stdout.trim().split(/\r?\n/).pop() ?? "";
+  return r2.status === 0 && existsSync11(path) ? path : null;
+}
+function localSetupNeeded(engine) {
+  const needed = [];
+  if (!ffmpegReady())
+    needed.push("ffmpeg");
+  if (!engineInstalled(engine))
+    needed.push("engine", "browser");
+  else if (!browserPath(engine))
+    needed.push("browser");
+  return needed;
+}
+var setupMegabytes = (steps) => Math.round(steps.reduce((n2, s2) => n2 + SIZE_MB[s2], 0) / 10) * 10;
+function describeSetup(steps) {
+  const names = steps.map((s2) => s2 === "ffmpeg" ? "FFmpeg" : s2 === "engine" ? "the HyperFrames render engine" : s2 === "browser" && steps.includes("engine") ? "its browser" : "the render browser");
+  const list3 = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0] ?? "nothing";
+  return `${list3} (about ${setupMegabytes(steps)} MB, once)`;
+}
+async function setupLocal(engine, opts = {}) {
+  const steps = opts.steps ?? localSetupNeeded(engine);
+  if (!steps.length)
+    return [];
+  const total = steps.reduce((n2, s2) => n2 + WEIGHT[s2], 0);
+  const before = (s2) => steps.slice(0, steps.indexOf(s2)).reduce((n2, x) => n2 + WEIGHT[x], 0);
+  let shown = -1;
+  const report = (step, fraction) => {
+    if (!steps.includes(step))
+      return;
+    const percent = Math.min(100, Math.round((before(step) + WEIGHT[step] * Math.min(1, Math.max(0, fraction))) / total * 100));
+    if (percent === shown && fraction > 0 && fraction < 1)
+      return;
+    shown = percent;
+    opts.onProgress?.({ step, label: LABEL[step], percent });
+  };
+  const fixed = [];
+  if (steps.includes("ffmpeg")) {
+    report("ffmpeg", 0);
+    opts.log?.("downloading FFmpeg");
+    await installFfmpeg({ onProgress: (got, all) => report("ffmpeg", all ? got / all : 0), ...opts.signal ? { signal: opts.signal } : {} });
+    report("ffmpeg", 1);
+    fixed.push("FFmpeg and ffprobe installed");
+  }
+  if (steps.includes("engine") || steps.includes("browser")) {
+    let creep;
+    const started = Date.now();
+    try {
+      await installEngine(engine, {
+        ...opts.log ? { log: opts.log } : {},
+        ...opts.signal ? { signal: opts.signal } : {},
+        onStep: (s2) => {
+          if (s2.step === "engine") {
+            report("engine", 0);
+            creep = setInterval(() => report("engine", 0.95 * (1 - Math.exp(-(Date.now() - started) / 3e4))), 1e3);
+          } else {
+            if (creep)
+              clearInterval(creep);
+            creep = void 0;
+            if (steps.includes("engine"))
+              report("engine", 1);
+            report("browser", s2.fraction ?? 0);
+          }
+        }
+      });
+    } finally {
+      if (creep)
+        clearInterval(creep);
+    }
+    report("browser", 1);
+    fixed.push(`hyperframes@${engine} and its browser installed`);
+  }
+  return fixed;
+}
+
 // packages/core/dist/ops/variants.js
-import { existsSync as existsSync10, readFileSync as readFileSync6 } from "node:fs";
-import { basename as basename4, join as join9 } from "node:path";
+import { existsSync as existsSync12, readFileSync as readFileSync6 } from "node:fs";
+import { basename as basename4, join as join11 } from "node:path";
 var FORMAT_PRESETS = {
   "16x9": { width: 1920, height: 1080 },
   "9x16": { width: 1080, height: 1920 },
@@ -37826,16 +38307,15 @@ function safeZoneOf(p, v) {
   return v ? v.safeZone : p.composition.safeZone;
 }
 var adaptedPath = (component, variant) => `compositions/${basename4(component, ".html")}@${variant}.html`;
-function regenerator(dir, sc, main) {
+function regenerator(dir, sc, main, read) {
   if (!sc.component || sc.media)
     return null;
-  const file3 = join9(dir, sc.component);
-  if (!existsSync10(file3))
+  const disk = read(sc.component);
+  if (disk === null)
     return null;
-  const disk = readFileSync6(file3, "utf8");
   if (sc.captions) {
-    const tpl = join9(dir, FILES.captionsTemplate);
-    if (!existsSync10(tpl) || readFileSync6(tpl, "utf8") !== captionsTemplate(main, CAPTIONS_MARK))
+    const tpl = join11(dir, FILES.captionsTemplate);
+    if (!existsSync12(tpl) || readFileSync6(tpl, "utf8") !== captionsTemplate(main, CAPTIONS_MARK))
       return null;
     const rootOf = (z2) => `data-composition-id="captions" data-width="${z2.width}" data-height="${z2.height}"`;
     const styleOf = (html) => html.match(/<style>[\s\S]*?<\/style>/)?.[0];
@@ -37858,17 +38338,18 @@ function regenerator(dir, sc, main) {
     return o ? out.replace(o.raw, d.raw) : out;
   };
 }
-function variantHtml(dir, p, v) {
-  return variantOverlay(dir, p, v)["index.html"];
-}
-function variantOverlay(dir, p, v) {
-  const html = readFileSync6(join9(dir, "index.html"), "utf8");
+var readerOf = (dir, base2) => (rel) => base2[rel] ?? (existsSync12(join11(dir, rel)) ? readFileSync6(join11(dir, rel), "utf8") : null);
+function variantOverlay(dir, p, v, base2 = {}) {
+  const read = readerOf(dir, base2);
+  const html = read("index.html");
+  if (html === null)
+    throw new DerushlyError("internal", "index.html is missing: rebuild the project");
   const w = p.composition.width ?? 1920;
   const h = p.composition.height ?? 1080;
   const files = {};
   const adapted = /* @__PURE__ */ new Map();
   for (const sc of p.scenes) {
-    const regen = regenerator(dir, sc, { width: w, height: h });
+    const regen = regenerator(dir, sc, { width: w, height: h }, read);
     if (!regen || !sc.component)
       continue;
     const path = adaptedPath(sc.component, v.id);
@@ -37904,11 +38385,11 @@ function variantOverlay(dir, p, v) {
   let out = /<meta\s+name="viewport"[^>]*>/i.test(html) ? html.replace(/<meta\s+name="viewport"[^>]*>/i, viewport) : html.replace(/<head>/i, `<head>
     ${viewport}`);
   const rootTag = new RegExp(`<[a-z]+[^>]*data-composition-id="${root}"[^>]*>`, "i");
-  const tag = out.match(rootTag)?.[0];
-  if (!tag)
+  const tag2 = out.match(rootTag)?.[0];
+  if (!tag2)
     throw new DerushlyError("internal", `index.html has no root composition "${root}": rebuild the project`);
   const resize = (t2) => t2.replace(/data-width="[^"]*"/, `data-width="${v.width}"`).replace(/data-height="[^"]*"/, `data-height="${v.height}"`);
-  out = out.replace(tag, resize(tag));
+  out = out.replace(tag2, resize(tag2));
   for (const [id, path] of adapted) {
     out = out.replace(new RegExp(`<div id="${id}" [^>]*>`), (t2) => resize(t2).replace(/data-composition-src="[^"]*"/, `data-composition-src="${path}"`));
   }
@@ -37919,6 +38400,400 @@ function variantOverlay(dir, p, v) {
   return files;
 }
 var round2 = (n2) => Math.round(n2 * 1e4) / 1e4;
+
+// packages/core/dist/ops/languages.js
+import { existsSync as existsSync13, readFileSync as readFileSync8 } from "node:fs";
+import { join as join12 } from "node:path";
+
+// packages/core/dist/fonts.js
+import { readFileSync as readFileSync7, statSync as statSync3 } from "node:fs";
+import { brotliDecompressSync, inflateSync } from "node:zlib";
+var cache = /* @__PURE__ */ new Map();
+function fontCoverage(path) {
+  try {
+    const st = statSync3(path);
+    const hit = cache.get(path);
+    if (hit && hit.mtime === st.mtimeMs && hit.size === st.size)
+      return hit.coverage;
+    const cmap = cmapOf(readFileSync7(path));
+    if (!cmap)
+      return null;
+    const coverage = readCmap(cmap);
+    cache.set(path, { mtime: st.mtimeMs, size: st.size, coverage });
+    return coverage;
+  } catch {
+    return null;
+  }
+}
+function covers(c, cp) {
+  let lo = 0;
+  let hi = c.length - 1;
+  while (lo <= hi) {
+    const mid = lo + hi >> 1;
+    const [a, b] = c[mid];
+    if (cp < a)
+      hi = mid - 1;
+    else if (cp > b)
+      lo = mid + 1;
+    else
+      return true;
+  }
+  return false;
+}
+function missingChars(c, text2) {
+  const out = [];
+  for (const ch of text2) {
+    if (/[\s\p{Cc}\p{Cf}]/u.test(ch) || out.includes(ch))
+      continue;
+    if (!covers(c, ch.codePointAt(0)))
+      out.push(ch);
+  }
+  return out;
+}
+var tag = (b, o) => b.toString("latin1", o, o + 4);
+function cmapOf(b) {
+  const sig = tag(b, 0);
+  if (sig === "wOFF")
+    return woffTable(b, "cmap");
+  if (sig === "wOF2")
+    return woff2Table(b, "cmap");
+  if (sig === "ttcf")
+    return sfntTable(b, b.readUInt32BE(12), "cmap");
+  if (sig === "\0\0\0" || sig === "OTTO" || sig === "true")
+    return sfntTable(b, 0, "cmap");
+  return null;
+}
+function sfntTable(b, at, name) {
+  const n2 = b.readUInt16BE(at + 4);
+  for (let i = 0; i < n2; i++) {
+    const r2 = at + 12 + i * 16;
+    if (tag(b, r2) === name) {
+      const off = b.readUInt32BE(r2 + 8);
+      return b.subarray(off, off + b.readUInt32BE(r2 + 12));
+    }
+  }
+  return null;
+}
+function woffTable(b, name) {
+  const n2 = b.readUInt16BE(12);
+  for (let i = 0; i < n2; i++) {
+    const r2 = 44 + i * 20;
+    if (tag(b, r2) !== name)
+      continue;
+    const off = b.readUInt32BE(r2 + 4);
+    const compLength = b.readUInt32BE(r2 + 8);
+    const origLength = b.readUInt32BE(r2 + 12);
+    const data = b.subarray(off, off + compLength);
+    return compLength < origLength ? inflateSync(data) : data;
+  }
+  return null;
+}
+var WOFF2_TAGS = ["cmap", "head", "hhea", "hmtx", "maxp", "name", "OS/2", "post", "cvt ", "fpgm", "glyf", "loca", "prep", "CFF ", "VORG", "EBDT", "EBLC", "gasp", "hdmx", "kern", "LTSH", "PCLT", "VDMX", "vhea", "vmtx", "BASE", "GDEF", "GPOS", "GSUB", "EBSC", "JSTF", "MATH", "CBDT", "CBLC", "COLR", "CPAL", "SVG ", "sbix", "acnt", "avar", "bdat", "bloc", "bsln", "cvar", "fdsc", "feat", "fmtx", "fvar", "gvar", "hsty", "just", "lcar", "mort", "morx", "opbd", "prop", "trak", "Zapf", "Silf", "Glat", "Gloc", "Feat", "Sill"];
+function woff2Table(b, name) {
+  const numTables = b.readUInt16BE(12);
+  const compressed = b.readUInt32BE(20);
+  let p = 48;
+  const base128 = () => {
+    let v = 0;
+    for (let i = 0; i < 5; i++) {
+      const byte = b[p++];
+      v = v * 128 + (byte & 127);
+      if (!(byte & 128))
+        return v;
+    }
+    throw new Error("bad UIntBase128");
+  };
+  const tables = [];
+  for (let i = 0; i < numTables; i++) {
+    const flags = b[p++];
+    const known = flags & 63;
+    const t2 = known === 63 ? tag(b, p) : WOFF2_TAGS[known];
+    if (known === 63)
+      p += 4;
+    const version3 = flags >> 6;
+    const origLength = base128();
+    const transformed = t2 === "glyf" || t2 === "loca" ? version3 !== 3 : version3 !== 0;
+    const length = transformed ? base128() : origLength;
+    tables.push({ tag: t2, length });
+  }
+  if (tag(b, 4) === "ttcf")
+    return null;
+  const data = brotliDecompressSync(b.subarray(p, p + compressed));
+  let off = 0;
+  for (const t2 of tables) {
+    if (t2.tag === name)
+      return data.subarray(off, off + t2.length);
+    off += t2.length;
+  }
+  return null;
+}
+function readCmap(t2) {
+  const ranges = [];
+  const n2 = t2.readUInt16BE(2);
+  const seen = /* @__PURE__ */ new Set();
+  for (let i = 0; i < n2; i++) {
+    const platform3 = t2.readUInt16BE(4 + i * 8);
+    const encoding = t2.readUInt16BE(6 + i * 8);
+    const off = t2.readUInt32BE(8 + i * 8);
+    const unicode = platform3 === 0 || platform3 === 3 && (encoding === 1 || encoding === 10);
+    if (!unicode || seen.has(off))
+      continue;
+    seen.add(off);
+    const format = t2.readUInt16BE(off);
+    if (format === 4)
+      format4(t2, off, ranges);
+    else if (format === 12)
+      format12(t2, off, ranges);
+  }
+  ranges.sort((a, b) => a[0] - b[0]);
+  const merged = [];
+  for (const r2 of ranges) {
+    const last = merged.at(-1);
+    if (last && r2[0] <= last[1] + 1)
+      last[1] = Math.max(last[1], r2[1]);
+    else
+      merged.push([r2[0], r2[1]]);
+  }
+  return merged;
+}
+function format4(t2, off, out) {
+  const segs = t2.readUInt16BE(off + 6) / 2;
+  const ends = off + 14;
+  const starts = ends + segs * 2 + 2;
+  const deltas = starts + segs * 2;
+  const rangeOffsets = deltas + segs * 2;
+  for (let i = 0; i < segs; i++) {
+    const end = t2.readUInt16BE(ends + i * 2);
+    const start = t2.readUInt16BE(starts + i * 2);
+    const delta = t2.readUInt16BE(deltas + i * 2);
+    const ro = t2.readUInt16BE(rangeOffsets + i * 2);
+    if (start === 65535)
+      continue;
+    let runStart = -1;
+    for (let c = start; c <= end; c++) {
+      let glyph;
+      if (ro === 0)
+        glyph = c + delta & 65535;
+      else {
+        const at = rangeOffsets + i * 2 + ro + (c - start) * 2;
+        const g = at + 2 <= t2.length ? t2.readUInt16BE(at) : 0;
+        glyph = g === 0 ? 0 : g + delta & 65535;
+      }
+      if (glyph !== 0 && runStart < 0)
+        runStart = c;
+      if ((glyph === 0 || c === end) && runStart >= 0) {
+        out.push([runStart, glyph === 0 ? c - 1 : c]);
+        runStart = -1;
+      }
+    }
+  }
+}
+function format12(t2, off, out) {
+  const groups = t2.readUInt32BE(off + 12);
+  for (let i = 0; i < groups; i++) {
+    const g = off + 16 + i * 12;
+    const start = t2.readUInt32BE(g);
+    const end = t2.readUInt32BE(g + 4);
+    const glyph = t2.readUInt32BE(g + 8);
+    out.push([glyph === 0 ? start + 1 : start, end]);
+  }
+  for (let i = out.length - 1; i >= 0; i--)
+    if (out[i][0] > out[i][1])
+      out.splice(i, 1);
+}
+
+// packages/core/dist/ops/languages.js
+function listLanguagesOf(s2) {
+  const p = s2.project;
+  return [
+    { id: mainLanguageId(p), dir: dirOf(p, null), main: true },
+    ...(p.languages ?? []).map((l) => ({ id: l.id, ...l.name ? { name: l.name } : {}, dir: dirOf(p, l), main: false, missing: translationSheet(s2, l).missing }))
+  ];
+}
+var listLanguages = (dir) => listLanguagesOf(openProject(dir));
+var unknownLanguage = (p, id) => `unknown language "${id}" (languages: ${[mainLanguageId(p), ...(p.languages ?? []).map((l) => l.id)].join(", ")}; add one with language set)`;
+function resolveLanguage(p, id) {
+  if (!id || id === "main" || id === p.language)
+    return null;
+  const l = (p.languages ?? []).find((x) => x.id === id);
+  if (!l)
+    throw new DerushlyError("not_found", unknownLanguage(p, id));
+  return l;
+}
+function setLanguage(dir, input2) {
+  const id = input2.id?.toLowerCase();
+  if (!LANGUAGE_ID.test(id ?? ""))
+    throw new DerushlyError("invalid", `"${input2.id}": give a language code such as en, fr, ar, he, pt-br`);
+  return mutate(dir, "language set", input2, (s2) => {
+    const p = s2.project;
+    if (input2.main || id === p.language) {
+      if (p.languages?.some((l2) => l2.id === id))
+        throw new DerushlyError("exists", `${id} is already a version: remove it first, or name another main language`);
+      p.language = id;
+      if (input2.dir === null)
+        delete p.dir;
+      else if (input2.dir)
+        p.dir = input2.dir;
+      return listLanguagesOf(s2)[0];
+    }
+    if (!p.language)
+      throw new DerushlyError("usage", `name the language of the video first: language set with the main language's code and main: true (e.g. fr), then add ${id}`);
+    const list3 = p.languages ??= [];
+    let l = list3.find((x) => x.id === id);
+    if (!l) {
+      l = { id };
+      list3.push(l);
+    }
+    if (input2.name === null)
+      delete l.name;
+    else if (input2.name)
+      l.name = input2.name;
+    if (input2.dir === null)
+      delete l.dir;
+    else if (input2.dir)
+      l.dir = input2.dir;
+    return listLanguagesOf(s2).find((x) => x.id === id);
+  }, { rebuild: !!input2.main });
+}
+function removeLanguage(dir, id) {
+  return mutate(dir, "language remove", { id }, (s2) => {
+    const list3 = s2.project.languages ?? [];
+    if (!list3.some((l) => l.id === id))
+      throw new DerushlyError("not_found", unknownLanguage(s2.project, id));
+    s2.project.languages = list3.filter((l) => l.id !== id);
+    return id;
+  }, { rebuild: false });
+}
+function translationGet(dir, id) {
+  const s2 = openProject(dir);
+  const l = resolveLanguage(s2.project, id);
+  if (!l)
+    throw new DerushlyError("usage", `${id} is the main language: give a version (${(s2.project.languages ?? []).map((x) => x.id).join(", ") || "none yet, add one with language set"})`);
+  return translationSheet(s2, l);
+}
+function translationSet(dir, id, input2) {
+  if (!input2.texts?.length && !input2.captions?.length && !input2.replaceCaptions)
+    throw new DerushlyError("usage", "nothing to set: give texts and/or captions");
+  return mutate(dir, "translation set", { language: id, ...input2 }, (s2) => {
+    const l = resolveLanguage(s2.project, id);
+    if (!l)
+      throw new DerushlyError("usage", `${id} is the main language: change its texts with variables set`);
+    for (const a of input2.texts ?? []) {
+      const scene = s2.project.scenes.find((x) => x.id === a.scene);
+      if (!scene || scene.media)
+        throw new DerushlyError("not_found", `Unknown scene "${a.scene}" (scenes with texts: ${s2.project.scenes.filter((x) => !x.media && x.variables?.length).map((x) => x.id).join(", ")})`);
+      const own2 = l.texts?.[scene.id] ?? {};
+      const view = { ...scene, params: { ...scene.params ?? {}, ...own2 } };
+      applyAssignment(view, a);
+      const variable = a.target.replace(/\[\d+\]$/, "");
+      const v = scene.variables?.find((x) => x.id === variable || x.type === "list" && x.items.some((it) => it.id === a.target));
+      if (!v)
+        throw new DerushlyError("invalid", `scene ${scene.id}: unknown variable "${a.target}"`);
+      ((l.texts ??= {})[scene.id] ??= {})[v.id] = variableValue(view, v);
+    }
+    if (input2.captions?.length || input2.replaceCaptions) {
+      if (!s2.captions)
+        throw new DerushlyError("invalid", "the video has no captions track: add captions to the main language first (captions_transcribe or timeline_update)");
+      const base2 = input2.replaceCaptions ? [] : JSON.parse(JSON.stringify(l.captions?.length ? l.captions : s2.captions.cues));
+      for (const c of input2.captions ?? []) {
+        const text2 = c.text?.replace(/\s+/g, " ").trim();
+        if (!text2)
+          throw new DerushlyError("invalid", `caption ${c.id}: empty text`);
+        const cue = base2.find((x) => x.id === c.id);
+        if (cue) {
+          cue.text = text2;
+          if (c.start !== void 0)
+            cue.start = round(c.start);
+          if (c.duration !== void 0)
+            cue.duration = round(c.duration);
+        } else if (c.start !== void 0 && c.duration !== void 0) {
+          base2.push({ id: c.id, start: round(c.start), duration: round(c.duration), text: text2 });
+        } else {
+          throw new DerushlyError("not_found", `caption ${c.id}: not a caption of ${l.captions?.length ? id : "the main language"} (ids: ${base2.map((x) => x.id).join(", ") || "none"}); a new one needs start and duration`);
+        }
+      }
+      base2.sort((a, b) => a.start - b.start);
+      l.captions = base2;
+    }
+    return { texts: input2.texts?.length ?? 0, captions: input2.captions?.length ?? 0, missing: translationSheet(s2, l).missing };
+  }, { rebuild: false });
+}
+function languageOverlay(dir, s2, l) {
+  if (!l)
+    return {};
+  const { files } = buildFiles(dir, applyLanguage(s2, l));
+  const out = {};
+  for (const [rel, content] of Object.entries(files)) {
+    const full = join12(dir, rel);
+    if (!existsSync13(full) || readFileSync8(full, "utf8") !== content)
+      out[rel] = content;
+  }
+  return out;
+}
+function languageFindings(dir, s2, l) {
+  const out = [];
+  const view = l ? applyLanguage(s2, l) : s2;
+  if (l) {
+    const sheet = translationSheet(s2, l);
+    const untranslated = sheet.texts.filter((t2) => t2.value === void 0 && (Array.isArray(t2.main) ? t2.main : [t2.main]).some((x) => new RegExp("\\p{L}", "u").test(x)));
+    if (untranslated.length) {
+      out.push({ source: "project", severity: "warning", code: "untranslated", message: `${l.id}: ${untranslated.length} text(s) still in ${sheet.main}: ${untranslated.slice(0, 8).map((t2) => `${t2.scene}.${t2.variable}`).join(", ")}${untranslated.length > 8 ? "\u2026" : ""}`, fix: `translation_get then translation_set (CLI: derushly lang texts / lang set)` });
+    }
+    if (sheet.missing.captions)
+      out.push({ source: "project", severity: "warning", code: "untranslated_captions", message: `${l.id}: no captions in this language: the version shows none`, fix: "captions_transcribe with language after its voice, or translation_set captions" });
+    if (sheet.missing.voice.length)
+      out.push({ source: "project", severity: "warning", code: "untranslated_voice", message: `${l.id}: voice clip(s) ${sheet.missing.voice.join(", ")} still in ${sheet.main}`, fix: "voice_generate with language and clip" });
+    for (const [id, a] of Object.entries(l.audio ?? {})) {
+      if (!existsSync13(join12(dir, a.src)))
+        out.push({ source: "media", severity: "error", code: "media", file: a.src, message: `${l.id}: audio ${id}: ${a.src} is missing` });
+    }
+  }
+  out.push(...glyphFindings(dir, view, l?.id ?? s2.project.language));
+  return out;
+}
+function glyphFindings(dir, s2, lang) {
+  const p = s2.project;
+  const kit = p.brand ? s2.kits?.find((k) => k.id === p.brand) : void 0;
+  if (!kit || !Object.keys(kit.fonts ?? {}).length)
+    return [];
+  const roleOf2 = (captions) => {
+    if (captions)
+      return [kit.captions?.font ?? (kit.fonts.heading ? "heading" : "body")];
+    return ["heading", "body"].filter((r2) => kit.fonts[r2]);
+  };
+  const misses = /* @__PURE__ */ new Map();
+  for (const t2 of shownTexts(s2)) {
+    for (const role of roleOf2(t2.captions)) {
+      const f = kit.fonts[role];
+      if (!f)
+        continue;
+      const cov = fontCoverage(join12(dir, BRANDS_DIR, kit.id, f.file));
+      if (!cov)
+        continue;
+      const missing = missingChars(cov, t2.text);
+      if (!missing.length)
+        continue;
+      const m = misses.get(role) ?? { chars: [], where: [] };
+      for (const ch of missing)
+        if (!m.chars.includes(ch))
+          m.chars.push(ch);
+      m.where.push(t2.where);
+      misses.set(role, m);
+    }
+  }
+  return [...misses].map(([role, m]) => {
+    const f = kit.fonts[role];
+    const shown = m.chars.slice(0, 24).join(" ") + (m.chars.length > 24 ? ` \u2026 (${m.chars.length})` : "");
+    return {
+      source: "project",
+      severity: "warning",
+      code: "missing_glyphs",
+      file: `${BRANDS_DIR}/${kit.id}/${f.file}`,
+      message: `${lang ? `${lang}: ` : ""}the ${role} font ${f.family} cannot draw ${shown} (in ${m.where.slice(0, 6).join(", ")}${m.where.length > 6 ? "\u2026" : ""}): another font is used instead, or empty boxes`,
+      fix: `give the kit a ${role} font that covers this script (brand_update), or change the texts`
+    };
+  });
+}
 
 // packages/core/dist/ops/render.js
 var NON_DETERMINISTIC = [
@@ -37944,9 +38819,10 @@ function emptyStretches(p) {
   }
   return out;
 }
-function staticFindings(dir) {
+function staticFindings(dir, language) {
   const s2 = openProject(dir);
   const out = [];
+  out.push(...languageFindings(dir, s2, resolveLanguage(s2.project, language)));
   for (const e of validate2(s2.project, s2.captions, s2.notes, s2.kits))
     out.push({ source: "project", severity: "error", code: "invalid", message: e });
   for (const d of detectDrift(dir)) {
@@ -37969,9 +38845,9 @@ function staticFindings(dir) {
   }
   const files = ["index.html", ...new Set(s2.project.scenes.flatMap((x) => x.component ? [x.component] : []))];
   for (const f of files) {
-    if (!existsSync11(join10(dir, f)))
+    if (!existsSync14(join13(dir, f)))
       continue;
-    const code = scripts(readFileSync7(join10(dir, f), "utf8"));
+    const code = scripts(readFileSync9(join13(dir, f), "utf8"));
     for (const [re, id, message] of NON_DETERMINISTIC)
       if (re.test(code))
         out.push({ source: "code", severity: "error", code: id, file: f, message: `${f}: ${message}` });
@@ -38012,26 +38888,30 @@ function parseJson(r2, what) {
 ${(r2.stderr || r2.stdout).slice(-1500)}`);
   }
 }
-function formatFor(dir, p, id) {
-  const variant = resolveVariant(p, id);
-  return variant ? { variant, overlay: variantOverlay(dir, p, variant) } : { variant };
+function formatFor(dir, s2, opts) {
+  const variant = resolveVariant(s2.project, opts.variant);
+  const language = resolveLanguage(s2.project, opts.language);
+  const base2 = languageOverlay(dir, s2, language);
+  const overlay = variant ? { ...base2, ...variantOverlay(dir, s2.project, variant, base2) } : base2;
+  return { variant, language, ...Object.keys(overlay).length ? { overlay } : {} };
 }
+var tagOf2 = (variant, language) => (language ? `-${language.id}` : "") + (variant ? `-${variant.id}` : "");
 async function check2(dir, opts = {}) {
   const s2 = openProject(dir);
-  const findings = staticFindings(dir);
+  const findings = staticFindings(dir, opts.language);
   let runner;
   let blocked = [];
-  const { variant, overlay } = formatFor(dir, s2.project, opts.variant);
+  const { variant, language, overlay } = formatFor(dir, s2, opts);
   if (!opts.staticOnly && !findings.some((f) => f.code === "drift")) {
     const zone = safeZoneOf(s2.project, variant);
     const args = ["check", "{project}", "--json", ...opts.at?.length ? ["--at", opts.at.join(",")] : [], ...zone ? ["--safe-zone", zone] : []];
-    const r2 = await runEngine({ project: dir, output: join10(dir, EXPORTS_DIR), args, version: engineVersion(s2.project.engine.version), mode: opts.mode, timeoutMs: opts.timeoutMs ?? 6e5, onLine: opts.onLine, ...overlay ? { overlay } : {} });
+    const r2 = await runEngine({ project: dir, output: join13(dir, EXPORTS_DIR), args, version: engineVersion(s2.project.engine.version), mode: opts.mode, timeoutMs: opts.timeoutMs ?? 6e5, onLine: opts.onLine, ...overlay ? { overlay } : {} });
     runner = r2.runner;
     blocked = r2.blocked;
     findings.push(...engineFindings(parseJson(r2, "check")));
   }
   const errors = findings.filter((f) => f.severity === "error").length;
-  return { ok: errors === 0, errors, warnings: findings.length - errors, format: variant?.id ?? mainFormatId(s2.project), ...runner ? { runner } : {}, findings, blocked };
+  return { ok: errors === 0, errors, warnings: findings.length - errors, format: variant?.id ?? mainFormatId(s2.project), language: language?.id ?? s2.project.language ?? "main", ...runner ? { runner } : {}, findings, blocked };
 }
 function engineVersion(v) {
   if (!v || !/^\d+\.\d+\.\d+$/.test(v))
@@ -38049,16 +38929,16 @@ async function snapshot(dir, at, opts = {}) {
   const drift = detectDrift(dir);
   if (drift.length)
     throw driftError(drift);
-  const { variant, overlay } = formatFor(dir, s2.project, opts.variant);
-  const outDir = inside(dir, opts.out ?? `${EXPORTS_DIR}/snapshots/v${currentVersion(dir)}-${stamp()}${variant ? `-${variant.id}` : ""}`);
+  const { variant, language, overlay } = formatFor(dir, s2, opts);
+  const outDir = inside(dir, opts.out ?? `${EXPORTS_DIR}/snapshots/v${currentVersion(dir)}-${stamp()}${tagOf2(variant, language)}`);
   const r2 = await runEngine({ project: dir, output: outDir, args: ["snapshot", "{project}", "--at", at.join(","), "--output", "{output}", "--json"], version: engineVersion(s2.project.engine.version), mode: opts.mode, timeoutMs: opts.timeoutMs ?? 3e5, onLine: opts.onLine, ...overlay ? { overlay } : {} });
-  const produced = existsSync11(outDir) ? readdirSync3(outDir) : [];
+  const produced = existsSync14(outDir) ? readdirSync3(outDir) : [];
   const files = at.map((t2) => {
     const name = produced.find((n2) => {
       const m = n2.match(/-at-([\d.]+)s\.png$/);
       return !!m && Math.abs(Number(m[1]) - t2) < 5e-4;
     });
-    return { at: t2, path: name ? join10(outDir, name) : "" };
+    return { at: t2, path: name ? join13(outDir, name) : "" };
   });
   const missing = files.filter((f) => !f.path);
   if (r2.code !== 0 || missing.length) {
@@ -38066,7 +38946,7 @@ async function snapshot(dir, at, opts = {}) {
 ${(r2.stderr || r2.stdout).slice(-1500)}`);
   }
   const sheet = produced.find((n2) => n2.startsWith("contact-sheet"));
-  return { runner: r2.runner, files: files.map((f) => ({ at: f.at, path: toProjectPath(dir, f.path) })), ...sheet ? { contactSheet: toProjectPath(dir, join10(outDir, sheet)) } : {} };
+  return { runner: r2.runner, files: files.map((f) => ({ at: f.at, path: toProjectPath(dir, f.path) })), ...sheet ? { contactSheet: toProjectPath(dir, join13(outDir, sheet)) } : {} };
 }
 function exportFrames(dir, file3, at, opts = {}) {
   if (!at.length)
@@ -38075,7 +38955,7 @@ function exportFrames(dir, file3, at, opts = {}) {
   if (!rel.startsWith(`${EXPORTS_DIR}/`) || !/\.mp4$/i.test(rel))
     throw new DerushlyError("invalid", `"${file3}": give a rendered MP4 of ${EXPORTS_DIR}/ (see export_get)`);
   const src = inside(dir, rel);
-  if (!existsSync11(src))
+  if (!existsSync14(src))
     throw new DerushlyError("not_found", `"${file3}" does not exist (see export_get for the rendered files)`);
   const duration3 = probe(src)?.duration;
   for (const t2 of at) {
@@ -38084,20 +38964,20 @@ function exportFrames(dir, file3, at, opts = {}) {
   }
   const name = rel.split("/").pop().replace(/\.mp4$/i, "");
   const outDir = inside(dir, opts.out ?? `${EXPORTS_DIR}/frames/${name}-${stamp()}`);
-  mkdirSync6(outDir, { recursive: true });
+  mkdirSync7(outDir, { recursive: true });
   const files = at.map((t2) => {
-    const out = join10(outDir, `at-${t2}s.png`);
-    const r2 = spawnSync4(ffmpegPath(), ["-hide_banner", "-v", "error", "-y", "-ss", String(t2), "-i", src, "-frames:v", "1", out], { encoding: "utf8", windowsHide: true, timeout: 6e4 });
+    const out = join13(outDir, `at-${t2}s.png`);
+    const r2 = spawnSync6(ffmpegPath(), ["-hide_banner", "-v", "error", "-y", "-ss", String(t2), "-i", src, "-frames:v", "1", out], { encoding: "utf8", windowsHide: true, timeout: 6e4 });
     if (r2.error && r2.error.code === "ENOENT")
       throw new DerushlyError("engine", "FFmpeg is not installed here: install it (derushly doctor says how), or use snapshot to look at the project instead");
-    if (r2.status !== 0 || !existsSync11(out))
+    if (r2.status !== 0 || !existsSync14(out))
       throw new DerushlyError("engine", `frame at ${t2}s: FFmpeg failed (exit ${r2.status}${r2.signal ? `, ${r2.signal}` : ""}): ${(r2.stderr ?? "").slice(-800)}`);
     return { at: t2, path: toProjectPath(dir, out) };
   });
   return { file: rel, ...duration3 !== void 0 ? { duration: duration3 } : {}, files };
 }
-var STATUS = join10(".derushly", "render.json");
-var writeStatus = (dir, s2) => writeAtomic(join10(dir, STATUS), JSON.stringify(s2, null, 2) + "\n");
+var STATUS = join13(".derushly", "render.json");
+var writeStatus = (dir, s2) => writeAtomic(join13(dir, STATUS), JSON.stringify(s2, null, 2) + "\n");
 function alive(pid) {
   if (!pid)
     return false;
@@ -38109,12 +38989,20 @@ function alive(pid) {
   }
 }
 function renderStatus(dir) {
-  if (!existsSync11(join10(dir, STATUS)))
+  if (!existsSync14(join13(dir, STATUS)))
     return null;
-  const s2 = JSON.parse(readFileSync7(join10(dir, STATUS), "utf8"));
+  const s2 = JSON.parse(readFileSync9(join13(dir, STATUS), "utf8"));
   if (s2.state === "running" && !alive(s2.pid))
     return { ...s2, state: "failed", error: "the render process stopped before the end" };
   return s2;
+}
+function renderSetupNeeded(dir, mode2 = "auto") {
+  if (mode2 === "docker")
+    return [];
+  const version3 = engineVersion(openProject(dir).project.engine.version);
+  if (mode2 === "auto" && dockerAvailable() && imagePresent(version3))
+    return [];
+  return localSetupNeeded(version3);
 }
 var PERCENT = /(\d{1,3}(?:\.\d+)?)\s*%/;
 async function render(dir, opts = {}) {
@@ -38123,7 +39011,7 @@ async function render(dir, opts = {}) {
   const running = renderStatus(dir);
   if (running?.state === "running")
     throw new DerushlyError("exists", `a render of this project is already running (started ${running.started}, ${running.progress}%): wait for it, see render status`);
-  const blocking = staticFindings(dir).filter((f) => f.severity === "error");
+  const blocking = staticFindings(dir, opts.language).filter((f) => f.severity === "error");
   if (blocking.length && !opts.force) {
     throw new DerushlyError("invalid", "render refused, fix these first (or run `derushly check`):\n- " + blocking.map((f) => f.message).join("\n- "), { errors: blocking.map((f) => f.message) });
   }
@@ -38132,25 +39020,42 @@ async function render(dir, opts = {}) {
   if (partial2 && !(range.start >= 0 && range.end <= c.duration + 1e-6 && range.end > range.start)) {
     throw new DerushlyError("invalid", `render range ${range.start}-${range.end}s: must lie within the video (0 to ${c.duration}s), start before end`);
   }
-  const { variant, overlay } = formatFor(dir, s2.project, opts.variant);
-  const version4 = currentVersion(dir);
-  const suffix = (variant ? `-${variant.id}` : "") + (partial2 ? `-preview-${range.start}-${range.end}s` : "");
-  const rel = opts.output ?? `${EXPORTS_DIR}/${s2.project.id}-v${version4}${suffix}.mp4`;
+  const { variant, language, overlay } = formatFor(dir, s2, opts);
+  const version3 = currentVersion(dir);
+  const lang = language ? { language: language.id } : {};
+  const suffix = tagOf2(variant, language) + (partial2 ? `-preview-${range.start}-${range.end}s` : "");
+  const rel = opts.output ?? `${EXPORTS_DIR}/${s2.project.id}-v${version3}${suffix}.mp4`;
   if (!rel.toLowerCase().endsWith(".mp4"))
     throw new DerushlyError("invalid", "the output must be an .mp4 file");
   const target = inside(dir, rel);
-  const outDir = join10(dir, EXPORTS_DIR, ".rendering");
-  rmSync5(outDir, { recursive: true, force: true });
-  mkdirSync6(outDir, { recursive: true });
-  const status = { state: "running", progress: 0, started: (/* @__PURE__ */ new Date()).toISOString(), version: version4, output: toProjectPath(dir, target), pid: process.pid, ...partial2 ? { range } : {}, ...variant ? { variant: variant.id } : {} };
+  const outDir = join13(dir, EXPORTS_DIR, ".rendering");
+  rmSync6(outDir, { recursive: true, force: true });
+  mkdirSync7(outDir, { recursive: true });
+  const status = { state: "running", progress: 0, started: (/* @__PURE__ */ new Date()).toISOString(), version: version3, output: toProjectPath(dir, target), pid: process.pid, ...partial2 ? { range } : {}, ...variant ? { variant: variant.id } : {}, ...lang };
   writeStatus(dir, status);
   const quality = opts.quality === "draft" ? "draft" : opts.quality === "high" ? "delivery" : "looks";
   let last = 0;
   try {
+    const engine = engineVersion(s2.project.engine.version);
+    const setup = opts.install ? renderSetupNeeded(dir, opts.mode) : [];
+    if (setup.length) {
+      status.stage = "installing";
+      writeStatus(dir, status);
+      await setupLocal(engine, {
+        steps: setup,
+        ...opts.onLine ? { log: opts.onLine } : {},
+        onProgress: (p) => {
+          opts.onSetup?.(p);
+          writeStatus(dir, { ...status, setup: { label: p.label, percent: p.percent } });
+        }
+      });
+      status.stage = "rendering";
+      writeStatus(dir, status);
+    }
     const r2 = await runEngine({
       project: dir,
       output: outDir,
-      version: engineVersion(s2.project.engine.version),
+      version: engine,
       mode: opts.mode,
       timeoutMs: opts.timeoutMs ?? 30 * 6e4,
       args: [
@@ -38177,14 +39082,14 @@ async function render(dir, opts = {}) {
       }
     });
     status.runner = r2.runner;
-    const produced = join10(outDir, "render.mp4");
-    if (r2.code !== 0 || !existsSync11(produced)) {
+    const produced = join13(outDir, "render.mp4");
+    if (r2.code !== 0 || !existsSync14(produced)) {
       throw new DerushlyError(r2.timedOut ? "timeout" : "engine", `render failed (exit ${r2.code}${r2.timedOut ? ", timed out" : ""}):
 ${(r2.stderr || r2.stdout).split("\n").slice(-25).join("\n")}`);
     }
-    mkdirSync6(join10(target, ".."), { recursive: true });
-    rmSync5(target, { force: true });
-    renameSync2(produced, target);
+    mkdirSync7(join13(target, ".."), { recursive: true });
+    rmSync6(target, { force: true });
+    renameSync3(produced, target);
     const file3 = { ...probe(target) ?? { hasAudio: false } };
     const expected = round(range.end - range.start);
     const mismatches = [];
@@ -38203,38 +39108,407 @@ ${(r2.stderr || r2.stdout).split("\n").slice(-25).join("\n")}`);
     const { pid: _pid, ...done } = status;
     writeStatus(dir, { ...done, state: "done", progress: 100, finished: (/* @__PURE__ */ new Date()).toISOString() });
     const seconds2 = Math.round(r2.ms / 100) / 10;
-    journal(dir, { op: partial2 ? "preview" : "render", output: toProjectPath(dir, target), version: version4, runner: r2.runner, seconds: seconds2, ...partial2 ? { range } : {}, ...variant ? { variant: variant.id } : {} });
-    return { output: toProjectPath(dir, target), runner: r2.runner, seconds: seconds2, file: file3, mismatches, blocked: r2.blocked, version: version4, ...variant ? { variant: variant.id } : {} };
+    journal(dir, { op: partial2 ? "preview" : "render", output: toProjectPath(dir, target), version: version3, runner: r2.runner, seconds: seconds2, ...partial2 ? { range } : {}, ...variant ? { variant: variant.id } : {}, ...lang });
+    return { output: toProjectPath(dir, target), runner: r2.runner, seconds: seconds2, file: file3, mismatches, blocked: r2.blocked, version: version3, ...variant ? { variant: variant.id } : {}, ...lang };
   } catch (e) {
     const { pid: _pid, ...failed } = status;
     writeStatus(dir, { ...failed, state: "failed", finished: (/* @__PURE__ */ new Date()).toISOString(), error: e.message.slice(0, 2e3) });
     throw e;
   } finally {
-    rmSync5(outDir, { recursive: true, force: true });
+    rmSync6(outDir, { recursive: true, force: true });
+  }
+}
+
+// packages/core/dist/adapters/kokoro.js
+import { spawn as spawn2 } from "node:child_process";
+import { existsSync as existsSync15, mkdirSync as mkdirSync9, readFileSync as readFileSync10, renameSync as renameSync4, rmSync as rmSync7, writeFileSync as writeFileSync6 } from "node:fs";
+import { join as join15 } from "node:path";
+
+// packages/core/dist/engine/tgz.js
+import { mkdirSync as mkdirSync8, writeFileSync as writeFileSync5 } from "node:fs";
+import { dirname as dirname3, join as join14 } from "node:path";
+import { gunzipSync as gunzipSync2 } from "node:zlib";
+var BLOCK = 512;
+var field = (b, start, len) => {
+  const s2 = b.subarray(start, start + len);
+  const end = s2.indexOf(0);
+  return s2.subarray(0, end < 0 ? len : end).toString("utf8");
+};
+var octal = (b, start, len) => {
+  const s2 = field(b, start, len).trim();
+  return s2 ? parseInt(s2, 8) : 0;
+};
+function readTar(archive) {
+  const tar = archive[0] === 31 && archive[1] === 139 ? gunzipSync2(archive) : archive;
+  const out = [];
+  let i = 0;
+  let longName;
+  while (i + BLOCK <= tar.length) {
+    const h = tar.subarray(i, i + BLOCK);
+    if (h.every((x) => x === 0))
+      break;
+    const size = octal(h, 124, 12);
+    const type = String.fromCharCode(h[156] || 48);
+    const prefix = field(h, 257, 6).startsWith("ustar") ? field(h, 345, 155) : "";
+    const name = longName ?? (prefix ? `${prefix}/${field(h, 0, 100)}` : field(h, 0, 100));
+    longName = void 0;
+    const data = tar.subarray(i + BLOCK, i + BLOCK + size);
+    if (type === "L")
+      longName = data.toString("utf8").replace(/\0+$/, "");
+    else if (type === "x") {
+      const m = data.toString("utf8").match(/\d+ path=([^\n]*)\n/);
+      if (m)
+        longName = m[1];
+    } else if (type === "0" || type === "7")
+      out.push({ path: name, data: Buffer.from(data) });
+    i += BLOCK + Math.ceil(size / BLOCK) * BLOCK;
+  }
+  return out;
+}
+function extractTgz(archive, dest, keep) {
+  let n2 = 0;
+  for (const f of readTar(archive)) {
+    const rel = keep(f.path);
+    if (rel === null)
+      continue;
+    const parts = rel.replace(/\\/g, "/").split("/").filter((p) => p && p !== ".");
+    if (!parts.length || parts.some((p) => p === ".." || p.includes("\0")) || /^[a-zA-Z]:/.test(rel) || rel.startsWith("/")) {
+      throw new DerushlyError("invalid", `archive entry "${f.path.slice(0, 200)}" leaves the folder: refused`);
+    }
+    const file3 = join14(dest, ...parts);
+    mkdirSync8(dirname3(file3), { recursive: true });
+    writeFileSync5(file3, f.data);
+    n2++;
+  }
+  return n2;
+}
+
+// packages/core/dist/adapters/kokoro.js
+var KOKORO_REVISION = "1939ad2a8e416c0acfeecc08a694d14ef25f2231";
+var HF = `https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/${KOKORO_REVISION}`;
+var MODEL = { file: "onnx/model_quantized.onnx", sha256: "fbae9257e1e05ffc727e951ef9b9c98418e6d79f1c9b6b13bd59f5c9028a1478", size: 92361116 };
+var TOKENIZER = { file: "tokenizer.json", sha256: "77a02c8e164413299b4b4c403b14f8e0e1c1b727db4d46a09d6327b861060a34", size: 3497 };
+var RUNTIME = [
+  { name: "onnxruntime-node", version: "1.31.1", integrity: "sha512-ijnSghbDHVWaQ2nDPmVccPlCHI8kH1Mx1aJ4a/qzRP16bBcVs4E3EqZQKZCkhWnbqN1tuQWxagimFtDpbPYYQw==", size: 115391311 },
+  { name: "onnxruntime-common", version: "1.31.1", integrity: "sha512-F+nnYNiQtmNJ95V6R/isBJqiVpdANCrsMEg1OaF+Bkbl3GAtzWLR7Ng17Ld0QtYtYJyotOHPJzOQn1Y6PLZjpg==", size: 72322 },
+  { name: "espeak-ng", version: "1.0.2", integrity: "sha512-Xe4YC7d/+O06zYpsqrJ3LpbETdL/IO8JrnAmWcQEMoRFmMLWU+2y2HnpEkOCnqZfb40MBDVyP4ppfusKdWbPcQ==", size: 9189030 }
+];
+var KOKORO_DOWNLOAD_MB = 220;
+var PLATFORMS = /* @__PURE__ */ new Set(["win32-x64", "win32-arm64", "darwin-x64", "darwin-arm64", "linux-x64", "linux-arm64"]);
+var VOICES = {
+  af_alloy: "c4a6b876047fd7fb472edf4ebd63cfac7c3b958a7cae7c106e8f038ca6308c45",
+  af_aoede: "4a004c33430762e2461eedb2013fad808ef4ab3121f5300f554476caf58d8361",
+  af_bella: "f69d836209b78eb8c66e75e3cda491e26ea838a3674257e9d4e5703cbaf55c8b",
+  af_heart: "d583ccff3cdca2f7fae535cb998ac07e9fcb90f09737b9a41fa2734ec44a8f0b",
+  af_jessica: "a240a5e3c15b43563d6e923bdca8ef5613a23471d9b77653694012435df23bd8",
+  af_kore: "9be5221b6a941c04b561959b8ff0b06e809444dcc4ab7e75a7b23606f691819e",
+  af_nicole: "cd2191ab31b914ed7b318416b0e4440fdf392ddad9106a060819aa600a64f59a",
+  af_nova: "18778272caa0d0eebaea251c35fd635f038434f9eee5e691d02a174bd328414f",
+  af_river: "00a2bcf82b1d86e8f19902ede58c65ccf6c0e43b44b7d74fad54e5d8933c9c30",
+  af_sarah: "4409fbc125afabacc615d94db5398d847006a737b0247d6892b7a9a0007a2f0a",
+  af_sky: "4435255c9744f3f31659e0d714ab7689bf65d9e77ec1cce060f083912614f0b9",
+  am_adam: "162b035ed91cfc48b6046982184c645f72edcdd1b82843347f605d7bf7b15716",
+  am_echo: "3968b92c3c4cd1c4416dbded36c13eaa388a90d5788d02a13e4d781f5f8cf3c3",
+  am_eric: "e8b5be17edd1e3636901ce7598baafe2dc8dd8ff707a0c23bf9e461add7e2832",
+  am_fenrir: "c27989f741f7ee34d273a39d8a595cc0837d35f5ced9a29b7cc162614616df43",
+  am_liam: "52403be32fd047c6a44517cb0bcd6b134f2a18baa73e70ef41651e0eab921ade",
+  am_michael: "1d1f21dd8da39c30705cd4c75d039d265e9bc4a2a93ed09bc9e1b1225eb95ba1",
+  am_onyx: "da5d135b424164916d75a68ffb4c2abce3d7d5ccc82dd1ee6cf447ce286145e6",
+  am_puck: "fcf73c989033e9233e0b98713eca600c8c74dcc1614b37009d5450ff4a2274a0",
+  am_santa: "61150cf726ab6c5ed7a99f90a304f91f5a72c00c592e89ec94e5df11c319227a",
+  bf_alice: "08afa6ba24da61ea5e8efa139e5aadc938d83f0a6da5a900adaf763ac1da5573",
+  bf_emma: "669fe0647f9dd04fcab92f1439a40eeb4c8b4ab1f82e4996fe3d918ce4a63b73",
+  bf_isabella: "3754352c4aaa46d17f27654ab7518d65b62ad6163a0f55a5f4330c2da2c4e94f",
+  bf_lily: "5e0ee32ebe64a467124976b14e69590746f1c4ce41a12b587a50c862edfea335",
+  bm_daniel: "6b3194bbceffb746733cbc22c8f593dd44e401a71d53895a2dca891bc595a1e8",
+  bm_fable: "f889083196807b4adb15e9204252165f503b8d33d3982e681c52443c49d798f1",
+  bm_george: "c4b235a4c1f2cd3b939fed08b899ce9385638b763f7b73a59616c4fc9bd6c9bc",
+  bm_lewis: "b8f671cef828c30e66fdf0b0756a76bba58f6bb3398cbbf27058642acbcedb97",
+  ef_dora: "f66ec66bd295acb18372e37008533a9a3228483ccd294e7538d5d9294ac9a532",
+  em_alex: "27809e9eafdcbcfff90a3016c697568676531de2a2c39cee29c96c7bd6b83e95",
+  em_santa: "ad43b774e1ca24d05c6161297d8aeb770ac3d29bb95daf516727af5f7d543683",
+  ff_siwis: "a35f5675ad08948e326ae75fd0ea16ba5d0042e4f76b5f3d1df77d0a48c54861",
+  hf_alpha: "040be6a4425411cc01fda5fd06693c76bfa78572632852bc8cda9c99232ffb56",
+  hf_beta: "cd83ae0bb9b2e4e4fb92b4973bd8d1822ca0036d3c498bf4fc89aa8e33917cc7",
+  hm_omega: "b02d9222d9ed00ce26b302173a862c2c93f96cc40b5c422b8d14910b9ff34137",
+  hm_psi: "644daf88ba8aeb7bd08950bbdcd4453bb280864e49dc4df93fabc6be32e03f37",
+  if_sara: "409b69248798fcdc2542330c76953d230710f19b057e59cb82fdc3c4cf71265c",
+  im_nicola: "bc578e510d52a96d6940d46f12e96d7b3df00905dbea075113226d100e6e1ab0",
+  pf_dora: "3da7b5b2d91847ebf5646f57631af6ececae3c29a89cd300f06edf9aa6cfe9ee",
+  pm_alex: "0175c753f59c54e7fd5a995bedef0c5ff2fb67e0043dd3dcb2ae74ec2acbeb2a",
+  pm_santa: "8b012db3185778afe2e45a62cbad69db73021774fe68dda634bcc748a982eede"
+};
+var ACCENTS = {
+  a: ["en-us", "en-us"],
+  b: ["en-gb", "en-gb"],
+  e: ["es", "es"],
+  f: ["fr", "fr-fr"],
+  h: ["hi", "hi"],
+  i: ["it", "it"],
+  p: ["pt-br", "pt-br"]
+};
+var DEFAULT_VOICE = { en: "af_heart", "en-us": "af_heart", "en-gb": "bf_emma", fr: "ff_siwis", es: "ef_dora", it: "if_sara", pt: "pf_dora", "pt-br": "pf_dora", hi: "hf_alpha" };
+function kokoroVoices() {
+  return Object.keys(VOICES).map((id) => ({ id, language: ACCENTS[id[0]][0], gender: id[1] === "f" ? "female" : "male" }));
+}
+var LANGUAGES = "English (US and UK), French, Spanish, Italian, Brazilian Portuguese and Hindi";
+function kokoroVoiceFor(voice, language) {
+  if (voice) {
+    if (!VOICES[voice])
+      throw new DerushlyError("not_found", `the free voice has no "${voice}" (voices: ${Object.keys(VOICES).join(", ")})`);
+    return voice;
+  }
+  if (!language)
+    return "af_heart";
+  const code = language.toLowerCase();
+  const id = DEFAULT_VOICE[code] ?? DEFAULT_VOICE[code.split("-")[0]];
+  if (!id)
+    throw new DerushlyError("invalid", `the free voice does not speak "${language}" (it speaks ${LANGUAGES}): choose another speech adapter (adapters)`);
+  return id;
+}
+var platform2 = () => `${process.platform}-${process.arch}`;
+var kokoroDir = () => join15(derushlyHome(), "kokoro", KOKORO_REVISION.slice(0, 12));
+var marker = () => join15(kokoroDir(), "installed.json");
+var runtimeIds = () => RUNTIME.map((p) => `${p.name}@${p.version}`);
+function kokoroInstalled() {
+  try {
+    return JSON.stringify(JSON.parse(readFileSync10(marker(), "utf8")).runtime) === JSON.stringify(runtimeIds());
+  } catch {
+    return false;
+  }
+}
+function kokoroUnsupported() {
+  return PLATFORMS.has(platform2()) ? null : `the free voice has no build for ${platform2()}: choose another speech adapter`;
+}
+async function installKokoro(opts = {}) {
+  const why = kokoroUnsupported();
+  if (why)
+    throw new DerushlyError("not_found", why);
+  const dir = kokoroDir();
+  const installed = [];
+  if (!kokoroInstalled()) {
+    rmSync7(dir, { recursive: true, force: true });
+    mkdirSync9(dir, { recursive: true });
+    const total = MODEL.size + TOKENIZER.size + RUNTIME.reduce((n2, p) => n2 + p.size, 0);
+    let received = 0;
+    const onBytes = (n2) => {
+      received += n2;
+      opts.onProgress?.(received, Math.max(total, received));
+    };
+    opts.onProgress?.(0, total);
+    const hint = "check the network, or choose another speech adapter";
+    const common = { onBytes, hint, ...opts.signal ? { signal: opts.signal } : {} };
+    for (const p of RUNTIME) {
+      const tgz = await downloadChecked(`https://registry.npmjs.org/${p.name}/-/${p.name}-${p.version}.tgz`, p.integrity, common);
+      const own2 = `package/bin/napi-v6/${process.platform}/${process.arch}/`;
+      extractTgz(tgz, join15(dir, "node_modules", p.name), (path) => {
+        if (!path.startsWith("package/"))
+          return null;
+        if (path.startsWith("package/bin/") && !path.startsWith(own2))
+          return null;
+        if (path.startsWith("package/script/") || path.startsWith("package/lib/"))
+          return null;
+        return path.slice("package/".length);
+      });
+    }
+    installed.push(`ONNX Runtime ${RUNTIME[0].version} and eSpeak NG (espeak-ng ${RUNTIME[2].version})`);
+    writeFileSync6(join15(dir, "tokenizer.json"), await downloadChecked(`${HF}/${TOKENIZER.file}`, TOKENIZER.sha256, common));
+    const model = join15(dir, "model.onnx");
+    writeFileSync6(`${model}.download`, await downloadChecked(`${HF}/${MODEL.file}`, MODEL.sha256, common));
+    renameSync4(`${model}.download`, model);
+    installed.push("Kokoro-82M (8-bit)");
+    writeFileSync6(join15(dir, "package.json"), JSON.stringify({ name: "derushly-kokoro", private: true, type: "module" }, null, 2));
+    writeFileSync6(join15(dir, "README.txt"), [
+      `Kokoro-82M v1.0 (ONNX, revision ${KOKORO_REVISION}), Apache 2.0: https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX`,
+      `ONNX Runtime ${RUNTIME[0].version} (MIT, Microsoft): https://onnxruntime.ai`,
+      `espeak-ng ${RUNTIME[2].version} (npm): eSpeak NG compiled to WebAssembly, GPL-3.0-or-later (see node_modules/espeak-ng/LICENSE); source: https://github.com/espeak-ng/espeak-ng`,
+      "Downloaded by Derushly, which runs them as a separate program. Delete this folder to remove them.",
+      ""
+    ].join("\n"));
+    writeFileSync6(marker(), JSON.stringify({ revision: KOKORO_REVISION, runtime: runtimeIds(), at: (/* @__PURE__ */ new Date()).toISOString() }));
+  }
+  if (opts.voice)
+    await voiceFile(opts.voice, opts.signal);
+  return installed;
+}
+async function voiceFile(voice, signal) {
+  const sha2 = VOICES[voice];
+  if (!sha2)
+    throw new DerushlyError("not_found", `the free voice has no "${voice}"`);
+  const file3 = join15(kokoroDir(), "voices", `${voice}.bin`);
+  if (!existsSync15(file3)) {
+    mkdirSync9(join15(kokoroDir(), "voices"), { recursive: true });
+    writeFileSync6(`${file3}.download`, await downloadChecked(`${HF}/voices/${voice}.bin`, sha2, { hint: "check the network", ...signal ? { signal } : {} }));
+    renameSync4(`${file3}.download`, file3);
+  }
+  return file3;
+}
+function speechChunks(text2, max = 280) {
+  const out = [];
+  let cur = "";
+  const push = (s2) => {
+    const t2 = s2.trim();
+    if (!t2)
+      return;
+    if (cur && cur.length + 1 + t2.length > max) {
+      out.push(cur);
+      cur = "";
+    }
+    if (t2.length <= max)
+      cur = cur ? `${cur} ${t2}` : t2;
+    else {
+      const pieces = /[,;:]/.test(t2) ? t2.split(/(?<=[,;:])\s+/) : t2.split(/\s+/);
+      if (pieces.length === 1)
+        for (let i = 0; i < t2.length; i += max)
+          push(t2.slice(i, i + max));
+      else
+        for (const p of pieces)
+          push(p);
+    }
+  };
+  for (const sentence of text2.replace(/\s+/g, " ").split(/(?<=[.!?…])\s+/))
+    push(sentence);
+  if (cur)
+    out.push(cur);
+  return out;
+}
+function floatWav(samples, rate2) {
+  const data = Buffer.alloc(samples.length * 2);
+  for (let i = 0; i < samples.length; i++)
+    data.writeInt16LE(Math.round(Math.max(-1, Math.min(1, samples[i])) * 32767), i * 2);
+  const h = Buffer.alloc(44);
+  h.write("RIFF", 0);
+  h.writeUInt32LE(36 + data.length, 4);
+  h.write("WAVE", 8);
+  h.write("fmt ", 12);
+  h.writeUInt32LE(16, 16);
+  h.writeUInt16LE(1, 20);
+  h.writeUInt16LE(1, 22);
+  h.writeUInt32LE(rate2, 24);
+  h.writeUInt32LE(rate2 * 2, 28);
+  h.writeUInt16LE(2, 32);
+  h.writeUInt16LE(16, 34);
+  h.write("data", 36);
+  h.writeUInt32LE(data.length, 40);
+  return Buffer.concat([h, data]);
+}
+var WORKER = String.raw`import { readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const ort = require("onnxruntime-node");
+const { default: ESpeakNg } = await import("espeak-ng");
+const espeakWasm = await WebAssembly.compile(readFileSync(new URL("./node_modules/espeak-ng/dist/espeak-ng.wasm", import.meta.url)));
+// eSpeak NG reads each text (one per paragraph) and gives one line of sounds per paragraph.
+async function espeak(texts) {
+  const e = await ESpeakNg({
+    instantiateWasm(imports, done) { WebAssembly.instantiate(espeakWasm, imports).then((i) => done(i)); return {}; },
+    preRun: [(M) => M.FS.writeFile("in", texts.join("\n\n"))],
+    arguments: ["--phonout", "out", "-q", "-b", "1", "--ipa", "-v", job.espeak, "-f", "in"],
+    print: () => {}, printErr: () => {},
+  });
+  return e.FS.readFile("out", { encoding: "utf8" }).split("\n").map((l) => l.replace(/\([a-z-]+\)/g, "").replace(/‍/g, "").trim()).filter(Boolean);
+}
+async function phonemize(texts) {
+  if (!texts.length) return [];
+  const lines = await espeak(texts);
+  if (lines.length === texts.length) return lines;
+  // A paragraph read as several lines: one at a time.
+  return Promise.all(texts.map(async (t) => (await espeak([t])).join(" ")));
+}
+const job = JSON.parse(readFileSync(0, "utf8"));
+const vocab = JSON.parse(readFileSync(job.tokenizer, "utf8")).model.vocab;
+const raw = readFileSync(job.voice);
+const styles = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength));
+const session = await ort.InferenceSession.create(job.model);
+const PUNCT = /(\s*[;:,.!?¡¿—…"«»“”(){}\[\]]+\s*)+/g;
+async function phonemes(text) {
+  text = text.replace(/[‘’]/g, "'").replace(/«\s*/g, "“").replace(/\s*»/g, "”").replace(/[“”]/g, '"');
+  const parts = [];
+  let last = 0;
+  for (const m of text.matchAll(PUNCT)) {
+    if (m.index > last) parts.push([false, text.slice(last, m.index)]);
+    parts.push([true, m[0]]);
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) parts.push([false, text.slice(last)]);
+  const words = parts.filter(([p, t]) => !p && t.trim()).map(([, t]) => t.trim());
+  const read = await phonemize(words);
+  let k = 0;
+  let ps = parts.map(([p, t]) => (p ? t : t.trim() ? (t.startsWith(" ") ? " " : "") + read[k++] + (t.endsWith(" ") ? " " : "") : t)).join("");
+  if (job.english) ps = ps.replace(/ʲ/g, "j").replace(/r/g, "ɹ").replace(/x/g, "k").replace(/ɬ/g, "l");
+  return ps.trim();
+}
+const pieces = [];
+let length = 0;
+for (const chunk of job.chunks) {
+  const ps = await phonemes(chunk);
+  const ids = [0];
+  for (const c of ps) if (vocab[c] !== undefined) ids.push(vocab[c]);
+  ids.splice(511);
+  ids.push(0);
+  const n = Math.min(Math.max(ids.length - 2, 0), 509);
+  const style = styles.slice(n * 256, n * 256 + 256);
+  const out = await session.run({
+    input_ids: new ort.Tensor("int64", BigInt64Array.from(ids.map(BigInt)), [1, ids.length]),
+    style: new ort.Tensor("float32", style, [1, 256]),
+    speed: new ort.Tensor("float32", new Float32Array([job.speed]), [1]),
+  });
+  const wave = out.waveform.data;
+  pieces.push(wave);
+  length += wave.length;
+}
+const all = new Float32Array(length);
+let at = 0;
+for (const p of pieces) { all.set(p, at); at += p.length; }
+writeFileSync(job.out, Buffer.from(all.buffer, all.byteOffset, all.byteLength));
+process.stdout.write(JSON.stringify({ ok: true, samples: length }) + "\n");
+`;
+async function kokoroSpeak(text2, opts = {}) {
+  if (!kokoroInstalled())
+    throw new DerushlyError("usage", `the free voice is not downloaded yet (about ${KOKORO_DOWNLOAD_MB} MB, once): agree to the download first`);
+  const voice = kokoroVoiceFor(opts.voice, opts.language);
+  const dir = kokoroDir();
+  const voicePath = await voiceFile(voice, opts.signal);
+  const worker = join15(dir, "speak.mjs");
+  if (!existsSync15(worker) || readFileSync10(worker, "utf8") !== WORKER)
+    writeFileSync6(worker, WORKER);
+  const out = join15(dir, `speech-${process.pid}-${Date.now()}.f32`);
+  const [, espeak] = ACCENTS[voice[0]];
+  const job2 = { model: join15(dir, "model.onnx"), tokenizer: join15(dir, "tokenizer.json"), voice: voicePath, espeak, english: voice[0] === "a" || voice[0] === "b", speed: opts.speed ?? 1, chunks: speechChunks(text2), out };
+  try {
+    const r2 = await new Promise((done, fail2) => {
+      const p = spawn2(process.execPath, [worker], { cwd: dir, windowsHide: true, ...opts.signal ? { signal: opts.signal } : {} });
+      let stdout = "";
+      let stderr = "";
+      p.stdout.on("data", (b) => stdout += b);
+      p.stderr.on("data", (b) => stderr = (stderr + b).slice(-8e3));
+      p.on("error", (e) => fail2(new DerushlyError("engine", `free voice: ${e.message}`)));
+      p.on("close", (code) => done({ code, stdout, stderr }));
+      p.stdin.end(JSON.stringify(job2));
+    });
+    if (r2.code !== 0 || !existsSync15(out))
+      throw new DerushlyError("engine", `free voice failed: ${(r2.stderr || r2.stdout).trim().slice(-600) || `exit ${r2.code}`}`);
+    const raw = readFileSync10(out);
+    const samples = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength));
+    if (!samples.length)
+      throw new DerushlyError("engine", "free voice produced no sound");
+    return { audio: floatWav(samples, 24e3), voice };
+  } finally {
+    rmSync7(out, { force: true });
   }
 }
 
 // packages/core/dist/ops/doctor.js
-import { spawnSync as spawnSync5 } from "node:child_process";
-import { existsSync as existsSync12 } from "node:fs";
 var DEFAULT_ENGINE = "0.9.102";
-function version2(cmd, args) {
-  const r2 = spawnSync5(cmd, args, { encoding: "utf8", windowsHide: true, timeout: 15e3 });
-  return r2.status === 0 ? (r2.stdout || r2.stderr).split("\n")[0].trim() : null;
-}
-function browserPath(engine) {
-  if (!engineInstalled(engine))
-    return null;
-  const r2 = spawnSync5(process.execPath, [engineBin(engine), "browser", "path"], { encoding: "utf8", windowsHide: true, timeout: 3e4, env: { ...process.env, ...ENGINE_ENV } });
-  const path = r2.stdout.trim().split(/\r?\n/).pop() ?? "";
-  return r2.status === 0 && existsSync12(path) ? path : null;
-}
-function doctor(opts = {}) {
+async function doctor(opts = {}) {
   const engine = opts.engine ?? DEFAULT_ENGINE;
   const fixed = [];
-  if (opts.fix && !opts.docker && (!engineInstalled(engine) || !browserPath(engine))) {
-    installEngine(engine, opts.log);
-    fixed.push(`hyperframes@${engine} and its browser installed`);
+  if (opts.fix && !opts.docker) {
+    fixed.push(...await setupLocal(engine, {
+      ...opts.onProgress ? { onProgress: opts.onProgress } : {},
+      ...opts.log ? { log: opts.log } : {},
+      ...opts.signal ? { signal: opts.signal } : {}
+    }));
   }
   if (opts.fix && opts.docker) {
     if (!dockerAvailable())
@@ -38247,14 +39521,16 @@ function doctor(opts = {}) {
   const checks = [];
   const major = Number(process.versions.node.split(".")[0]);
   checks.push({ id: "node", ok: major >= 22, required: true, detail: `Node ${process.versions.node}`, ...major < 22 ? { fix: "install Node 22 or later" } : {} });
-  const ffprobe = version2(ffprobePath(), ["-version"]);
-  checks.push({ id: "ffprobe", ok: !!ffprobe, required: true, detail: ffprobe ?? "ffprobe not found", ...ffprobe ? {} : { fix: "install FFmpeg (it includes ffprobe), or set DERUSHLY_FFPROBE" } });
-  const ffmpeg = version2(process.env.DERUSHLY_FFMPEG || "ffmpeg", ["-version"]);
-  checks.push({ id: "ffmpeg", ok: !!ffmpeg, required: false, detail: ffmpeg ?? "ffmpeg not found (needed for local renders)", ...ffmpeg ? {} : { fix: "install FFmpeg" } });
+  const ffprobe = toolVersion(ffprobePath());
+  checks.push({ id: "ffprobe", ok: !!ffprobe, required: true, detail: ffprobe ? `${ffprobe} (${ffprobePath()})` : "ffprobe not found", ...ffprobe ? {} : { fix: "derushly doctor --fix (downloads FFmpeg, which includes ffprobe), or set DERUSHLY_FFPROBE" } });
+  const ffmpeg = toolVersion(ffmpegPath());
+  checks.push({ id: "ffmpeg", ok: !!ffmpeg, required: false, detail: ffmpeg ? `${ffmpeg} (${ffmpegPath()})` : "ffmpeg not found (needed for local renders)", ...ffmpeg ? {} : { fix: "derushly doctor --fix (downloads FFmpeg), or set DERUSHLY_FFMPEG" } });
   const installed = engineInstalled(engine);
   checks.push({ id: "engine", ok: installed, required: false, detail: installed ? `hyperframes@${engine} installed for local renders` : `hyperframes@${engine} not installed (local renders)`, ...installed ? {} : { fix: "derushly doctor --fix" } });
   const browser = browserPath(engine);
   checks.push({ id: "browser", ok: !!browser, required: false, detail: browser ?? "no render browser (local renders)", ...browser ? {} : { fix: "derushly doctor --fix" } });
+  const voice = kokoroInstalled();
+  checks.push({ id: "voice", ok: voice, required: false, detail: voice ? `free voice (Kokoro) downloaded in ${kokoroDir()}` : `free voice (Kokoro) not downloaded: it comes with the first voice line (about ${KOKORO_DOWNLOAD_MB} MB, after asking)` });
   const docker = dockerAvailable();
   checks.push({ id: "docker", ok: docker, required: false, detail: docker ? "Docker is running" : "Docker is not running (isolated renders)", ...docker ? {} : { fix: "start Docker Desktop" } });
   const image2 = docker && imagePresent(engine);
@@ -38268,37 +39544,37 @@ function doctor(opts = {}) {
 }
 
 // packages/core/dist/ops/archive.js
-import { spawnSync as spawnSync6 } from "node:child_process";
-import { existsSync as existsSync13, lstatSync as lstatSync2, mkdirSync as mkdirSync7, readdirSync as readdirSync4, statSync as statSync3 } from "node:fs";
-import { basename as basename5, dirname as dirname3, join as join11 } from "node:path";
+import { spawnSync as spawnSync7 } from "node:child_process";
+import { existsSync as existsSync16, lstatSync as lstatSync2, mkdirSync as mkdirSync10, readdirSync as readdirSync4, statSync as statSync4 } from "node:fs";
+import { basename as basename5, dirname as dirname4, join as join16 } from "node:path";
 var SKIP = [HISTORY_DIR, EXPORTS_DIR, "node_modules", ".hyperframes", "renders", ".git", ".derushly/build.json", ".derushly/render.json"];
 function archiveProject(dir) {
   const s2 = openProject(dir);
-  const version4 = currentVersion(dir);
+  const version3 = currentVersion(dir);
   const stamp2 = (/* @__PURE__ */ new Date()).toISOString().replace(/[-:]/g, "").replace(/\..+/, "").replace("T", "-");
-  let rel = `${EXPORTS_DIR}/archives/${s2.project.id}-v${version4}.tar.gz`;
-  if (existsSync13(join11(dir, rel)))
-    rel = `${EXPORTS_DIR}/archives/${s2.project.id}-v${version4}-${stamp2}.tar.gz`;
+  let rel = `${EXPORTS_DIR}/archives/${s2.project.id}-v${version3}.tar.gz`;
+  if (existsSync16(join16(dir, rel)))
+    rel = `${EXPORTS_DIR}/archives/${s2.project.id}-v${version3}-${stamp2}.tar.gz`;
   const target = inside(dir, rel);
-  mkdirSync7(dirname3(target), { recursive: true });
+  mkdirSync10(dirname4(target), { recursive: true });
   const envFiles = listFiles(dir).filter((f) => basename5(f).startsWith(".env"));
   const excludes = [...SKIP, ...envFiles].flatMap((p) => ["--exclude", `./${p}`]);
-  const r2 = spawnSync6("tar", ["-czf", rel, ...excludes, "."], { cwd: dir, encoding: "utf8", windowsHide: true });
+  const r2 = spawnSync7("tar", ["-czf", rel, ...excludes, "."], { cwd: dir, encoding: "utf8", windowsHide: true });
   if (r2.status !== 0)
     throw new DerushlyError("internal", `tar failed (is tar installed?):
 ${(r2.stderr || r2.error?.message || "").slice(-1500)}`);
-  const list3 = spawnSync6("tar", ["-tzf", rel], { cwd: dir, encoding: "utf8", windowsHide: true });
+  const list3 = spawnSync7("tar", ["-tzf", rel], { cwd: dir, encoding: "utf8", windowsHide: true });
   const files = list3.stdout.split(/\r?\n/).filter((l) => l && !l.endsWith("/")).length;
-  journal(dir, { op: "archive", output: rel, version: version4 });
-  return { output: toProjectPath(dir, target), bytes: statSync3(target).size, files, version: version4 };
+  journal(dir, { op: "archive", output: rel, version: version3 });
+  return { output: toProjectPath(dir, target), bytes: statSync4(target).size, files, version: version3 };
 }
-function listFiles(dir, base = "") {
+function listFiles(dir, base2 = "") {
   const out = [];
-  for (const name of readdirSync4(join11(dir, base))) {
-    const rel = base ? `${base}/${name}` : name;
+  for (const name of readdirSync4(join16(dir, base2))) {
+    const rel = base2 ? `${base2}/${name}` : name;
     if (SKIP.includes(rel))
       continue;
-    if (lstatSync2(join11(dir, rel)).isDirectory())
+    if (lstatSync2(join16(dir, rel)).isDirectory())
       out.push(...listFiles(dir, rel));
     else
       out.push(rel);
@@ -38307,18 +39583,18 @@ function listFiles(dir, base = "") {
 }
 
 // packages/core/dist/ops/media-import.js
-import { createHash as createHash2 } from "node:crypto";
-import { copyFileSync as copyFileSync2, existsSync as existsSync14, mkdirSync as mkdirSync8, readFileSync as readFileSync8, rmSync as rmSync6, statSync as statSync4 } from "node:fs";
-import { basename as basename6, extname as extname4, isAbsolute as isAbsolute3, join as join12, relative as relative3, resolve as resolve4 } from "node:path";
+import { createHash as createHash3 } from "node:crypto";
+import { copyFileSync as copyFileSync2, existsSync as existsSync17, mkdirSync as mkdirSync11, readFileSync as readFileSync11, rmSync as rmSync8, statSync as statSync5 } from "node:fs";
+import { basename as basename6, extname as extname4, isAbsolute as isAbsolute3, join as join17, relative as relative3, resolve as resolve4 } from "node:path";
 var FOLDER = { video: "assets/video", image: "assets/images", audio: "assets/audio", font: "assets/fonts" };
 function checkMediaFile(file3, limits = DEFAULT_LIMITS) {
   const name = basename6(file3);
-  if (!existsSync14(file3) || !statSync4(file3).isFile())
+  if (!existsSync17(file3) || !statSync5(file3).isFile())
     throw new DerushlyError("not_found", `${file3} does not exist`);
   const kind = mediaKind(file3);
   if (kind === "other")
     throw new DerushlyError("invalid", `${name}: ${extname4(file3) || "no extension"} is not an accepted media type (video .mp4 .mov .webm .m4v; image .png .jpg .webp .gif .svg; sound .mp3 .wav .m4a .aac .ogg; font .woff2 .woff .ttf .otf)`);
-  const bytes = statSync4(file3).size;
+  const bytes = statSync5(file3).size;
   if (!bytes)
     throw new DerushlyError("invalid", `${name}: empty file`);
   if (bytes > limits.maxBytes)
@@ -38343,12 +39619,12 @@ function checkMediaFile(file3, limits = DEFAULT_LIMITS) {
         throw new DerushlyError("invalid", `${name}: no sound in this file`);
     }
   }
-  if (detected === "svg" && /<script\b|\son[a-z]+\s*=|javascript:/i.test(readFileSync8(file3, "utf8"))) {
+  if (detected === "svg" && /<script\b|\son[a-z]+\s*=|javascript:/i.test(readFileSync11(file3, "utf8"))) {
     throw new DerushlyError("invalid", `${name}: this SVG holds scripts or event handlers; export it again without them`);
   }
   return out;
 }
-var hashOf = (file3) => createHash2("sha256").update(readFileSync8(file3)).digest("hex");
+var hashOf = (file3) => createHash3("sha256").update(readFileSync11(file3)).digest("hex");
 var safeName = (name) => {
   const ext = extname4(name).toLowerCase();
   const stem = basename6(name, extname4(name)).normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase() || "media";
@@ -38372,19 +39648,19 @@ function importMedia(dir, files, opts = {}) {
         continue;
       }
       const folder = opts.folder ?? FOLDER[check3.kind];
-      mkdirSync8(join12(dir, folder), { recursive: true });
+      mkdirSync11(join17(dir, folder), { recursive: true });
       const name = safeName(basename6(full));
       const hash2 = hashOf(full);
-      let target = join12(dir, folder, name);
+      let target = join17(dir, folder, name);
       let n2 = 1;
       let reused = false;
-      while (existsSync14(target)) {
-        if (statSync4(target).size === check3.bytes && hashOf(target) === hash2) {
+      while (existsSync17(target)) {
+        if (statSync5(target).size === check3.bytes && hashOf(target) === hash2) {
           reused = true;
           break;
         }
         n2++;
-        target = join12(dir, folder, `${basename6(name, extname4(name))}-${n2}${extname4(name)}`);
+        target = join17(dir, folder, `${basename6(name, extname4(name))}-${n2}${extname4(name)}`);
       }
       if (!reused) {
         copyFileSync2(full, target);
@@ -38403,20 +39679,168 @@ function importMedia(dir, files, opts = {}) {
     }, { rebuild: false });
   } catch (e) {
     for (const c of copies)
-      rmSync6(c, { force: true });
+      rmSync8(c, { force: true });
     throw e;
   }
 }
 
+// packages/core/dist/ops/reference.js
+import { spawnSync as spawnSync8 } from "node:child_process";
+import { createHash as createHash4 } from "node:crypto";
+import { existsSync as existsSync18, mkdirSync as mkdirSync12, readdirSync as readdirSync5, realpathSync as realpathSync2, rmSync as rmSync9, statSync as statSync6 } from "node:fs";
+import { basename as basename7, join as join18, resolve as resolve5 } from "node:path";
+var r3 = (n2) => Math.round(n2 * 1e3) / 1e3;
+var r1 = (n2) => Math.round(n2 * 10) / 10;
+function ff(args, timeoutMs, what) {
+  const r2 = spawnSync8(ffmpegPath(), ["-hide_banner", "-nostdin", ...args], { windowsHide: true, timeout: timeoutMs, maxBuffer: 64 * 1024 * 1024 });
+  if (r2.error && r2.error.code === "ENOENT")
+    throw new DerushlyError("engine", "FFmpeg is not installed here: run derushly doctor --fix");
+  if (r2.status !== 0)
+    throw new DerushlyError("engine", `${what}: FFmpeg failed (exit ${r2.status}${r2.signal ? `, ${r2.signal}` : ""}): ${r2.stderr.toString().slice(-600)}`);
+  return { stdout: r2.stdout, stderr: r2.stderr.toString() };
+}
+function sceneCuts(file3, duration3) {
+  const { stderr } = ff(["-i", file3, "-an", "-sn", "-dn", "-vf", "fps=4,scale=240:-2,format=rgb24,select='gte(scene,0)',metadata=print:key=lavfi.scene_score", "-f", "null", "-"], Math.max(6e4, duration3 * 2e3), "finding the shots");
+  const samples = [...stderr.matchAll(/pts_time:\s*([\d.]+)[^\n]*\n[^\n]*lavfi\.scene_score=([\d.]+)/g)].map((m) => ({ t: Number(m[1]), s: Number(m[2]) }));
+  return cutsFromScores(samples, duration3);
+}
+function cutsFromScores(samples, duration3) {
+  const median = (xs) => {
+    const v = [...xs].sort((a, b) => a - b);
+    return v.length ? v[Math.floor(v.length / 2)] : 0;
+  };
+  const found = samples.filter((x, i) => {
+    if (x.t <= 0.25 || x.t >= duration3 - 0.2)
+      return false;
+    if (x.s >= 0.3)
+      return true;
+    const around = samples.filter((y, j) => Math.abs(j - i) > 1 && Math.abs(y.t - x.t) <= 2).map((y) => y.s);
+    return x.s >= 0.03 && x.s >= 5 * Math.max(median(around), 4e-3);
+  });
+  const cuts = [];
+  for (const x of found) {
+    const last = cuts.at(-1);
+    if (last && x.t - last.t < 0.5) {
+      if (x.s > last.s)
+        cuts[cuts.length - 1] = x;
+    } else
+      cuts.push(x);
+  }
+  return cuts.map((c) => r3(c.t));
+}
+function palette(file3, duration3) {
+  const rate2 = Math.min(2, 60 / Math.max(duration3, 1));
+  const { stdout } = ff(["-i", file3, "-an", "-sn", "-dn", "-vf", `fps=${rate2},scale=12:12:flags=area`, "-frames:v", "120", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], Math.max(6e4, duration3 * 1e3), "reading the colours");
+  const groups = /* @__PURE__ */ new Map();
+  for (let i = 0; i + 2 < stdout.length; i += 3) {
+    const [r2, g, b] = [stdout[i], stdout[i + 1], stdout[i + 2]];
+    const key = r2 >> 5 << 6 | g >> 5 << 3 | b >> 5;
+    const e = groups.get(key) ?? { n: 0, r: 0, g: 0, b: 0 };
+    e.n++;
+    e.r += r2;
+    e.g += g;
+    e.b += b;
+    groups.set(key, e);
+  }
+  const total = stdout.length / 3;
+  const hex3 = (v) => Math.round(v).toString(16).padStart(2, "0");
+  return [...groups.values()].filter((e) => e.n / total >= 0.02).sort((a, b) => b.n - a.n).slice(0, 6).map((e) => `#${hex3(e.r / e.n)}${hex3(e.g / e.n)}${hex3(e.b / e.n)}`);
+}
+function closestFormat(width, height) {
+  const ratio2 = width / height;
+  return Object.entries(FORMAT_PRESETS).map(([id, s2]) => ({ id, d: Math.abs(Math.log(ratio2 / (s2.width / s2.height))) })).sort((a, b) => a.d - b.d)[0]?.id;
+}
+function keyTimes(shots, duration3, count) {
+  if (shots.length >= count) {
+    const picks = count === 1 ? [0] : Array.from({ length: count }, (_, i) => Math.round(i * (shots.length - 1) / (count - 1)));
+    return [...new Set(picks)].map((i) => ({ at: r3(shots[i].start + shots[i].duration / 2), shot: i + 1 }));
+  }
+  const n2 = Math.max(count, shots.length);
+  return Array.from({ length: n2 }, (_, i) => {
+    const at = r3((i + 0.5) * duration3 / n2);
+    return { at, shot: shots.findIndex((s2) => at >= s2.start && at < s2.start + s2.duration) + 1 || shots.length };
+  });
+}
+function studyReference(file3, opts = {}) {
+  const count = opts.frames ?? 6;
+  if (!Number.isInteger(count) || count < 1 || count > 12)
+    throw new DerushlyError("invalid", "frames: a whole number from 1 to 12");
+  const src = resolve5(file3);
+  const checked = checkMediaFile(src);
+  if (checked.kind !== "video")
+    throw new DerushlyError("invalid", `${basename7(src)} is ${checked.kind === "image" ? "an image" : `a ${checked.kind} file`}: give a video (.mp4, .mov, .webm, .m4v)`);
+  const p = checked.probe;
+  const duration3 = p?.duration;
+  if (!duration3)
+    throw new DerushlyError("invalid", `${basename7(src)}: its length cannot be read`);
+  const cuts = sceneCuts(src, duration3);
+  const bounds = [0, ...cuts, duration3];
+  const shotList = bounds.slice(0, -1).map((s2, i) => ({ start: s2, duration: r3(bounds[i + 1] - s2) }));
+  const lengths = shotList.map((s2) => s2.duration);
+  const st = statSync6(src);
+  const key = createHash4("sha256").update(`${realpathSync2(src)}|${st.size}|${st.mtimeMs}|${count}`).digest("hex").slice(0, 12);
+  const folder = resolve5(opts.out ?? join18(derushlyHome(), "references", key));
+  if (existsSync18(folder)) {
+    for (const f of readdirSync5(folder))
+      if (/^frame-\d+-at-[\d.]+s\.jpg$/.test(f))
+        rmSync9(join18(folder, f));
+  }
+  mkdirSync12(folder, { recursive: true });
+  const frames = keyTimes(shotList, duration3, count).map(({ at, shot }, i) => {
+    const out = join18(folder, `frame-${String(i + 1).padStart(2, "0")}-at-${at}s.jpg`);
+    ff(["-y", "-v", "error", "-ss", String(at), "-i", src, "-frames:v", "1", "-vf", "scale='if(gt(iw,ih),min(720,iw),-2)':'if(gt(iw,ih),-2,min(720,ih))'", "-q:v", "3", out], 6e4, `frame at ${at}s`);
+    if (!existsSync18(out))
+      throw new DerushlyError("engine", `frame at ${at}s: FFmpeg wrote nothing`);
+    return { at, shot, path: out };
+  });
+  return {
+    file: basename7(src),
+    duration: duration3,
+    ...p?.width ? { width: p.width } : {},
+    ...p?.height ? { height: p.height } : {},
+    ...p?.width && p?.height ? { format: closestFormat(p.width, p.height) } : {},
+    ...p?.fps ? { fps: p.fps } : {},
+    hasAudio: !!p?.hasAudio,
+    shots: shotList.length,
+    cutsPerMinute: r1(cuts.length * 60 / duration3),
+    averageShot: r1(duration3 / shotList.length),
+    shortestShot: r1(Math.min(...lengths)),
+    longestShot: r1(Math.max(...lengths)),
+    shotList: shotList.slice(0, 100),
+    palette: palette(src, duration3),
+    frames,
+    folder
+  };
+}
+
 // packages/core/dist/library/templates.js
-import { cpSync as cpSync3, existsSync as existsSync15, mkdirSync as mkdirSync9, readdirSync as readdirSync5, readFileSync as readFileSync9, rmSync as rmSync7, statSync as statSync5, writeFileSync as writeFileSync5 } from "node:fs";
-import { basename as basename7, join as join13, resolve as resolve5 } from "node:path";
+import { cpSync as cpSync3, existsSync as existsSync19, mkdirSync as mkdirSync13, readdirSync as readdirSync6, readFileSync as readFileSync12, rmSync as rmSync10, statSync as statSync7, writeFileSync as writeFileSync7 } from "node:fs";
+import { basename as basename8, join as join19, resolve as resolve6 } from "node:path";
 function componentScene(id, comp, start, duration3, size, params = {}, extra = {}) {
   const def = componentDef(comp);
   if (!def)
     throw new DerushlyError("internal", `unknown component ${comp}`);
   return { id, component: componentFile(comp), start, duration: duration3, track: 1, width: size.width, height: size.height, variables: structuredClone(def.variables), params, ...extra };
 }
+function clipScene(id, m, start, max, opts = {}) {
+  const duration3 = round(Math.min(max, m.duration ?? max));
+  return {
+    id,
+    media: { src: m.path, ...m.video ? opts.sound ? { volume: 1 } : { muted: true } : { motion: "zoom-in" } },
+    start,
+    duration: duration3,
+    track: 0,
+    ...opts.transitionIn ? { transitionIn: opts.transitionIn } : {}
+  };
+}
+function sequence(scenes, t2, size, parts) {
+  for (const [id, comp, d, params, extra] of parts) {
+    scenes.push(componentScene(id, comp, t2, d, size, params, extra ?? {}));
+    t2 = round(t2 + d);
+  }
+  return t2;
+}
+var fade = (duration3 = 0.4) => ({ type: "fade", duration: duration3 });
 var BUILT_IN = [
   {
     id: "blank",
@@ -38434,33 +39858,147 @@ var BUILT_IN = [
     board: (size, media2) => {
       const scenes = [];
       let t2 = 0;
-      const clipLen = (m) => round(Math.min(3, m.duration ?? 3));
       if (media2.length) {
         media2.slice(0, 4).forEach((m, i) => {
-          const d = clipLen(m);
-          scenes.push({ id: `clip${i + 1}`, media: { src: m.path, ...m.video ? { muted: true } : { motion: "zoom-in" } }, start: t2, duration: d, track: 0, ...i ? { transitionIn: { type: "fade", duration: 0.3 } } : {} });
+          const clip = clipScene(`clip${i + 1}`, m, t2, 3, i ? { transitionIn: fade(0.3) } : {});
+          scenes.push(clip);
           if (i === 0)
-            scenes.push(componentScene("hook", "title", 0, d, size, { "title-bg": "transparent" }, { transitionOut: { type: "fade", duration: 0.3 } }));
-          t2 = round(t2 + d);
+            scenes.push(componentScene("hook", "title", 0, clip.duration, size, { "title-bg": "transparent" }, { transitionOut: fade(0.3) }));
+          t2 = round(t2 + clip.duration);
         });
       } else {
-        scenes.push(componentScene("hook", "title", 0, 3, size, { "title-bg": "brand.primary", "title-shade": "transparent" }, { transitionOut: { type: "fade", duration: 0.3 } }));
+        scenes.push(componentScene("hook", "title", 0, 3, size, { "title-bg": "brand.primary", "title-shade": "transparent" }, { transitionOut: fade(0.3) }));
         t2 = 3;
       }
-      scenes.push(componentScene("points", "bullets", t2, 4.5, size, {}, { transitionIn: { type: "wipe-left", duration: 0.4 } }));
-      t2 = round(t2 + 4.5);
-      scenes.push(componentScene("proof", "stat", t2, 3, size, {}, { transitionIn: { type: "zoom", duration: 0.4 } }));
-      t2 = round(t2 + 3);
-      scenes.push(componentScene("end", "endcard", t2, 4, size, {}, { transitionIn: { type: "fade", duration: 0.4 } }));
-      return { duration: round(t2 + 4), scenes };
+      t2 = sequence(scenes, t2, size, [
+        ["points", "bullets", 4.5, {}, { transitionIn: { type: "wipe-left", duration: 0.4 } }],
+        ["proof", "stat", 3, {}, { transitionIn: { type: "zoom", duration: 0.4 } }],
+        ["end", "endcard", 4, {}, { transitionIn: fade() }]
+      ]);
+      return { duration: t2, scenes };
+    }
+  },
+  {
+    id: "testimonial",
+    label: "Testimonial",
+    source: "built-in",
+    media: true,
+    description: "A customer's word: their quote as a title, then the person on camera with their name and role, the result in one figure and an end card. Given videos are the person speaking (kept with their sound, up to 12 s each, two at most); images are shown 3 s each.",
+    board: (size, media2) => {
+      const scenes = [];
+      let t2 = sequence(scenes, 0, size, [
+        ["quote", "title", 3.5, {
+          "title-kicker": "AVIS CLIENT",
+          "title-headline": "\xAB Un *vrai* gain de temps \xBB",
+          "title-sub": "Camille Martin, Fondatrice",
+          "title-bg": "brand.primary",
+          "title-shade": "transparent"
+        }, { transitionOut: fade(0.3) }]
+      ]);
+      media2.slice(0, 2).forEach((m, i) => {
+        const clip = clipScene(`clip${i + 1}`, m, t2, m.video ? 12 : 3, { sound: true, transitionIn: fade(0.3) });
+        scenes.push(clip);
+        if (i === 0)
+          scenes.push(componentScene("name", "lower-third", t2, round(Math.min(4, clip.duration)), size));
+        t2 = round(t2 + clip.duration);
+      });
+      t2 = sequence(scenes, t2, size, [
+        ["result", "stat", 3, { "stat-value": "x2", "stat-label": "plus rapide pour sortir une vid\xE9o", "stat-note": "Mesur\xE9 sur trois mois" }, { transitionIn: { type: "zoom", duration: 0.4 } }],
+        ["end", "endcard", 4, { "endcard-tagline": "\xC0 votre *tour*", "endcard-cta": "Nous contacter" }, { transitionIn: fade() }]
+      ]);
+      return { duration: t2, scenes };
+    }
+  },
+  {
+    id: "product",
+    label: "Product launch",
+    source: "built-in",
+    media: true,
+    description: "A product announcement: a reveal title, the product on a card (the first image given), its three strong points, the clips and an end card with the call to action. Given videos become clips of 3 s after the reveal; the first image goes on the card, the others become clips.",
+    board: (size, media2) => {
+      const scenes = [];
+      const image2 = media2.find((m) => !m.video);
+      const clips = media2.filter((m) => m !== image2).slice(0, 3);
+      let t2 = sequence(scenes, 0, size, [
+        ["reveal", "title", 3, { "title-kicker": "NOUVEAU", "title-headline": "Voici *Nom du produit*", "title-sub": "Ce qu'il change, en une phrase.", "title-bg": "brand.primary", "title-shade": "transparent" }, { transitionOut: fade(0.3) }]
+      ]);
+      if (image2)
+        t2 = sequence(scenes, t2, size, [["product", "picture", 3.5, { "picture-src": image2.path, "picture-caption": "Disponible d\xE8s aujourd'hui." }, { transitionIn: { type: "zoom", duration: 0.4 } }]]);
+      clips.forEach((m, i) => {
+        const clip = clipScene(`clip${i + 1}`, m, t2, 3, { transitionIn: fade(0.3) });
+        scenes.push(clip);
+        t2 = round(t2 + clip.duration);
+      });
+      t2 = sequence(scenes, t2, size, [
+        ["features", "bullets", 4.5, { "bullets-heading": "Ce qu'il *apporte*", "bullets-item": ["Premier atout", "Deuxi\xE8me atout", "Troisi\xE8me atout"] }, { transitionIn: { type: "wipe-left", duration: 0.4 } }],
+        ["end", "endcard", 4, { "endcard-tagline": "Disponible *maintenant*", "endcard-cta": "D\xE9couvrir" }, { transitionIn: fade() }]
+      ]);
+      return { duration: t2, scenes };
+    }
+  },
+  {
+    id: "story",
+    label: "Story",
+    source: "built-in",
+    media: true,
+    description: "A story told in chapters: each clip (or, without media, a coloured card) has its own short title, then an end card. Made for vertical stories. Given videos and images become the chapters (4 s each, a video at most its length, six at most).",
+    board: (size, media2) => {
+      const scenes = [];
+      const chapters = media2.length ? media2.slice(0, 6) : [void 0, void 0, void 0];
+      const heads = ["Tout a *commenc\xE9* ici", "Puis tout a *chang\xE9*", "Et *aujourd'hui*", "La *suite*", "Encore *plus loin*", "Le *mot de la fin*"];
+      const slides = ["slide-left", "slide-up", "slide-right"];
+      let t2 = 0;
+      chapters.forEach((m, i) => {
+        const transitionIn = i ? { type: slides[(i - 1) % slides.length], duration: 0.4 } : void 0;
+        const params = { "title-kicker": `${i + 1}/${chapters.length}`, "title-headline": heads[i], "title-sub": "" };
+        if (m) {
+          const clip = clipScene(`clip${i + 1}`, m, t2, 4, transitionIn ? { transitionIn } : {});
+          scenes.push(clip, componentScene(`chapter${i + 1}`, "title", t2, clip.duration, size, { ...params, "title-bg": "transparent" }));
+          t2 = round(t2 + clip.duration);
+        } else {
+          t2 = sequence(scenes, t2, size, [[`chapter${i + 1}`, "title", 3, { ...params, "title-bg": i % 2 ? "brand.background" : "brand.primary", "title-shade": "transparent" }, transitionIn ? { transitionIn } : {}]]);
+        }
+      });
+      t2 = sequence(scenes, t2, size, [["end", "endcard", 4, { "endcard-tagline": "\xC0 *suivre*", "endcard-cta": "S'abonner" }, { transitionIn: fade() }]]);
+      return { duration: t2, scenes };
+    }
+  },
+  {
+    id: "tutorial",
+    label: "Tutorial",
+    source: "built-in",
+    media: true,
+    description: "A how-to in steps: a title, one scene per step with its label (over the step's clip, or a card without media), a recap of three points and an end card. Given videos and images become the steps (5 s each, a video at most 20 s, five at most).",
+    board: (size, media2) => {
+      const scenes = [];
+      let t2 = sequence(scenes, 0, size, [
+        ["intro", "title", 3, { "title-kicker": "TUTO", "title-headline": "Comment *faire* en 3 \xE9tapes", "title-sub": "Deux minutes, pas plus.", "title-bg": "brand.primary", "title-shade": "transparent" }, { transitionOut: fade(0.3) }]
+      ]);
+      const steps = media2.length ? media2.slice(0, 5) : [void 0, void 0, void 0];
+      const what = ["Ouvrez le projet", "Choisissez le r\xE9glage", "Exportez le r\xE9sultat", "V\xE9rifiez le rendu", "Partagez-le"];
+      steps.forEach((m, i) => {
+        const transitionIn = { type: "wipe-left", duration: 0.4 };
+        if (m) {
+          const clip = clipScene(`clip${i + 1}`, m, t2, m.video ? 20 : 5, { transitionIn });
+          scenes.push(clip, componentScene(`step${i + 1}`, "lower-third", t2, clip.duration, size, { "lower-third-name": `\xC9tape ${i + 1}`, "lower-third-role": what[i] }));
+          t2 = round(t2 + clip.duration);
+        } else {
+          t2 = sequence(scenes, t2, size, [[`step${i + 1}`, "title", 3, { "title-kicker": `\xC9TAPE ${i + 1}`, "title-headline": what[i], "title-sub": "", "title-bg": "brand.background", "title-shade": "transparent" }, { transitionIn }]]);
+        }
+      });
+      t2 = sequence(scenes, t2, size, [
+        ["recap", "bullets", 4.5, { "bullets-heading": "\xC0 *retenir*", "bullets-item": what.slice(0, 3) }, { transitionIn: fade() }],
+        ["end", "endcard", 4, { "endcard-tagline": "Et *voil\xE0* !", "endcard-cta": "Plus de tutos" }, { transitionIn: fade() }]
+      ]);
+      return { duration: t2, scenes };
     }
   }
 ];
-var templatesDir = () => context().templatesDir ?? join13(derushlyHome(), "templates");
+var templatesDir = () => context().templatesDir ?? join19(derushlyHome(), "templates");
 var NAME_RE2 = /^[a-z0-9][a-z0-9-]{0,47}$/;
 function listTemplates() {
-  const saved = existsSync15(templatesDir()) ? readdirSync5(templatesDir(), { withFileTypes: true }).filter((e) => e.isDirectory() && existsSync15(join13(templatesDir(), e.name, FILES.project))).map((e) => {
-    const p = JSON.parse(readFileSync9(join13(templatesDir(), e.name, FILES.project), "utf8"));
+  const saved = existsSync19(templatesDir()) ? readdirSync6(templatesDir(), { withFileTypes: true }).filter((e) => e.isDirectory() && existsSync19(join19(templatesDir(), e.name, FILES.project))).map((e) => {
+    const p = JSON.parse(readFileSync12(join19(templatesDir(), e.name, FILES.project), "utf8"));
     return { id: e.name, label: p.name, description: p.templateDescription ?? `Saved from ${p.name}`, source: "saved" };
   }) : [];
   return [...BUILT_IN.map(({ board: _b, ...info }) => info), ...saved];
@@ -38491,21 +40029,21 @@ function shellHtml(size, duration3, fps) {
 `;
 }
 function emptyTarget(dir) {
-  if (existsSync15(dir)) {
-    if (!statSync5(dir).isDirectory())
+  if (existsSync19(dir)) {
+    if (!statSync7(dir).isDirectory())
       throw new DerushlyError("exists", `${dir} is a file`);
-    if (existsSync15(join13(dir, FILES.project)))
+    if (existsSync19(join19(dir, FILES.project)))
       throw new DerushlyError("exists", `${dir} already holds a project.json`);
-    if (readdirSync5(dir).length)
+    if (readdirSync6(dir).length)
       throw new DerushlyError("exists", `${dir} is not empty: create the project in a new folder`);
   }
-  mkdirSync9(dir, { recursive: true });
+  mkdirSync13(dir, { recursive: true });
 }
 function createProject(dir, opts = {}) {
   const template = opts.template ?? "blank";
   const builtIn = BUILT_IN.find((t2) => t2.id === template);
-  const savedDir = join13(templatesDir(), template);
-  if (!builtIn && !(NAME_RE2.test(template) && existsSync15(join13(savedDir, FILES.project)))) {
+  const savedDir = join19(templatesDir(), template);
+  if (!builtIn && !(NAME_RE2.test(template) && existsSync19(join19(savedDir, FILES.project)))) {
     throw new DerushlyError("not_found", `no template "${template}" (templates: ${listTemplates().map((t2) => t2.id).join(", ")})`);
   }
   if (!builtIn && opts.format)
@@ -38513,7 +40051,7 @@ function createProject(dir, opts = {}) {
   const preset = FORMAT_PRESETS[opts.format ?? "9x16"];
   if (!preset)
     throw new DerushlyError("invalid", `unknown format "${opts.format}" (formats: ${Object.keys(FORMAT_PRESETS).join(", ")})`);
-  const target = resolve5(dir);
+  const target = resolve6(dir);
   emptyTarget(target);
   try {
     if (builtIn)
@@ -38523,36 +40061,39 @@ function createProject(dir, opts = {}) {
     const media2 = opts.media?.length ? importMedia(target, opts.media, opts.license ? { license: opts.license } : {}).result.map((m) => m.path) : [];
     if (builtIn?.media && media2.length)
       placeMedia(target, builtIn, preset, media2);
-    rmSync7(join13(target, HISTORY_DIR), { recursive: true, force: true });
+    rmSync10(join19(target, HISTORY_DIR), { recursive: true, force: true });
     build(target);
     openProject(target);
     journal(target, { op: "create", args: { template, format: builtIn ? opts.format ?? "9x16" : void 0, media: media2 } });
     return { project: target, template, scenes: openProject(target).project.scenes.length, media: media2 };
   } catch (e) {
-    rmSync7(target, { recursive: true, force: true });
+    rmSync10(target, { recursive: true, force: true });
     throw e;
   }
 }
+function writeComponents(dir, scenes, size) {
+  for (const comp of new Set(scenes.filter((s2) => s2.component).map((s2) => s2.component))) {
+    const def = componentDef(basename8(comp, ".html"));
+    if (def && !existsSync19(join19(dir, comp)))
+      writeFileSync7(join19(dir, comp), def.html(size));
+  }
+}
 function writeCaptions(dir, size) {
-  writeFileSync5(join13(dir, FILES.captionsTemplate), captionsTemplate(size, CAPTIONS_MARK));
+  writeFileSync7(join19(dir, FILES.captionsTemplate), captionsTemplate(size, CAPTIONS_MARK));
   return { scene: "captions", component: "compositions/captions.html", wordClass: "w", accentClass: "hl", cuePattern: CAPTIONS_PATTERN, cues: [] };
 }
 function createBuiltIn(dir, t2, size, opts) {
   const board = t2.board(size, []);
   const fps = opts.fps ?? 30;
-  mkdirSync9(join13(dir, META_DIR), { recursive: true });
-  mkdirSync9(join13(dir, "compositions"), { recursive: true });
-  writeFileSync5(join13(dir, FILES.shell), shellHtml(size, board.duration, fps));
-  for (const comp of new Set(board.scenes.filter((s2) => s2.component).map((s2) => s2.component))) {
-    const def = componentDef(basename7(comp, ".html"));
-    if (def)
-      writeFileSync5(join13(dir, comp), def.html(size));
-  }
+  mkdirSync13(join19(dir, META_DIR), { recursive: true });
+  mkdirSync13(join19(dir, "compositions"), { recursive: true });
+  writeFileSync7(join19(dir, FILES.shell), shellHtml(size, board.duration, fps));
+  writeComponents(dir, board.scenes, size);
   const captions = writeCaptions(dir, size);
   const project = {
     schema: SCHEMA,
-    id: basename7(dir),
-    name: opts.name ?? basename7(dir),
+    id: basename8(dir),
+    name: opts.name ?? basename8(dir),
     engine: { name: "hyperframes", version: DEFAULT_ENGINE },
     composition: { id: "main", width: size.width, height: size.height, duration: board.duration, fps, layering: "tracks" },
     scenes: [...board.scenes, { id: "captions", component: captions.component, start: 0, duration: board.duration, track: 9, kind: "captions", width: size.width, height: size.height, captions: FILES.captions }],
@@ -38566,26 +40107,27 @@ function createBuiltIn(dir, t2, size, opts) {
 function placeMedia(dir, t2, size, media2) {
   const files = media2.filter((m) => /\.(mp4|mov|webm|m4v|png|jpe?g|webp|gif|svg)$/i.test(m) && !/(^|[\/_.-])logo/i.test(m)).map((path) => {
     const video = /\.(mp4|mov|webm|m4v)$/i.test(path);
-    return { path, video, ...video ? { duration: probe(join13(dir, path))?.duration } : {} };
+    return { path, video, ...video ? { duration: probe(join19(dir, path))?.duration } : {} };
   });
   if (!files.length)
     return;
-  const p = JSON.parse(readFileSync9(join13(dir, FILES.project), "utf8"));
+  const p = JSON.parse(readFileSync12(join19(dir, FILES.project), "utf8"));
   const board = t2.board(size, files);
+  writeComponents(dir, board.scenes, size);
   const captions = p.scenes.find((s2) => s2.captions);
   captions.duration = board.duration;
   p.scenes = [...board.scenes, captions];
   p.composition.duration = board.duration;
   writeJson(dir, FILES.project, p);
-  writeFileSync5(join13(dir, FILES.shell), readFileSync9(join13(dir, FILES.shell), "utf8").replace(/(data-composition-id="main"[^>]*?data-duration=")[^"]*(")/, `$1${board.duration}$2`));
+  writeFileSync7(join19(dir, FILES.shell), readFileSync12(join19(dir, FILES.shell), "utf8").replace(/(data-composition-id="main"[^>]*?data-duration=")[^"]*(")/, `$1${board.duration}$2`));
 }
 var SKIP2 = /* @__PURE__ */ new Set([HISTORY_DIR, EXPORTS_DIR, "node_modules", ".git", FILES.notes]);
 function createFromSaved(dir, src, opts) {
-  cpSync3(src, dir, { recursive: true, filter: (p2) => !basename7(p2).startsWith(".env") && notLink(p2) });
-  const p = JSON.parse(readFileSync9(join13(dir, FILES.project), "utf8"));
+  cpSync3(src, dir, { recursive: true, filter: (p2) => !basename8(p2).startsWith(".env") && notLink(p2) });
+  const p = JSON.parse(readFileSync12(join19(dir, FILES.project), "utf8"));
   delete p.templateDescription;
-  p.id = basename7(dir);
-  p.name = opts.name ?? basename7(dir);
+  p.id = basename8(dir);
+  p.name = opts.name ?? basename8(dir);
   writeJson(dir, FILES.project, p);
   ensureGitignore(dir);
 }
@@ -38595,19 +40137,19 @@ function saveTemplate(dir, name, opts = {}) {
   if (BUILT_IN.some((t2) => t2.id === name))
     throw new DerushlyError("exists", `"${name}" is a built-in template`);
   const { project } = openProject(dir);
-  const target = join13(templatesDir(), name);
-  if (existsSync15(target)) {
+  const target = join19(templatesDir(), name);
+  if (existsSync19(target)) {
     if (!opts.overwrite)
       throw new DerushlyError("exists", `a template "${name}" already exists (overwrite to replace it)`);
-    rmSync7(target, { recursive: true, force: true });
+    rmSync10(target, { recursive: true, force: true });
   }
-  mkdirSync9(target, { recursive: true });
-  const root = resolve5(dir);
+  mkdirSync13(target, { recursive: true });
+  const root = resolve6(dir);
   cpSync3(root, target, {
     recursive: true,
     filter: (p) => {
       const rel = p.slice(root.length + 1).replace(/\\/g, "/");
-      const b = basename7(p);
+      const b = basename8(p);
       return notLink(p) && !b.startsWith(".env") && !SKIP2.has(rel) && !SKIP2.has(b) && rel !== `${META_DIR}/journal.jsonl` && rel !== `${META_DIR}/build.json`;
     }
   });
@@ -38630,18 +40172,18 @@ function listLibrary() {
 }
 
 // packages/core/dist/adapters/index.js
-import { existsSync as existsSync17, readFileSync as readFileSync12 } from "node:fs";
-import { join as join15 } from "node:path";
+import { existsSync as existsSync21, readFileSync as readFileSync15 } from "node:fs";
+import { join as join21 } from "node:path";
 
 // packages/core/dist/adapters/local.js
-import { spawn as spawn2, spawnSync as spawnSync7 } from "node:child_process";
-import { existsSync as existsSync16, mkdtempSync as mkdtempSync2, readFileSync as readFileSync11, rmSync as rmSync8, writeFileSync as writeFileSync6 } from "node:fs";
+import { spawn as spawn3 } from "node:child_process";
+import { existsSync as existsSync20, mkdtempSync as mkdtempSync2, readFileSync as readFileSync14, rmSync as rmSync11 } from "node:fs";
 import { tmpdir as tmpdir2 } from "node:os";
-import { join as join14 } from "node:path";
+import { join as join20 } from "node:path";
 
 // packages/core/dist/adapters/remote.js
-import { readFileSync as readFileSync10 } from "node:fs";
-import { basename as basename8, extname as extname5 } from "node:path";
+import { readFileSync as readFileSync13 } from "node:fs";
+import { basename as basename9, extname as extname5 } from "node:path";
 var TIMEOUT = 18e4;
 async function call(url2, init, what) {
   let res;
@@ -38694,6 +40236,7 @@ var openai = {
   license: "generated by the provider: see its terms (OpenAI: the output belongs to you; say it is AI-generated)",
   account: true,
   check: (env) => oaKey(env) ? { ready: true } : { ready: false, reason: "set OPENAI_API_KEY in the environment or in the project's .env" },
+  voices: () => ["alloy", "ash", "ballad", "coral", "echo", "fable", "nova", "onyx", "sage", "shimmer", "verse"].map((id) => ({ id, language: "multilingual" })),
   tts: async (text2, opts, env) => {
     const model = env.DERUSHLY_OPENAI_TTS_MODEL || "gpt-4o-mini-tts";
     const voice = opts.voice || env.DERUSHLY_OPENAI_VOICE || "alloy";
@@ -38707,7 +40250,7 @@ var openai = {
   transcribe: async (file3, opts, env) => {
     const model = env.DERUSHLY_OPENAI_TRANSCRIBE_MODEL || "whisper-1";
     const form = new FormData();
-    form.append("file", new Blob([readFileSync10(file3)], { type: AUDIO_MIME[extname5(file3).toLowerCase()] ?? "application/octet-stream" }), basename8(file3));
+    form.append("file", new Blob([readFileSync13(file3)], { type: AUDIO_MIME[extname5(file3).toLowerCase()] ?? "application/octet-stream" }), basename9(file3));
     form.append("model", model);
     form.append("response_format", "verbose_json");
     form.append("timestamp_granularities[]", "word");
@@ -38754,6 +40297,38 @@ var gemini = {
   license: "generated by Google: see the Gemini API terms (say it is AI-generated)",
   account: true,
   check: (env) => gKey(env) ? { ready: true } : { ready: false, reason: "set GEMINI_API_KEY in the environment or in the project's .env" },
+  voices: () => [
+    "Kore",
+    "Puck",
+    "Charon",
+    "Zephyr",
+    "Fenrir",
+    "Leda",
+    "Orus",
+    "Aoede",
+    "Callirrhoe",
+    "Autonoe",
+    "Enceladus",
+    "Iapetus",
+    "Umbriel",
+    "Algieba",
+    "Despina",
+    "Erinome",
+    "Algenib",
+    "Rasalgethi",
+    "Laomedeia",
+    "Achernar",
+    "Alnilam",
+    "Schedar",
+    "Gacrux",
+    "Pulcherrima",
+    "Achird",
+    "Zubenelgenubi",
+    "Vindemiatrix",
+    "Sadachbia",
+    "Sadaltager",
+    "Sulafat"
+  ].map((id) => ({ id, language: "multilingual" })),
   tts: async (text2, opts, env) => {
     const model = env.DERUSHLY_GEMINI_TTS_MODEL || "gemini-2.5-flash-preview-tts";
     const voice = opts.voice || env.DERUSHLY_GEMINI_VOICE || "Kore";
@@ -38779,7 +40354,7 @@ var gemini = {
       method: "POST",
       headers: { "x-goog-api-key": gKey(env), "content-type": "application/json" },
       body: JSON.stringify({
-        contents: [{ parts: [{ inlineData: { mimeType: AUDIO_MIME[extname5(file3).toLowerCase()] ?? "audio/wav", data: readFileSync10(file3).toString("base64") } }, { text: prompt }] }],
+        contents: [{ parts: [{ inlineData: { mimeType: AUDIO_MIME[extname5(file3).toLowerCase()] ?? "audio/wav", data: readFileSync13(file3).toString("base64") } }, { text: prompt }] }],
         generationConfig: { responseMimeType: "application/json" }
       })
     }, "transcription");
@@ -38799,7 +40374,7 @@ var gemini = {
 // packages/core/dist/adapters/local.js
 function run(cmd, args, opts = {}) {
   return new Promise((done, fail2) => {
-    const p = spawn2(cmd, args, { cwd: opts.cwd, env: opts.env ?? process.env, windowsHide: true, shell: false });
+    const p = spawn3(cmd, args, { cwd: opts.cwd, env: opts.env ?? process.env, windowsHide: true, shell: false });
     let stdout = "";
     let stderr = "";
     p.stdout.on("data", (b) => stdout += b);
@@ -38853,73 +40428,59 @@ function parseTranscript(text2) {
     throw new DerushlyError("engine", "transcript: no cue found (expected JSON, SRT or VTT)");
   return splitSegments(segs);
 }
-var pythons = /* @__PURE__ */ new Map();
-function hasKokoro(env) {
-  const names = env.HYPERFRAMES_PYTHON ? [env.HYPERFRAMES_PYTHON] : process.platform === "win32" ? ["python", "python3"] : ["python3", "python"];
-  return names.some((name) => {
-    let found = pythons.get(name);
-    if (found === void 0) {
-      found = spawnSync7(name, ["-I", "-c", "import importlib.util as u, sys; sys.exit(0 if u.find_spec('kokoro_onnx') and u.find_spec('soundfile') else 1)"], { stdio: "ignore", windowsHide: true, timeout: 1e4 }).status === 0;
-      pythons.set(name, found);
-    }
-    return found;
-  });
-}
-var engineEnv = (env) => ({ ...process.env, ...ENGINE_ENV, ...env.HYPERFRAMES_PYTHON ? { HYPERFRAMES_PYTHON: env.HYPERFRAMES_PYTHON } : {} });
+var engineEnv = (env) => ({ ...process.env, ...ENGINE_ENV, ...ffmpegEnv(), ...env.HYPERFRAMES_PYTHON ? { HYPERFRAMES_PYTHON: env.HYPERFRAMES_PYTHON } : {} });
 var local = {
   id: "local",
-  name: "Local models of the HyperFrames engine (Kokoro speech, whisper.cpp / Parakeet transcription)",
+  name: "Local models: the free voice (Kokoro, in Node) and the engine's transcription (whisper.cpp / Parakeet)",
   capabilities: ["tts", "transcribe"],
   where: "local",
   cost: "free",
-  needs: [`the engine installed (derushly doctor --fix)`, "speech: Python with kokoro-onnx and soundfile (pip install kokoro-onnx soundfile)", "transcription: whisper.cpp, downloaded by the engine on first use when DERUSHLY_LOCAL_INSTALL=1"],
+  needs: [`speech: nothing to install; the voice model and its runtime download once on first use (about ${KOKORO_DOWNLOAD_MB} MB, the user agrees first)`, "transcription: the engine installed (derushly doctor --fix) and whisper.cpp, downloaded by the engine on first use when DERUSHLY_LOCAL_INSTALL=1"],
   settings: {
     DERUSHLY_LOCAL_INSTALL: "1 lets the engine download the whisper runtime and models on first use",
     DERUSHLY_LOCAL_MODEL: "whisper model (default small; small.en for English only)",
-    HYPERFRAMES_PYTHON: "Python that has kokoro-onnx"
+    HYPERFRAMES_PYTHON: "Python the engine's transcription models may use"
   },
-  params: { voice: "Kokoro voice (ff_siwis for French, af_heart, am_adam...)", speed: "speech speed (default 1)", language: "language code (fr, en...)" },
-  limits: "transcription: whisper small is good for clear speech; speech: voices per language are few",
+  params: {
+    voice: "Kokoro voice: ff_siwis (French), af_heart, af_bella, am_adam, am_michael (US English), bf_emma, bm_george (UK English), ef_dora, em_alex (Spanish), if_sara, im_nicola (Italian), pf_dora, pm_alex (Brazilian Portuguese), hf_alpha, hm_omega (Hindi)...",
+    speed: "speech speed (default 1)",
+    language: "language code (fr, en, en-gb, es, it, pt, hi): picks the voice when none is given"
+  },
+  limits: "speech: English, French, Spanish, Italian, Brazilian Portuguese and Hindi, one voice style per call; transcription: whisper small is good for clear speech",
   license: "Kokoro-82M: Apache 2.0; whisper: MIT. The audio and captions produced are yours.",
   account: false,
-  check: (env) => {
+  check: () => {
+    const unavailable = {};
+    const why = kokoroUnsupported();
+    if (why)
+      unavailable.tts = why;
     if (!engineInstalled(DEFAULT_ENGINE))
-      return { ready: false, reason: "install the engine: derushly doctor --fix" };
-    return hasKokoro(env) ? { ready: true } : { ready: true, unavailable: { tts: "speech needs Python with kokoro-onnx and soundfile (pip install kokoro-onnx soundfile; HYPERFRAMES_PYTHON names that Python)" } };
+      unavailable.transcribe = "transcription needs the engine: derushly doctor --fix";
+    return unavailable.tts && unavailable.transcribe ? { ready: false, reason: `${unavailable.tts}; ${unavailable.transcribe}` } : { ready: true, ...Object.keys(unavailable).length ? { unavailable } : {} };
   },
-  tts: async (text2, opts, env) => {
-    const dir = mkdtempSync2(join14(tmpdir2(), "derushly-tts-"));
-    try {
-      const out = join14(dir, "speech.wav");
-      const voice = opts.voice ?? (opts.language?.startsWith("fr") ? "ff_siwis" : "af_heart");
-      const r2 = await run(process.execPath, [engineBin(DEFAULT_ENGINE), "tts", "--text-file", writeText(dir, text2), "--voice", voice, "-o", out, "--json", ...opts.speed ? ["--speed", String(opts.speed)] : []], { env: engineEnv(env), cwd: dir });
-      if (!existsSync16(out))
-        throw new DerushlyError("engine", `local speech: ${engineMessage(r2.stdout, r2.stderr)}`);
-      return { audio: readFileSync11(out), ext: "wav", model: "kokoro-82m", voice };
-    } finally {
-      rmSync8(dir, { recursive: true, force: true });
-    }
+  voices: () => kokoroVoices(),
+  setupNeeded: (cap) => cap === "tts" && !kokoroUnsupported() && !kokoroInstalled() ? { capability: "tts", what: "the free voice (Kokoro model and its runtime)", mb: KOKORO_DOWNLOAD_MB } : null,
+  install: async (cap, opts) => cap === "tts" ? installKokoro({ ...opts.onProgress ? { onProgress: (got, all) => opts.onProgress?.(all ? got / all * 100 : 0) } : {}, ...opts.signal ? { signal: opts.signal } : {} }) : [],
+  tts: async (text2, opts) => {
+    const voice = kokoroVoiceFor(opts.voice, opts.language);
+    const r2 = await kokoroSpeak(text2, { voice, ...opts.speed ? { speed: opts.speed } : {} });
+    return { audio: r2.audio, ext: "wav", model: "kokoro-82m", voice: r2.voice };
   },
   transcribe: async (file3, opts, env) => {
-    const dir = mkdtempSync2(join14(tmpdir2(), "derushly-asr-"));
+    const dir = mkdtempSync2(join20(tmpdir2(), "derushly-asr-"));
     try {
       const model = env.DERUSHLY_LOCAL_MODEL || (opts.language === "en" ? "small.en" : "small");
       const args = [engineBin(DEFAULT_ENGINE), "transcribe", file3, "--dir", dir, "--model", model, "--json", ...opts.language ? ["--language", opts.language] : [], ...env.DERUSHLY_LOCAL_INSTALL === "1" ? [] : ["--no-runtime-install"]];
       const r2 = await run(process.execPath, args, { env: engineEnv(env), cwd: dir });
-      const path = join14(dir, "assets", "transcript.json");
-      if (!existsSync16(path))
+      const path = join20(dir, "assets", "transcript.json");
+      if (!existsSync20(path))
         throw new DerushlyError("engine", `local transcription: ${engineMessage(r2.stdout, r2.stderr)}`);
-      return { words: parseTranscript(readFileSync11(path, "utf8")), model: `whisper ${model}` };
+      return { words: parseTranscript(readFileSync14(path, "utf8")), model: `whisper ${model}` };
     } finally {
-      rmSync8(dir, { recursive: true, force: true });
+      rmSync11(dir, { recursive: true, force: true });
     }
   }
 };
-function writeText(dir, text2) {
-  const p = join14(dir, "text.txt");
-  writeFileSync6(p, text2);
-  return p;
-}
 function engineMessage(stdout, stderr) {
   try {
     const j = JSON.parse(stdout.trim().split(/\r?\n/).pop() ?? "");
@@ -38956,33 +40517,33 @@ var command = {
   tts: async (text2, opts, env) => {
     if (!env.DERUSHLY_TTS_COMMAND)
       throw new DerushlyError("usage", "set DERUSHLY_TTS_COMMAND to use a speech program");
-    const dir = mkdtempSync2(join14(tmpdir2(), "derushly-tts-"));
+    const dir = mkdtempSync2(join20(tmpdir2(), "derushly-tts-"));
     try {
-      const out = join14(dir, "speech.wav");
+      const out = join20(dir, "speech.wav");
       const [cmd, ...args] = splitCommand(env.DERUSHLY_TTS_COMMAND).map((a) => a.replaceAll("{output}", out).replaceAll("{voice}", opts.voice ?? "").replaceAll("{language}", opts.language ?? ""));
       const r2 = await run(cmd, args, { input: text2, cwd: dir });
-      if (!existsSync16(out))
+      if (!existsSync20(out))
         throw new DerushlyError("engine", `${cmd} wrote no audio (exit ${r2.code}): ${(r2.stderr || r2.stdout).slice(-400)}`);
-      return { audio: readFileSync11(out), ext: "wav", model: cmd, ...opts.voice ? { voice: opts.voice } : {} };
+      return { audio: readFileSync14(out), ext: "wav", model: cmd, ...opts.voice ? { voice: opts.voice } : {} };
     } finally {
-      rmSync8(dir, { recursive: true, force: true });
+      rmSync11(dir, { recursive: true, force: true });
     }
   },
   transcribe: async (file3, opts, env) => {
     if (!env.DERUSHLY_TRANSCRIBE_COMMAND)
       throw new DerushlyError("usage", "set DERUSHLY_TRANSCRIBE_COMMAND to use a transcription program");
-    const dir = mkdtempSync2(join14(tmpdir2(), "derushly-asr-"));
+    const dir = mkdtempSync2(join20(tmpdir2(), "derushly-asr-"));
     try {
-      const base = join14(dir, "transcript");
-      const [cmd, ...args] = splitCommand(env.DERUSHLY_TRANSCRIBE_COMMAND).map((a) => a.replaceAll("{input}", file3).replaceAll("{output_base}", base).replaceAll("{output}", `${base}.json`).replaceAll("{language}", opts.language ?? ""));
+      const base2 = join20(dir, "transcript");
+      const [cmd, ...args] = splitCommand(env.DERUSHLY_TRANSCRIBE_COMMAND).map((a) => a.replaceAll("{input}", file3).replaceAll("{output_base}", base2).replaceAll("{output}", `${base2}.json`).replaceAll("{language}", opts.language ?? ""));
       const r2 = await run(cmd, args, { cwd: dir });
-      const written = [`${base}.json`, `${base}.srt`, `${base}.vtt`].find((p) => existsSync16(p));
-      const text2 = written ? readFileSync11(written, "utf8") : r2.stdout;
+      const written = [`${base2}.json`, `${base2}.srt`, `${base2}.vtt`].find((p) => existsSync20(p));
+      const text2 = written ? readFileSync14(written, "utf8") : r2.stdout;
       if (!text2.trim())
         throw new DerushlyError("engine", `${cmd} gave no transcript (exit ${r2.code}): ${r2.stderr.slice(-400)}`);
       return { words: parseTranscript(text2), model: cmd };
     } finally {
-      rmSync8(dir, { recursive: true, force: true });
+      rmSync11(dir, { recursive: true, force: true });
     }
   }
 };
@@ -39009,24 +40570,25 @@ function parseDotEnv(text2) {
 }
 var FROM_PROJECT = /^(DERUSHLY_ADAPTERS|DERUSHLY_TTS|DERUSHLY_TRANSCRIBE|(DERUSHLY_)?OPENAI_API_KEY|GEMINI_API_KEY|GOOGLE_API_KEY|DERUSHLY_(OPENAI|GEMINI)(_(TTS|TRANSCRIBE))?_(MODEL|VOICE)|DERUSHLY_PAUSE_(NOISE|MIN))$/;
 function adapterEnv(dir) {
-  const file3 = dir ? join15(dir, ".env") : void 0;
-  const dot = file3 && existsSync17(file3) ? parseDotEnv(readFileSync12(file3, "utf8")) : {};
+  const file3 = dir ? join21(dir, ".env") : void 0;
+  const dot = file3 && existsSync21(file3) ? parseDotEnv(readFileSync15(file3, "utf8")) : {};
   return { ...Object.fromEntries(Object.entries(dot).filter(([k]) => FROM_PROJECT.test(k))), ...process.env };
 }
 var allowed = (env) => new Set((env.DERUSHLY_ADAPTERS ?? "").split(/[\s,]+/).map((s2) => s2.trim().toLowerCase()).filter(Boolean));
 function statusOf(a, env) {
-  const { check: _c, tts: _t, transcribe: _r, ...info } = a;
+  const { check: _c, tts: _t, transcribe: _r, setupNeeded: _s, install: _i, voices: _v, ...info } = a;
   const enabled = !a.account || allowed(env).has(a.id);
   const c = a.check(env);
   const reason = !enabled ? `off: it needs an account; to use it, add ${a.id} to DERUSHLY_ADAPTERS (environment or the project's .env)${c.ready ? "" : ` and ${c.reason}`}` : c.reason;
-  return { ...info, enabled, ready: enabled && c.ready, ...reason ? { reason } : {}, ...c.unavailable ? { unavailable: c.unavailable } : {} };
+  const setup = a.capabilities.map((cap) => a.setupNeeded?.(cap) ?? null).find((x) => x) ?? null;
+  return { ...info, enabled, ready: enabled && c.ready, ...reason ? { reason } : {}, ...c.unavailable ? { unavailable: c.unavailable } : {}, ...setup ? { setup } : {} };
 }
 function listAdapters(dir) {
   const env = adapterEnv(dir);
   return ADAPTERS.map((a) => statusOf(a, env));
 }
 function chooseAdapter(cap, name, env, hasText = false) {
-  const id = name ?? (cap === "tts" ? env.DERUSHLY_TTS : env.DERUSHLY_TRANSCRIBE) ?? (cap === "transcribe" && hasText ? "pauses" : void 0);
+  const id = name ?? (cap === "tts" ? env.DERUSHLY_TTS : env.DERUSHLY_TRANSCRIBE) ?? (cap === "tts" ? "local" : hasText ? "pauses" : void 0);
   if (!id) {
     const ready = ADAPTERS.filter((a2) => {
       if (!a2.capabilities.includes(cap))
@@ -39080,15 +40642,21 @@ function cuesFromWords(words, opts = {}) {
   return out.map((c) => ({ ...c, start: Math.round(c.start * 1e3) / 1e3, end: Math.round(c.end * 1e3) / 1e3 }));
 }
 
+// packages/core/dist/ops/voices.js
+import { existsSync as existsSync23, mkdirSync as mkdirSync15, mkdtempSync as mkdtempSync4, renameSync as renameSync5, rmSync as rmSync13, writeFileSync as writeFileSync9 } from "node:fs";
+import { tmpdir as tmpdir4 } from "node:os";
+import { join as join23 } from "node:path";
+
 // packages/core/dist/ops/ai.js
-import { spawnSync as spawnSync8 } from "node:child_process";
-import { existsSync as existsSync18, mkdirSync as mkdirSync10, mkdtempSync as mkdtempSync3, rmSync as rmSync9, writeFileSync as writeFileSync7 } from "node:fs";
+import { spawnSync as spawnSync9 } from "node:child_process";
+import { existsSync as existsSync22, mkdirSync as mkdirSync14, mkdtempSync as mkdtempSync3, rmSync as rmSync12, writeFileSync as writeFileSync8 } from "node:fs";
 import { tmpdir as tmpdir3 } from "node:os";
-import { join as join16 } from "node:path";
+import { join as join22 } from "node:path";
 var isRemote2 = (a) => a.where === "remote";
 function adapterFor(dir, cap, name, hasText = false) {
   return chooseAdapter(cap, name, adapterEnv(dir), hasText);
 }
+var speechLanguage = (id) => id.split("-")[0];
 async function generateVoice(dir, input2) {
   const text2 = input2.text.replace(/\s+/g, " ").trim();
   if (!text2)
@@ -39096,27 +40664,46 @@ async function generateVoice(dir, input2) {
   if (text2.length > 4e3)
     throw new DerushlyError("invalid", `text is ${text2.length} characters: split it into lines of at most 4000`);
   const s2 = openProject(dir);
+  const version3 = input2.version ? resolveLanguage(s2.project, input2.version) : null;
+  if (input2.version && !version3)
+    throw new DerushlyError("usage", `${input2.version} is the main language: generate its voice without version`);
+  if (version3) {
+    if (!input2.clip)
+      throw new DerushlyError("usage", `give clip: the voice clip of the main language that ${version3.id} replaces (${s2.project.audio.filter((a) => a.role === "voice").map((a) => a.id).join(", ") || "no voice clip yet"})`);
+    if (!s2.project.audio.some((a) => a.id === input2.clip))
+      throw new DerushlyError("not_found", `Unknown audio clip "${input2.clip}" (clips: ${s2.project.audio.map((a) => a.id).join(", ")})`);
+    if (input2.start !== void 0)
+      throw new DerushlyError("usage", "a version's line plays at its clip's time: start does not apply");
+  }
+  if (!input2.id && version3)
+    input2 = { ...input2, id: `${input2.clip}-${version3.id}` };
+  const language = input2.language ?? (version3 ? speechLanguage(version3.id) : s2.project.language ? speechLanguage(s2.project.language) : void 0);
   const env = adapterEnv(dir);
   const adapter = chooseAdapter("tts", input2.adapter, env);
+  const setup = adapter.setupNeeded?.("tts");
+  if (setup && !input2.install)
+    throw new DerushlyError("usage", `adapter ${adapter.id}: its first use downloads ${setup.what} (about ${setup.mb} MB, once): ask the user, then generate again agreeing to the download`);
   const taken = /* @__PURE__ */ new Set([...s2.project.audio.map((a) => a.id), ...s2.project.scenes.map((x) => x.id)]);
   let id = input2.id;
   if (id && !/^[a-z][a-z0-9-]*$/i.test(id))
     throw new DerushlyError("invalid", `id "${id}": letters, digits and dashes, starting with a letter`);
-  if (id && (taken.has(id) || existsSync18(join16(dir, "assets", "vo", `${id}.wav`))))
+  if (id && !version3 && (taken.has(id) || existsSync22(join22(dir, "assets", "vo", `${id}.wav`))))
     throw new DerushlyError("exists", `"${id}" is already used`);
   if (!id) {
     let n2 = 1;
-    while (taken.has(`vo${n2}`) || existsSync18(join16(dir, "assets", "vo", `vo${n2}.wav`)) || existsSync18(join16(dir, "assets", "vo", `vo${n2}.mp3`)))
+    while (taken.has(`vo${n2}`) || existsSync22(join22(dir, "assets", "vo", `vo${n2}.wav`)) || existsSync22(join22(dir, "assets", "vo", `vo${n2}.mp3`)))
       n2++;
     id = `vo${n2}`;
   }
-  const speech = await adapter.tts?.(text2, { ...input2.voice ? { voice: input2.voice } : {}, ...input2.language ? { language: input2.language } : {}, ...input2.speed ? { speed: input2.speed } : {} }, env);
+  if (setup)
+    await adapter.install?.("tts", input2.onSetup ? { onProgress: input2.onSetup } : {});
+  const speech = await adapter.tts?.(text2, { ...input2.voice ? { voice: input2.voice } : {}, ...language ? { language } : {}, ...input2.speed ? { speed: input2.speed } : {} }, env);
   if (!speech?.audio.length)
     throw new DerushlyError("engine", `${adapter.id} returned no audio`);
   const path = `assets/vo/${id}.${speech.ext}`;
-  const full = join16(dir, path);
-  mkdirSync10(join16(dir, "assets", "vo"), { recursive: true });
-  writeFileSync7(full, speech.audio);
+  const full = join22(dir, path);
+  mkdirSync14(join22(dir, "assets", "vo"), { recursive: true });
+  writeFileSync8(full, speech.audio);
   try {
     const duration3 = probe(full)?.duration;
     if (!duration3)
@@ -39131,6 +40718,21 @@ async function generateVoice(dir, input2) {
         license: adapter.license,
         created: (/* @__PURE__ */ new Date()).toISOString()
       };
+      if (version3) {
+        const l = (st.project.languages ?? []).find((x) => x.id === version3.id);
+        const main = st.project.audio.find((a) => a.id === input2.clip);
+        const end = round(main.start + duration3);
+        if (end > st.project.composition.duration) {
+          if (!input2.extend)
+            throw new DerushlyError("invalid", `the ${version3.id} line ends at ${end}s, after the end of the video (${st.project.composition.duration}s): extend, or shorten the text`);
+          st.project.composition.duration = end;
+          for (const sc of st.project.scenes)
+            if (sc.captions)
+              sc.duration = end;
+        }
+        (l.audio ??= {})[main.id] = { src: path, duration: round(duration3) };
+        return { path, duration: round(duration3), adapter: adapter.id, ...speech.model ? { model: speech.model } : {}, ...speech.voice ? { voice: speech.voice } : {}, language: version3.id, replaces: main.id };
+      }
       let clip;
       if (input2.start !== void 0) {
         const end = round(input2.start + duration3);
@@ -39148,7 +40750,7 @@ async function generateVoice(dir, input2) {
       return { path, duration: round(duration3), adapter: adapter.id, ...speech.model ? { model: speech.model } : {}, ...speech.voice ? { voice: speech.voice } : {}, ...clip ? { clip } : {} };
     });
   } catch (e) {
-    rmSync9(full, { force: true });
+    rmSync12(full, { force: true });
     throw e;
   }
 }
@@ -39164,12 +40766,17 @@ function ensureCaptions(s2, write) {
   s2.project.scenes.push({ id: "captions", component, start: 0, duration: duration3, track: 9, kind: "captions", width, height, captions: FILES.captions });
 }
 function cut(dir, clip, out) {
-  const r2 = spawnSync8(ffmpegPath(), ["-hide_banner", "-v", "error", "-y", "-ss", String(clip.mediaStart ?? 0), "-t", String(clip.duration), "-i", inside(dir, clip.src), "-vn", "-ac", "1", "-ar", "16000", out], { encoding: "utf8", windowsHide: true, timeout: 12e4 });
-  if (r2.status !== 0 || !existsSync18(out))
+  const r2 = spawnSync9(ffmpegPath(), ["-hide_banner", "-v", "error", "-y", "-ss", String(clip.mediaStart ?? 0), "-t", String(clip.duration), "-i", inside(dir, clip.src), "-vn", "-ac", "1", "-ar", "16000", out], { encoding: "utf8", windowsHide: true, timeout: 12e4 });
+  if (r2.status !== 0 || !existsSync22(out))
     throw new DerushlyError("engine", `ffmpeg could not cut ${clip.src}: ${(r2.stderr || String(r2.error)).slice(-300)}`);
 }
 async function transcribeCaptions(dir, input2 = {}) {
-  const s2 = openProject(dir);
+  const opened = openProject(dir);
+  const version3 = input2.version ? resolveLanguage(opened.project, input2.version) : null;
+  if (input2.version && !version3)
+    throw new DerushlyError("usage", `${input2.version} is the main language: transcribe without version`);
+  const s2 = version3 ? applyLanguage(opened, version3) : opened;
+  const language = input2.language ?? (version3 ? speechLanguage(version3.id) : void 0);
   const clips = input2.clips?.length ? input2.clips.map((id) => {
     const c = s2.project.audio.find((a) => a.id === id);
     if (!c)
@@ -39184,14 +40791,14 @@ async function transcribeCaptions(dir, input2 = {}) {
   }
   const env = adapterEnv(dir);
   const adapter = chooseAdapter("transcribe", input2.adapter, env, texts.length > 0);
-  const work = mkdtempSync3(join16(tmpdir3(), "derushly-captions-"));
+  const work = mkdtempSync3(join22(tmpdir3(), "derushly-captions-"));
   const made = [];
   let model;
   try {
     for (const [i, clip] of clips.entries()) {
-      const wav = join16(work, `${clip.id}.wav`);
+      const wav = join22(work, `${clip.id}.wav`);
       cut(dir, clip, wav);
-      const t2 = await adapter.transcribe?.(wav, { ...input2.language ? { language: input2.language } : {}, ...texts[i] ? { text: texts[i] } : {} }, env);
+      const t2 = await adapter.transcribe?.(wav, { ...language ? { language } : {}, ...texts[i] ? { text: texts[i] } : {} }, env);
       if (!t2)
         throw new DerushlyError("internal", `${adapter.id} cannot transcribe`);
       model = t2.model ?? model;
@@ -39200,11 +40807,12 @@ async function transcribeCaptions(dir, input2 = {}) {
       made.push({ clip, cues });
     }
   } finally {
-    rmSync9(work, { recursive: true, force: true });
+    rmSync12(work, { recursive: true, force: true });
   }
-  return mutate(dir, "captions transcribe", { clips: clips.map((c) => c.id), adapter: adapter.id, language: input2.language, replace: input2.replace ?? true }, (st, tx) => {
+  return mutate(dir, "captions transcribe", { clips: clips.map((c) => c.id), adapter: adapter.id, language, replace: input2.replace ?? true, ...version3 ? { version: version3.id } : {} }, (st, tx) => {
     ensureCaptions(st, tx.write);
-    const cap = st.captions;
+    const l = version3 ? (st.project.languages ?? []).find((x) => x.id === version3.id) : void 0;
+    const cap = l ? { cues: l.captions ??= [] } : st.captions;
     const removed = [];
     for (const { clip } of made) {
       const from = clip.start;
@@ -39233,20 +40841,248 @@ async function transcribeCaptions(dir, input2 = {}) {
         c.duration = round(Math.max(0.1, total - c.start));
     cap.cues.push(...added);
     cap.cues.sort((a, b) => a.start - b.start);
+    if (l) {
+      l.captions = cap.cues;
+      return { adapter: adapter.id, ...model ? { model } : {}, added, removed };
+    }
     cap.source = { adapter: adapter.id, ...model ? { model } : {}, audio: clips.map((c) => c.src).join(", "), created: (/* @__PURE__ */ new Date()).toISOString(), license: adapter.license };
     return { adapter: adapter.id, ...model ? { model } : {}, added, removed };
   });
 }
 
+// packages/core/dist/ops/voices.js
+var base = (code) => code.toLowerCase().split("-")[0];
+var speaks = (v, language) => v.language === "multilingual" || v.language === language.toLowerCase() || base(v.language) === base(language);
+function defaultVoice(a, language, env) {
+  if (a.id === "openai")
+    return env.DERUSHLY_OPENAI_VOICE || "alloy";
+  if (a.id === "gemini")
+    return env.DERUSHLY_GEMINI_VOICE || "Kore";
+  if (a.id === "local") {
+    const v = a.voices?.().find((x) => language ? speaks(x, language) : x.id === "af_heart");
+    const preferred = { en: "af_heart", "en-gb": "bf_emma", fr: "ff_siwis", es: "ef_dora", it: "if_sara", pt: "pf_dora", hi: "hf_alpha" };
+    return language ? preferred[language.toLowerCase()] ?? preferred[base(language)] ?? v?.id : "af_heart";
+  }
+  return void 0;
+}
+function listVoices(dir, opts = {}) {
+  const env = adapterEnv(dir);
+  const projectLanguage = dir ? openProject(dir).project.language : void 0;
+  const language = opts.all ? void 0 : opts.language ?? projectLanguage;
+  const forDefault = opts.language ?? projectLanguage;
+  const speech = ADAPTERS.filter((a) => a.capabilities.includes("tts"));
+  if (opts.adapter && !speech.some((a) => a.id === opts.adapter))
+    throw new DerushlyError("not_found", `no speech adapter "${opts.adapter}" (speech adapters: ${speech.map((a) => a.id).join(", ")})`);
+  const voices = [];
+  const adapters = [];
+  for (const a of speech) {
+    let ready = true;
+    let reason;
+    try {
+      chooseAdapter("tts", a.id, env);
+    } catch (e) {
+      ready = false;
+      reason = e.message;
+    }
+    const setup = a.setupNeeded?.("tts");
+    adapters.push({ id: a.id, ready, where: a.where, ...reason ? { reason } : {}, ...setup ? { setup } : {} });
+    if (opts.adapter && a.id !== opts.adapter)
+      continue;
+    const def = defaultVoice(a, forDefault, env);
+    for (const v of a.voices?.() ?? []) {
+      if (language && !speaks(v, language))
+        continue;
+      voices.push({ ...v, adapter: a.id, ...v.id === def ? { default: true } : {} });
+    }
+  }
+  return { voices, adapters };
+}
+var SAMPLE_TEXT = {
+  en: "Hello! This is how I sound. I can read your video's script.",
+  fr: "Bonjour ! Voici ma voix. Je peux lire le texte de votre vid\xE9o.",
+  es: "\xA1Hola! As\xED suena mi voz. Puedo leer el guion de tu v\xEDdeo.",
+  it: "Ciao! Ecco la mia voce. Posso leggere il testo del tuo video.",
+  pt: "Ol\xE1! Esta \xE9 a minha voz. Posso ler o roteiro do seu v\xEDdeo.",
+  hi: "\u0928\u092E\u0938\u094D\u0924\u0947! \u092E\u0947\u0930\u0940 \u0906\u0935\u093E\u091C\u093C \u0910\u0938\u0940 \u0939\u0948\u0964 \u092E\u0948\u0902 \u0906\u092A\u0915\u0947 \u0935\u0940\u0921\u093F\u092F\u094B \u0915\u0940 \u0938\u094D\u0915\u094D\u0930\u093F\u092A\u094D\u091F \u092A\u0922\u093C \u0938\u0915\u0924\u0940 \u0939\u0942\u0901\u0964",
+  de: "Hallo! So klingt meine Stimme. Ich kann den Text Ihres Videos vorlesen."
+};
+var samplesDir = () => join23(derushlyHome(), "voice-samples");
+var SAFE = /^[A-Za-z0-9_.-]{1,80}$/;
+function sampleFile(adapter, voice, language) {
+  for (const [what, v] of [["adapter", adapter], ["voice", voice], ["language", language]]) {
+    if (!SAFE.test(v) || v.startsWith("."))
+      throw new DerushlyError("invalid", `${what} "${v.slice(0, 80)}": letters, digits, dots, dashes and underscores`);
+  }
+  return join23(samplesDir(), adapter, `${voice}-${language.toLowerCase()}.wav`);
+}
+async function voiceSample(dir, input2 = {}) {
+  const env = adapterEnv(dir);
+  const adapter = chooseAdapter("tts", input2.adapter, env);
+  const own2 = input2.voice ? adapter.voices?.().find((v) => v.id === input2.voice) : void 0;
+  const projectLanguage = dir ? openProject(dir).project.language : void 0;
+  const language = (input2.language ?? (own2 && own2.language !== "multilingual" ? own2.language : void 0) ?? projectLanguage ?? "en").toLowerCase();
+  const voice = input2.voice ?? defaultVoice(adapter, language, env);
+  if (!voice)
+    throw new DerushlyError("usage", `name a voice for ${adapter.id}`);
+  const file3 = sampleFile(adapter.id, voice, language);
+  const folder = join23(samplesDir(), adapter.id);
+  const text2 = SAMPLE_TEXT[language] ?? SAMPLE_TEXT[base(language)] ?? SAMPLE_TEXT.en;
+  if (existsSync23(file3))
+    return { file: file3, adapter: adapter.id, voice, language, text: text2, cached: true };
+  const setup = adapter.setupNeeded?.("tts");
+  if (setup && !input2.install)
+    throw new DerushlyError("usage", `adapter ${adapter.id}: its first use downloads ${setup.what} (about ${setup.mb} MB, once): ask the user, then listen again agreeing to the download`);
+  if (setup)
+    await adapter.install?.("tts", input2.onSetup ? { onProgress: input2.onSetup } : {});
+  const speech = await adapter.tts?.(text2, { voice, language }, env);
+  if (!speech?.audio.length)
+    throw new DerushlyError("engine", `${adapter.id} returned no audio`);
+  if (speech.ext !== "wav")
+    throw new DerushlyError("engine", `${adapter.id} returned ${speech.ext}, not WAV`);
+  mkdirSync15(folder, { recursive: true });
+  writeFileSync9(`${file3}.part`, speech.audio);
+  renameSync5(`${file3}.part`, file3);
+  return { file: file3, adapter: adapter.id, voice: speech.voice ?? voice, language, text: text2, cached: false };
+}
+async function replaceVoice(dir, input2) {
+  const opened = openProject(dir);
+  const version3 = input2.version ? resolveLanguage(opened.project, input2.version) : null;
+  if (input2.version && !version3)
+    throw new DerushlyError("usage", `${input2.version} is the main language: change its voice without version`);
+  const s2 = version3 ? applyLanguage(opened, version3) : opened;
+  const clip = s2.project.audio.find((a) => a.id === input2.clip);
+  if (!clip)
+    throw new DerushlyError("not_found", `Unknown audio clip "${input2.clip}" (voice clips: ${s2.project.audio.filter((a) => a.role === "voice").map((a) => a.id).join(", ") || "none"})`);
+  if (version3 && clip.src === opened.project.audio.find((a) => a.id === clip.id)?.src) {
+    throw new DerushlyError("not_found", `${version3.id} has no reading of ${clip.id} yet: generate it (voice with version and clip)`);
+  }
+  const was = opened.project.media?.[clip.src];
+  const text2 = (input2.text ?? (was?.origin === "tts" ? was.text : void 0))?.replace(/\s+/g, " ").trim();
+  if (!text2)
+    throw new DerushlyError("usage", `${clip.id} (${clip.src}) was not made from a text: give the text it says`);
+  if (text2.length > 4e3)
+    throw new DerushlyError("invalid", `text is ${text2.length} characters: at most 4000`);
+  const env = adapterEnv(dir);
+  const adapter = chooseAdapter("tts", input2.adapter ?? (was?.origin === "tts" && was.adapter && ADAPTERS.some((a) => a.id === was.adapter && a.capabilities.includes("tts")) ? was.adapter : void 0), env);
+  const language = input2.language ?? (version3 ? speechLanguage(version3.id) : opened.project.language ? speechLanguage(opened.project.language) : void 0);
+  const setup = adapter.setupNeeded?.("tts");
+  if (setup && !input2.install)
+    throw new DerushlyError("usage", `adapter ${adapter.id}: its first use downloads ${setup.what} (about ${setup.mb} MB, once): ask the user, then change the voice again agreeing to the download`);
+  if (setup)
+    await adapter.install?.("tts", input2.onSetup ? { onProgress: input2.onSetup } : {});
+  const speech = await adapter.tts?.(text2, { ...input2.voice ? { voice: input2.voice } : {}, ...language ? { language } : {}, ...input2.speed ? { speed: input2.speed } : {} }, env);
+  if (!speech?.audio.length)
+    throw new DerushlyError("engine", `${adapter.id} returned no audio`);
+  const stem = clip.src.replace(/^.*\//, "").replace(/\.[^.]+$/, "").replace(/-r\d+$/, "");
+  let n2 = 2;
+  while (existsSync23(join23(dir, "assets", "vo", `${stem}-r${n2}.${speech.ext}`)))
+    n2++;
+  const path = `assets/vo/${stem}-r${n2}.${speech.ext}`;
+  const full = join23(dir, path);
+  mkdirSync15(join23(dir, "assets", "vo"), { recursive: true });
+  writeFileSync9(full, speech.audio);
+  try {
+    const duration3 = round(probe(full)?.duration ?? 0);
+    if (!duration3)
+      throw new DerushlyError("engine", `${adapter.id} produced a file ffprobe cannot read`);
+    const placed = { ...clip, src: path, duration: duration3, mediaStart: 0 };
+    const cues = await (async () => {
+      if (input2.captions === false)
+        return null;
+      const track = version3 ? opened.project.languages?.find((l) => l.id === version3.id)?.captions ?? [] : s2.captions?.cues ?? [];
+      if (!track.some((c) => c.start < clip.start + clip.duration - 1e-6 && c.start + c.duration > clip.start + 1e-6))
+        return null;
+      const work = mkdtempSync4(join23(tmpdir4(), "derushly-voice-"));
+      try {
+        const wav = join23(work, "line.wav");
+        cut(dir, { ...placed, src: path }, wav);
+        const t2 = await chooseAdapter("transcribe", "pauses", env, true).transcribe?.(wav, { text: text2, ...language ? { language } : {} }, env);
+        return cuesFromWords(t2?.words ?? []).map((c) => ({ start: round(clip.start + c.start), end: round(clip.start + Math.min(c.end, duration3)), text: c.text }));
+      } finally {
+        rmSync13(work, { recursive: true, force: true });
+      }
+    })();
+    return mutate(dir, "voice replace", { clip: clip.id, adapter: adapter.id, ...input2.voice ? { voice: input2.voice } : {}, ...version3 ? { version: version3.id } : {} }, (st, tx) => {
+      const end = round(clip.start + duration3);
+      if (end > st.project.composition.duration) {
+        if (!input2.extend)
+          throw new DerushlyError("invalid", `the new line ends at ${end}s, after the end of the video (${st.project.composition.duration}s): extend, or choose a faster voice`);
+        st.project.composition.duration = end;
+        for (const sc of st.project.scenes)
+          if (sc.captions)
+            sc.duration = end;
+      }
+      (st.project.media ??= {})[path] = {
+        origin: "tts",
+        adapter: adapter.id,
+        ...speech.model ? { model: speech.model } : {},
+        ...speech.voice ? { voice: speech.voice } : {},
+        text: text2,
+        license: adapter.license,
+        created: (/* @__PURE__ */ new Date()).toISOString()
+      };
+      if (version3) {
+        const l = (st.project.languages ?? []).find((x) => x.id === version3.id);
+        (l.audio ??= {})[clip.id] = { src: path, duration: duration3 };
+      } else {
+        const c = st.project.audio.find((a) => a.id === clip.id);
+        c.src = path;
+        c.duration = duration3;
+        delete c.mediaStart;
+      }
+      const captions = { added: [], removed: [] };
+      if (cues) {
+        if (!version3)
+          ensureCaptions(st, tx.write);
+        const l = version3 ? (st.project.languages ?? []).find((x) => x.id === version3.id) : void 0;
+        const list3 = l ? l.captions ??= [] : st.captions.cues;
+        const from = clip.start;
+        const to = clip.start + Math.max(clip.duration, duration3);
+        const hit = list3.filter((c) => c.start < to - 1e-6 && c.start + c.duration > from + 1e-6 && c.start >= from - 1e-6);
+        captions.removed = hit.map((c) => c.id);
+        const kept = list3.filter((c) => !hit.includes(c));
+        const ids = new Set(kept.map((c) => c.id));
+        let k = 1;
+        for (const c of cues) {
+          while (ids.has(`cap${k}`))
+            k++;
+          ids.add(`cap${k}`);
+          captions.added.push({ id: `cap${k}`, start: c.start, duration: round(Math.max(0.1, c.end - c.start)), text: c.text });
+        }
+        const next = [...kept, ...captions.added].sort((a, b) => a.start - b.start);
+        if (l)
+          l.captions = next;
+        else
+          st.captions.cues = next;
+      }
+      return {
+        clip: clip.id,
+        path,
+        previous: clip.src,
+        duration: duration3,
+        previousDuration: clip.duration,
+        adapter: adapter.id,
+        ...speech.model ? { model: speech.model } : {},
+        ...speech.voice ? { voice: speech.voice } : {},
+        ...language ? { language } : {},
+        captions
+      };
+    });
+  } catch (e) {
+    rmSync13(full, { force: true });
+    throw e;
+  }
+}
+
 // packages/editor/dist/server.js
-import { createReadStream, createWriteStream, existsSync as existsSync19, mkdtempSync as mkdtempSync4, readdirSync as readdirSync6, readFileSync as readFileSync13, rmSync as rmSync10, statSync as statSync6, watch } from "node:fs";
-import { tmpdir as tmpdir4 } from "node:os";
+import { createReadStream, createWriteStream, existsSync as existsSync24, mkdtempSync as mkdtempSync5, readdirSync as readdirSync7, readFileSync as readFileSync16, rmSync as rmSync14, statSync as statSync8, watch } from "node:fs";
+import { tmpdir as tmpdir5 } from "node:os";
 import { createServer } from "node:http";
 import { randomBytes, timingSafeEqual } from "node:crypto";
-import { basename as basename9, dirname as dirname4, extname as extname6, join as join17, relative as relative4, resolve as resolve6, sep as sep2 } from "node:path";
+import { basename as basename10, dirname as dirname5, extname as extname6, join as join24, relative as relative4, resolve as resolve7, sep as sep2 } from "node:path";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
-var HERE2 = dirname4(fileURLToPath2(import.meta.url));
-var UI_DIRS = [resolve6(HERE2, "..", "ui-dist"), join17(HERE2, "editor-ui")];
+var HERE2 = dirname5(fileURLToPath2(import.meta.url));
+var UI_DIRS = [resolve7(HERE2, "..", "ui-dist"), join24(HERE2, "editor-ui")];
 var MAX_BODY = 1024 * 1024;
 var token = () => randomBytes(24).toString("base64url");
 var same = (a, b) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
@@ -39307,7 +41143,7 @@ var pageCsp = (preview) => [
   "frame-ancestors 'none'",
   "base-uri 'none'"
 ].join("; ");
-var RUNTIME = "hyperframe.runtime.iife.js";
+var RUNTIME2 = "hyperframe.runtime.iife.js";
 var HttpError = class extends Error {
   status;
   constructor(status, message) {
@@ -39316,13 +41152,13 @@ var HttpError = class extends Error {
   }
 };
 async function startEditor(opts) {
-  const dir = resolve6(opts.project);
+  const dir = resolve7(opts.project);
   openProject(dir);
   setActor("editor");
   const log = opts.log ?? (() => {
   });
-  const uiDir = opts.uiDir ?? UI_DIRS.find((d) => existsSync19(join17(d, "index.html")));
-  if (!uiDir || !existsSync19(join17(uiDir, "index.html")))
+  const uiDir = opts.uiDir ?? UI_DIRS.find((d) => existsSync24(join24(d, "index.html")));
+  if (!uiDir || !existsSync24(join24(uiDir, "index.html")))
     throw new DerushlyError("internal", "the editor page is not built: run `npm run build:ui -w @derushly/editor`");
   const launch = /* @__PURE__ */ new Set([token()]);
   const sessions = /* @__PURE__ */ new Set();
@@ -39365,6 +41201,7 @@ data: ${JSON.stringify(data)}
       const err = e instanceof DerushlyError ? e : null;
       Object.assign(j, { state: "failed", error: { code: err?.code ?? "internal", message: e.message, ...err?.errors ? { errors: err.errors } : {} } });
     }).finally(() => {
+      renderSetup = void 0;
       j.finished = (/* @__PURE__ */ new Date()).toISOString();
       log(`job ${j.id} ${kind} ${j.state}`);
       send("job", j);
@@ -39378,9 +41215,10 @@ data: ${JSON.stringify(data)}
       j.lines.shift();
     j.tick();
   };
-  const engine = (j, variant) => ({
+  const engine = (j, variant, language) => ({
     ...opts.mode ? { mode: opts.mode } : {},
     ...typeof variant === "string" && variant ? { variant } : {},
+    ...typeof language === "string" && language ? { language } : {},
     onLine: onLine(j)
   });
   function noteSnapshot(id, at, variant) {
@@ -39485,6 +41323,22 @@ data: ${JSON.stringify(data)}
         value: Array.isArray(x.value) ? x.value.map(String) : typeof x.value === "string" ? x.value : ""
       })));
     },
+    "language.set": (a) => setLanguage(dir, {
+      id: str(a, "id"),
+      ...a.main === true ? { main: true } : {},
+      ...a.name === null ? { name: null } : a.name !== void 0 ? { name: str(a, "name") } : {},
+      ...a.dir === null ? { dir: null } : a.dir === "ltr" || a.dir === "rtl" ? { dir: a.dir } : {}
+    }),
+    "language.remove": (a) => removeLanguage(dir, str(a, "id")),
+    /** A version's texts (assignments, as variables.set) and captions ({ id, text, start?, duration? }). */
+    "translation.set": (a) => {
+      const list3 = Array.isArray(a.assignments) ? a.assignments.slice(0, 500) : [];
+      const caps = Array.isArray(a.captions) ? a.captions.slice(0, 1e3) : [];
+      return translationSet(dir, str(a, "language"), {
+        ...list3.length ? { texts: list3.map((x) => ({ scene: str(x, "scene"), target: str(x, "target"), value: Array.isArray(x.value) ? x.value.map(String) : typeof x.value === "string" ? x.value : "" })) } : {},
+        ...caps.length ? { captions: caps.map((c) => ({ id: str(c, "id"), text: str(c, "text"), ...pick2(c, ["start", "duration"]) })) } : {}
+      });
+    },
     "scene.update": (a) => updateScene(dir, str(a, "id"), { ...pick2(a, ["start", "duration", "track"]), ...sceneExtras(a) }, { ripple: a.ripple === true }),
     "scene.add": (a) => {
       const params = a.params && typeof a.params === "object" && !Array.isArray(a.params) ? a.params : void 0;
@@ -39544,7 +41398,27 @@ data: ${JSON.stringify(data)}
       ...a.voice ? { voice: str(a, "voice") } : {},
       ...a.language ? { language: str(a, "language") } : {},
       ...pick2(a, ["start", "volume", "speed"]),
-      ...a.extend === true ? { extend: true } : {}
+      ...a.extend === true ? { extend: true } : {},
+      // The page asked the user before the free voice's one-time download.
+      ...a.install === true ? { install: true } : {}
+    }),
+    // A sample to hear a voice (the page asked first for a remote service or the first download).
+    "voice.sample": async (a) => {
+      const r2 = await voiceSample(dir, {
+        ...a.adapter ? { adapter: str(a, "adapter") } : {},
+        ...a.voice ? { voice: str(a, "voice") } : {},
+        ...a.language ? { language: str(a, "language") } : {},
+        ...a.install === true ? { install: true } : {}
+      });
+      return { result: { adapter: r2.adapter, voice: r2.voice, language: r2.language, cached: r2.cached } };
+    },
+    "voice.replace": (a) => replaceVoice(dir, {
+      clip: str(a, "clip"),
+      ...a.adapter ? { adapter: str(a, "adapter") } : {},
+      ...a.voice ? { voice: str(a, "voice") } : {},
+      ...pick2(a, ["speed"]),
+      ...a.extend === true ? { extend: true } : {},
+      ...a.install === true ? { install: true } : {}
     }),
     "captions.transcribe": (a) => transcribeCaptions(dir, {
       ...a.adapter ? { adapter: str(a, "adapter") } : {},
@@ -39602,21 +41476,29 @@ data: ${JSON.stringify(data)}
     "sync.keep": () => sync(dir),
     /** Discard them: rebuild the generated files from the project. */
     "sync.discard": () => rebuild(dir, { force: true }),
-    "job.check": (a) => startJob("check", { format: a.format }, (j) => check2(dir, engine(j, a.format))),
+    "job.check": (a) => startJob("check", { format: a.format, language: a.language }, (j) => check2(dir, engine(j, a.format, a.language))),
     "job.snapshot": (a) => {
       const at = Array.isArray(a.at) ? a.at.filter((x) => typeof x === "number").slice(0, 8) : [];
       if (!at.length)
         throw new DerushlyError("usage", "at: give one or more times");
-      return startJob("snapshot", { at, format: a.format }, (j) => snapshot(dir, at, engine(j, a.format)));
+      return startJob("snapshot", { at, format: a.format, language: a.language }, (j) => snapshot(dir, at, engine(j, a.format, a.language)));
     },
     "job.render": (a) => {
       const quality = a.quality === "draft" || a.quality === "high" ? a.quality : "standard";
       const range = pick2(a, ["start", "end"]);
-      return startJob("render", { quality, format: a.format, ...range }, (j) => render(dir, {
-        ...engine(j, a.format),
+      return startJob("render", { quality, format: a.format, language: a.language, ...range }, (j) => render(dir, {
+        ...engine(j, a.format, a.language),
         quality,
         ...range,
+        // The user started it from the dialog, which says what the first render downloads.
+        install: true,
+        onSetup: (p) => {
+          j.stage = p.step;
+          j.progress = p.percent;
+          j.tick();
+        },
         onProgress: (pct) => {
+          j.stage = void 0;
           j.progress = Math.round(pct);
           j.tick();
         }
@@ -39626,16 +41508,16 @@ data: ${JSON.stringify(data)}
   };
   const library = listLibrary();
   function assets() {
-    const root = join17(dir, "assets");
+    const root = join24(dir, "assets");
     const out = [];
     const media2 = openProject(dir).project.media ?? {};
     const walk2 = (d, depth) => {
-      if (depth > 4 || !existsSync19(d) || out.length > 500)
+      if (depth > 4 || !existsSync24(d) || out.length > 500)
         return;
-      for (const e of readdirSync6(d, { withFileTypes: true })) {
+      for (const e of readdirSync7(d, { withFileTypes: true })) {
         if (e.name.startsWith("."))
           continue;
-        const full = join17(d, e.name);
+        const full = join24(d, e.name);
         if (e.isDirectory())
           walk2(full, depth + 1);
         else {
@@ -39650,7 +41532,7 @@ data: ${JSON.stringify(data)}
     return out.sort((a, b) => a.path.localeCompare(b.path));
   }
   async function upload(req, url2) {
-    const name = basename9(url2.searchParams.get("name") ?? "");
+    const name = basename10(url2.searchParams.get("name") ?? "");
     if (!name || name.length > 200 || name.startsWith("."))
       throw new HttpError(400, "name: the file's name");
     const purpose = url2.searchParams.get("purpose") ?? "media";
@@ -39660,8 +41542,8 @@ data: ${JSON.stringify(data)}
     const declared = Number(req.headers["content-length"] ?? NaN);
     if (declared > limit)
       throw new HttpError(413, `file over the ${Math.round(limit / 1024 ** 2)} MB limit`);
-    const tmp = mkdtempSync4(join17(tmpdir4(), "derushly-upload-"));
-    const file3 = join17(tmp, name);
+    const tmp = mkdtempSync5(join24(tmpdir5(), "derushly-upload-"));
+    const file3 = join24(tmp, name);
     try {
       let size = 0;
       const out = createWriteStream(file3);
@@ -39687,16 +41569,28 @@ data: ${JSON.stringify(data)}
       return setBrand(dir, { id: kit, ...purpose === "logo" ? { logos: { [key]: file3 } } : { fonts: { [key]: { file: file3, ...url2.searchParams.get("family") ? { family: url2.searchParams.get("family") } : {} } } } });
     } finally {
       try {
-        rmSync10(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+        rmSync14(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
       } catch {
       }
     }
   }
+  let renderSetup;
+  function setupNote() {
+    if (renderSetup === void 0) {
+      try {
+        const steps = renderSetupNeeded(dir, opts.mode ?? "auto");
+        renderSetup = steps.length ? { steps, mb: setupMegabytes(steps) } : null;
+      } catch {
+        renderSetup = null;
+      }
+    }
+    return renderSetup;
+  }
   function state() {
     const s2 = openProject(dir);
-    const exportsDir = join17(dir, EXPORTS_DIR);
-    const exportsList = existsSync19(exportsDir) ? readdirSync6(exportsDir).filter((f) => f.toLowerCase().endsWith(".mp4")).map((f) => {
-      const st = statSync6(join17(exportsDir, f));
+    const exportsDir = join24(dir, EXPORTS_DIR);
+    const exportsList = existsSync24(exportsDir) ? readdirSync7(exportsDir).filter((f) => f.toLowerCase().endsWith(".mp4")).map((f) => {
+      const st = statSync8(join24(exportsDir, f));
       return { file: `${EXPORTS_DIR}/${f}`, bytes: st.size, time: st.mtime.toISOString() };
     }).sort((a, b) => b.time.localeCompare(a.time)).slice(0, 30) : [];
     return {
@@ -39706,15 +41600,18 @@ data: ${JSON.stringify(data)}
       variables: listVariables(dir),
       notes: listNotes(dir),
       formats: listFormats(dir),
+      languages: listLanguages(dir),
       history: history(dir, 30),
       drift: detectDrift(dir),
       render: renderStatus(dir),
+      renderSetup: setupNote(),
       exports: exportsList,
       job: job2,
       files: previewOrigin() + filesBase,
-      folder: basename9(dir),
+      folder: basename10(dir),
       brands: listBrands(dir),
       adapters: listAdapters(dir),
+      voices: listVoices(dir, { all: true }).voices,
       library,
       assets: assets()
     };
@@ -39773,9 +41670,9 @@ data: ${JSON.stringify(data)}
     }
   }
   function serveFile(req, res, file3, headers) {
-    const st = statSync6(file3);
+    const st = statSync8(file3);
     const type = TYPES[extname6(file3).toLowerCase()] ?? "application/octet-stream";
-    const base = { "content-type": type, "x-content-type-options": "nosniff", "accept-ranges": "bytes", "cache-control": "no-cache", ...headers };
+    const base2 = { "content-type": type, "x-content-type-options": "nosniff", "accept-ranges": "bytes", "cache-control": "no-cache", ...headers };
     const range = req.headers.range?.match(/^bytes=(\d*)-(\d*)$/);
     if (range && st.size > 0) {
       let start = range[1] ? Number(range[1]) : st.size - Number(range[2]);
@@ -39786,12 +41683,12 @@ data: ${JSON.stringify(data)}
         res.writeHead(416, { "content-range": `bytes */${st.size}` });
         return res.end();
       }
-      res.writeHead(206, { ...base, "content-range": `bytes ${start}-${end}/${st.size}`, "content-length": String(end - start + 1) });
+      res.writeHead(206, { ...base2, "content-range": `bytes ${start}-${end}/${st.size}`, "content-length": String(end - start + 1) });
       if (req.method === "HEAD")
         return res.end();
       return createReadStream(file3, { start, end }).pipe(res);
     }
-    res.writeHead(200, { ...base, "content-length": String(st.size) });
+    res.writeHead(200, { ...base2, "content-length": String(st.size) });
     if (req.method === "HEAD")
       return res.end();
     createReadStream(file3).pipe(res);
@@ -39807,41 +41704,47 @@ data: ${JSON.stringify(data)}
     const clean4 = decodeURIComponent(rel || "index.html");
     if (denied(clean4))
       throw new HttpError(404, "not found");
-    const file3 = resolve6(dir, clean4);
+    const file3 = resolve7(dir, clean4);
     const r2 = relative4(dir, file3);
-    if (r2.startsWith("..") || resolve6(dir, r2) !== file3 || r2 === "" || !staysInside(dir, file3))
+    if (r2.startsWith("..") || resolve7(dir, r2) !== file3 || r2 === "" || !staysInside(dir, file3))
       throw new HttpError(404, "not found");
     const html = { ...cors, "content-security-policy": PREVIEW_CSP, "content-type": TYPES[".html"], "cache-control": "no-store", "x-content-type-options": "nosniff" };
-    if (r2 === RUNTIME)
-      return serveFile(req, res, join17(uiDir, RUNTIME), cors);
+    if (r2 === RUNTIME2)
+      return serveFile(req, res, join24(uiDir, RUNTIME2), cors);
     if (r2 === "index.html") {
-      const p = openProject(dir).project;
-      const v = resolveVariant(p, query.get("format") ?? void 0);
-      const out = (v ? variantHtml(dir, p, v) : readFileSync13(file3, "utf8")).replace(/<\/body>/i, `  <script src="${RUNTIME}" data-derushly-preview></script>
+      const view = formatFor(dir, openProject(dir), { variant: query.get("format") || void 0, language: query.get("lang") || void 0 });
+      let out = view.overlay?.["index.html"] ?? readFileSync16(file3, "utf8");
+      if (view.language)
+        out = out.replace(/(data-composition-src="[^"]+?)\.html"/g, `$1~${view.language.id}.html"`);
+      out = out.replace(/<\/body>/i, `  <script src="${RUNTIME2}" data-derushly-preview></script>
   </body>`);
       res.writeHead(200, html);
       return res.end(req.method === "HEAD" ? void 0 : out);
     }
-    const fmt = r2.replace(/\\/g, "/").match(/^compositions\/[^/]+@([a-z0-9][a-z0-9-]*)\.html$/);
-    if (fmt && !existsSync19(file3)) {
-      const p = openProject(dir).project;
-      const v = resolveVariant(p, fmt[1]);
-      const out = v ? variantOverlay(dir, p, v)[r2.replace(/\\/g, "/")] : void 0;
+    const path = r2.replace(/\\/g, "/");
+    const versioned = path.match(/^(compositions\/[^/]+?)~([a-z0-9-]+)\.html$/);
+    const base2 = versioned ? `${versioned[1]}.html` : path;
+    const fmt = base2.match(/^compositions\/[^/]+@([a-z0-9][a-z0-9-]*)\.html$/);
+    if (versioned || fmt && !existsSync24(file3)) {
+      const view = formatFor(dir, openProject(dir), { ...fmt ? { variant: fmt[1] } : {}, ...versioned ? { language: versioned[2] } : {} });
+      const own2 = resolve7(dir, base2);
+      const unchanged = versioned && !fmt && !relative4(dir, own2).startsWith("..") && staysInside(dir, own2) && existsSync24(own2);
+      const out = view.overlay?.[base2] ?? (unchanged ? readFileSync16(own2, "utf8") : void 0);
       if (out === void 0)
         throw new HttpError(404, "not found");
       res.writeHead(200, html);
       return res.end(req.method === "HEAD" ? void 0 : out);
     }
-    if (!existsSync19(file3) || !statSync6(file3).isFile())
+    if (!existsSync24(file3) || !statSync8(file3).isFile())
       throw new HttpError(404, "not found");
     if (extname6(file3).toLowerCase() === ".html") {
       res.writeHead(200, html);
-      return res.end(req.method === "HEAD" ? void 0 : readFileSync13(file3));
+      return res.end(req.method === "HEAD" ? void 0 : readFileSync16(file3));
     }
     serveFile(req, res, file3, cors);
   }
   function servePage(res) {
-    const page = readFileSync13(join17(uiDir, "index.html"), "utf8").replace("</head>", `  <meta name="derushly-csrf" content="${csrf}">
+    const page = readFileSync16(join24(uiDir, "index.html"), "utf8").replace("</head>", `  <meta name="derushly-csrf" content="${csrf}">
     <meta name="derushly-files" content="${previewOrigin()}${filesBase}">
   </head>`);
     res.writeHead(200, {
@@ -39880,6 +41783,13 @@ data: ${JSON.stringify(data)}
       return servePage(res);
     if (req.method === "GET" && path === "/api/state")
       return json2(res, 200, state());
+    if (req.method === "GET" && path === "/api/voice-sample") {
+      const q = (k) => url2.searchParams.get(k) ?? "";
+      const file3 = sampleFile(q("adapter"), q("voice"), q("language"));
+      if (!existsSync24(file3))
+        throw new HttpError(404, "no sample for this voice yet");
+      return serveFile(req, res, file3, { "cache-control": "no-cache" });
+    }
     if (req.method === "GET" && path === "/api/events") {
       res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store", connection: "keep-alive" });
       res.write(`event: hello
@@ -39930,9 +41840,9 @@ data: {}
       }
     }
     if (req.method === "GET" && !path.startsWith("/api/")) {
-      const file3 = resolve6(uiDir, "." + decodeURIComponent(path));
+      const file3 = resolve7(uiDir, "." + decodeURIComponent(path));
       const r2 = relative4(uiDir, file3);
-      if (!r2.startsWith("..") && existsSync19(file3) && statSync6(file3).isFile()) {
+      if (!r2.startsWith("..") && existsSync24(file3) && statSync8(file3).isFile()) {
         return serveFile(req, res, file3, { "cache-control": path.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-cache" });
       }
     }
@@ -40864,11 +42774,11 @@ function datetimeRegex(args) {
   regex = `${regex}(${opts.join("|")})`;
   return new RegExp(`^${regex}$`);
 }
-function isValidIP(ip, version4) {
-  if ((version4 === "v4" || !version4) && ipv4Regex.test(ip)) {
+function isValidIP(ip, version3) {
+  if ((version3 === "v4" || !version3) && ipv4Regex.test(ip)) {
     return true;
   }
-  if ((version4 === "v6" || !version4) && ipv6Regex.test(ip)) {
+  if ((version3 === "v6" || !version3) && ipv6Regex.test(ip)) {
     return true;
   }
   return false;
@@ -40895,11 +42805,11 @@ function isValidJWT2(jwt2, alg) {
     return false;
   }
 }
-function isValidCidr(ip, version4) {
-  if ((version4 === "v4" || !version4) && ipv4CidrRegex.test(ip)) {
+function isValidCidr(ip, version3) {
+  if ((version3 === "v4" || !version3) && ipv4CidrRegex.test(ip)) {
     return true;
   }
-  if ((version4 === "v6" || !version4) && ipv6CidrRegex.test(ip)) {
+  if ((version3 === "v6" || !version3) && ipv6CidrRegex.test(ip)) {
     return true;
   }
   return false;
@@ -43539,23 +45449,23 @@ var ZodEffects = class extends ZodType2 {
     }
     if (effect.type === "transform") {
       if (ctx.common.async === false) {
-        const base = this._def.schema._parseSync({
+        const base2 = this._def.schema._parseSync({
           data: ctx.data,
           path: ctx.path,
           parent: ctx
         });
-        if (!isValid(base))
+        if (!isValid(base2))
           return INVALID2;
-        const result = effect.transform(base.value, checkCtx);
+        const result = effect.transform(base2.value, checkCtx);
         if (result instanceof Promise) {
           throw new Error(`Asynchronous transform encountered during synchronous parse operation. Use .parseAsync instead.`);
         }
         return { status: status.value, value: result };
       } else {
-        return this._def.schema._parseAsync({ data: ctx.data, path: ctx.path, parent: ctx }).then((base) => {
-          if (!isValid(base))
+        return this._def.schema._parseAsync({ data: ctx.data, path: ctx.path, parent: ctx }).then((base2) => {
+          if (!isValid(base2))
             return INVALID2;
-          return Promise.resolve(effect.transform(base.value, checkCtx)).then((result) => ({
+          return Promise.resolve(effect.transform(base2.value, checkCtx)).then((result) => ({
             status: status.value,
             value: result
           }));
@@ -44964,19 +46874,19 @@ function parseNullableDef(def, refs) {
     };
   }
   if (refs.target === "openApi3") {
-    const base2 = parseDef(def.innerType._def, {
+    const base3 = parseDef(def.innerType._def, {
       ...refs,
       currentPath: [...refs.currentPath]
     });
-    if (base2 && "$ref" in base2)
-      return { allOf: [base2], nullable: true };
-    return base2 && { ...base2, nullable: true };
+    if (base3 && "$ref" in base3)
+      return { allOf: [base3], nullable: true };
+    return base3 && { ...base3, nullable: true };
   }
-  const base = parseDef(def.innerType._def, {
+  const base2 = parseDef(def.innerType._def, {
     ...refs,
     currentPath: [...refs.currentPath, "anyOf", "0"]
   });
-  return base && { anyOf: [base, { type: "null" }] };
+  return base2 && { anyOf: [base2, { type: "null" }] };
 }
 
 // node_modules/zod-to-json-schema/dist/esm/parsers/number.js
@@ -45965,7 +47875,7 @@ var Protocol = class {
           return;
         }
         const pollInterval = task2.pollInterval ?? this._options?.defaultTaskPollInterval ?? 1e3;
-        await new Promise((resolve8) => setTimeout(resolve8, pollInterval));
+        await new Promise((resolve9) => setTimeout(resolve9, pollInterval));
         options?.signal?.throwIfAborted();
       }
     } catch (error62) {
@@ -45982,7 +47892,7 @@ var Protocol = class {
    */
   request(request, resultSchema, options) {
     const { relatedRequestId, resumptionToken, onresumptiontoken, task, relatedTask } = options ?? {};
-    return new Promise((resolve8, reject) => {
+    return new Promise((resolve9, reject) => {
       const earlyReject = (error62) => {
         reject(error62);
       };
@@ -46060,7 +47970,7 @@ var Protocol = class {
           if (!parseResult.success) {
             reject(parseResult.error);
           } else {
-            resolve8(parseResult.data);
+            resolve9(parseResult.data);
           }
         } catch (error62) {
           reject(error62);
@@ -46322,12 +48232,12 @@ var Protocol = class {
       }
     } catch {
     }
-    return new Promise((resolve8, reject) => {
+    return new Promise((resolve9, reject) => {
       if (signal.aborted) {
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
         return;
       }
-      const timeoutId = setTimeout(resolve8, interval);
+      const timeoutId = setTimeout(resolve9, interval);
       signal.addEventListener("abort", () => {
         clearTimeout(timeoutId);
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
@@ -46403,8 +48313,8 @@ var Protocol = class {
 function isPlainObject2(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
-function mergeCapabilities(base, additional) {
-  const result = { ...base };
+function mergeCapabilities(base2, additional) {
+  const result = { ...base2 };
   for (const key in additional) {
     const k = key;
     const addValue = additional[k];
@@ -47467,7 +49377,7 @@ var McpServer = class {
     let task = createTaskResult.task;
     const pollInterval = task.pollInterval ?? 5e3;
     while (task.status !== "completed" && task.status !== "failed" && task.status !== "cancelled") {
-      await new Promise((resolve8) => setTimeout(resolve8, pollInterval));
+      await new Promise((resolve9) => setTimeout(resolve9, pollInterval));
       const updatedTask = await extra.taskStore.getTask(taskId);
       if (!updatedTask) {
         throw new McpError(ErrorCode.InternalError, `Task ${taskId} not found during polling`);
@@ -47510,11 +49420,11 @@ var McpServer = class {
       return EMPTY_COMPLETION_RESULT;
     }
     const promptShape = getObjectShape(prompt.argsSchema);
-    const field = promptShape?.[request.params.argument.name];
-    if (!isCompletable(field)) {
+    const field2 = promptShape?.[request.params.argument.name];
+    if (!isCompletable(field2)) {
       return EMPTY_COMPLETION_RESULT;
     }
-    const completer = getCompleter(field);
+    const completer = getCompleter(field2);
     if (!completer) {
       return EMPTY_COMPLETION_RESULT;
     }
@@ -47787,8 +49697,8 @@ var McpServer = class {
     };
     this._registeredPrompts[name] = registeredPrompt;
     if (argsSchema) {
-      const hasCompletable = Object.values(argsSchema).some((field) => {
-        const inner = field instanceof ZodOptional ? field._def?.innerType : field;
+      const hasCompletable = Object.values(argsSchema).some((field2) => {
+        const inner = field2 instanceof ZodOptional ? field2._def?.innerType : field2;
         return isCompletable(inner);
       });
       if (hasCompletable) {
@@ -47997,9 +49907,9 @@ function promptArgumentsFromSchema(schema) {
   const shape = getObjectShape(schema);
   if (!shape)
     return [];
-  return Object.entries(shape).map(([name, field]) => {
-    const description = getSchemaDescription(field);
-    const isOptional = isSchemaOptional(field);
+  return Object.entries(shape).map(([name, field2]) => {
+    const description = getSchemaDescription(field2);
+    const isOptional = isSchemaOptional(field2);
     return {
       name,
       description,
@@ -48040,7 +49950,7 @@ var n = (d) => (d ? external_exports.number().describe(d) : external_exports.num
 var s = (d) => (d ? external_exports.string().describe(d) : external_exports.string()).optional();
 var list2 = (d) => external_exports.array(external_exports.unknown()).optional().describe(d);
 var any2 = (d) => external_exports.unknown().optional().describe(d);
-var version3 = { version: n("Project version after the change (history_undo goes back one)") };
+var version2 = { version: n("Project version after the change (history_undo goes back one)") };
 var job = {
   state: s("running, done, failed or none"),
   progress: n("Percent, while running"),
@@ -48050,34 +49960,41 @@ var job = {
   mismatches: list2("Differences between the file and the project (size, duration, audio)"),
   file: any2("Size, duration, resolution and audio of the file"),
   status: any2("State of a render still running or ended"),
+  setup: any2("While the first render installs FFmpeg, the engine or its browser: label and percent of that install"),
   next: s("What to do next")
 };
 var OUTPUTS = {
   project_create: { project: s("Project folder"), scenes: list2("Scenes"), variables: any2("Editable texts, or their number") },
-  project_get: { ...version3, composition: any2("Size, duration, frame rate"), scenes: list2("Scenes and clips"), audio: list2("Audio clips"), variables: list2("Editable texts by scene"), formats: list2("Main format and variants"), brands: any2("Brand kits"), openNotes: list2("Open correction notes"), render: any2("Last render, or null") },
-  project_sync: { ...version3, changes: list2("Edits taken into the project") },
-  history_undo: { ...version3 },
-  history_redo: { ...version3 },
-  project_archive: { ...version3, output: s("Archive, relative to the project"), bytes: n(), files: n() },
+  project_get: { ...version2, composition: any2("Size, duration, frame rate"), scenes: list2("Scenes and clips"), audio: list2("Audio clips"), variables: list2("Editable texts by scene"), formats: list2("Main format and variants"), languages: list2("Main language and versions, with what each still lacks"), brands: any2("Brand kits"), openNotes: list2("Open correction notes"), render: any2("Last render, or null") },
+  project_sync: { ...version2, changes: list2("Edits taken into the project") },
+  history_undo: { ...version2 },
+  history_redo: { ...version2 },
+  project_archive: { ...version2, output: s("Archive, relative to the project"), bytes: n(), files: n() },
   media_list: { files: list2("Media files with type, size, duration, errors and warnings"), remote: list2("Files loaded from the internet"), errors: n() },
   media_analyze: { path: s(), bytes: n(), type: s("Type read from the bytes"), probe: any2("Duration, resolution, frame rate, audio") },
-  media_import: { ...version3, imported: list2("Files copied into the project") },
+  media_import: { ...version2, imported: list2("Files copied into the project") },
   library_list: { components: list2("Built-in components"), templates: list2("Templates"), transitions: any2("Transitions"), motions: any2("Clip motions") },
   template_save: { template: any2("The saved template") },
-  variables_set: { ...version3, built: any2("Files regenerated") },
-  scene_create: { ...version3 },
-  scene_update: { ...version3 },
-  clip_edit: { ...version3, parts: list2("split: the two parts") },
-  scene_delete: { ...version3 },
-  timeline_update: { ...version3, changes: list2("What changed, in order") },
-  brand_update: { ...version3, removed: any2("Removed kit") },
+  variables_set: { ...version2, built: any2("Files regenerated") },
+  scene_create: { ...version2 },
+  scene_update: { ...version2 },
+  clip_edit: { ...version2, parts: list2("split: the two parts") },
+  scene_delete: { ...version2 },
+  timeline_update: { ...version2, changes: list2("What changed, in order") },
+  brand_update: { ...version2, removed: any2("Removed kit") },
   adapters_list: { adapters: list2("Adapters and whether they are ready here") },
-  voice_generate: { ...version3, path: s("Audio file, relative to the project"), duration: n(), adapter: s(), license: s("Licence of the audio") },
-  captions_transcribe: { ...version3, adapter: s(), added: list2("New captions"), removed: list2("Ids of replaced captions") },
+  voice_generate: { ...version2, path: s("Audio file, relative to the project"), duration: n(), adapter: s(), license: s("Licence of the audio"), language: s("With languageVersion: that version"), replaces: s("With languageVersion: the clip it replaces there") },
+  voices_list: { voices: list2("Voices: adapter, id, language, gender, default for the language"), adapters: list2("Speech adapters and whether each can speak here") },
+  voice_sample: { file: s("Sample WAV, absolute (Derushly's cache)"), url: s("file:// link of the sample"), adapter: s(), voice: s(), language: s(), text: s("What the sample says"), cached: external_exports.boolean().optional() },
+  voice_replace: { ...version2, clip: s(), path: s("New audio file, relative to the project"), previous: s("Former file (kept, for undo)"), duration: n(), previousDuration: n(), adapter: s(), voice: s(), captions: any2("Captions timed again: added, removed") },
+  captions_transcribe: { ...version2, adapter: s(), added: list2("New captions"), removed: list2("Ids of replaced captions") },
   notes_list: { notes: list2("Correction notes with time range, region and covered items") },
-  note_add: { ...version3, note: any2("The note") },
-  note_resolve: { ...version3, note: any2("The note") },
-  check: { format: s(), errors: n(), warnings: n(), runner: s("docker or local"), findings: list2("Problems: severity, code, message, fix"), blocked: list2("Network accesses refused") },
+  note_add: { ...version2, note: any2("The note") },
+  note_resolve: { ...version2, note: any2("The note") },
+  language_update: { ...version2, changes: list2("What changed"), languages: list2("Main language and versions") },
+  translation_get: { language: s(), main: s("Main language"), dir: s("ltr or rtl"), texts: list2("Scene texts: scene, variable, main value, value in this language"), captions: list2("Main captions with timing"), versionCaptions: list2("This version's captions"), voice: list2("Voice clips: what is said, and this version's line"), missing: any2("What is still untranslated") },
+  translation_set: { ...version2, texts: n("Texts written"), captions: n("Captions written"), missing: any2("What is still untranslated") },
+  check: { format: s(), language: s(), errors: n(), warnings: n(), runner: s("docker or local"), findings: list2("Problems: severity, code, message, fix"), blocked: list2("Network accesses refused") },
   preview_generate: job,
   render_start: job,
   render_status: job,
@@ -48088,16 +50005,30 @@ var OUTPUTS = {
 var outputSchema = (name) => OUTPUTS[name] ? external_exports.looseObject({ ok: external_exports.boolean(), ...OUTPUTS[name] }) : void 0;
 
 // packages/mcp/dist/server.js
-var VERSION = "0.1.1";
+var VERSION = "0.2.0";
 function openInBrowser(url2) {
   const [cmd, args] = process.platform === "win32" ? ["cmd", ["/c", "start", '""', url2.replaceAll("&", "^&")]] : process.platform === "darwin" ? ["open", [url2]] : ["xdg-open", [url2]];
   try {
-    const child = spawn3(cmd, args, { detached: true, stdio: "ignore", windowsHide: true });
+    const child = spawn4(cmd, args, { detached: true, stdio: "ignore", windowsHide: true });
     child.on("error", () => {
     });
     child.unref();
   } catch {
   }
+}
+function progressOf(extra) {
+  const token2 = extra._meta?.progressToken;
+  if (token2 === void 0 || !extra.sendNotification)
+    return void 0;
+  let last = -1;
+  return (percent, message) => {
+    const p = Math.round(percent);
+    if (p <= last)
+      return;
+    last = p;
+    void extra.sendNotification({ method: "notifications/progress", params: { progressToken: token2, progress: p, total: 100, message } }).catch(() => {
+    });
+  };
 }
 var ok = (value) => {
   const body = { ok: true, ...JSON.parse(JSON.stringify(value)) };
@@ -48115,7 +50046,11 @@ function errorBody(e) {
 var fail = (e) => ({ isError: true, content: [{ type: "text", text: JSON.stringify(errorBody(e), null, 1) }] });
 var text = (max = 2e3) => external_exports.string().max(max);
 var seconds = external_exports.number().min(0).max(24 * 3600);
-var formatArg = { format: external_exports.string().max(40).optional().describe("Format: a variant id from project_get formats (1x1, 16x9...); default: the main format") };
+var formatArg = {
+  format: external_exports.string().max(40).optional().describe("Format: a variant id from project_get formats (1x1, 16x9...); default: the main format"),
+  language: external_exports.string().max(20).optional().describe("Language version from project_get languages (en, ar...); default: the main language")
+};
+var versionOf = (a) => ({ ...a.format ? { variant: a.format } : {}, ...a.language ? { language: a.language } : {} });
 var projectArg = { project: text(1e3).describe("Project folder (absolute, or relative to the workspace root)") };
 var transition = external_exports.object({
   type: external_exports.enum(TRANSITION_TYPES),
@@ -48164,7 +50099,7 @@ function createServer2(opts = {}) {
   };
   async function roots2() {
     if (opts.roots?.length)
-      return opts.roots.map((r2) => resolve7(r2));
+      return opts.roots.map((r2) => resolve8(r2));
     if (server2.server.getClientCapabilities()?.roots) {
       try {
         const r2 = await server2.server.listRoots();
@@ -48179,15 +50114,15 @@ function createServer2(opts = {}) {
   const real = (p) => {
     let cur = p;
     const rest = [];
-    while (!existsSync20(cur) && dirname5(cur) !== cur) {
-      rest.unshift(cur.slice(dirname5(cur).length + 1));
-      cur = dirname5(cur);
+    while (!existsSync25(cur) && dirname6(cur) !== cur) {
+      rest.unshift(cur.slice(dirname6(cur).length + 1));
+      cur = dirname6(cur);
     }
-    return join18(realpathSync2(cur), ...rest);
+    return join25(realpathSync3(cur), ...rest);
   };
   async function folder(input2, mustExist = true) {
     const allowed2 = await roots2();
-    const abs = isAbsolute4(input2) ? resolve7(input2) : resolve7(allowed2[0], input2);
+    const abs = isAbsolute4(input2) ? resolve8(input2) : resolve8(allowed2[0], input2);
     const target = real(abs);
     const inside2 = allowed2.some((r2) => {
       const rel = relative5(real(r2), target);
@@ -48195,13 +50130,13 @@ function createServer2(opts = {}) {
     });
     if (!inside2)
       throw new DerushlyError("invalid", `${input2} is outside the folders this server may use (${allowed2.join(", ")})`);
-    if (mustExist && !existsSync20(target))
+    if (mustExist && !existsSync25(target))
       throw new DerushlyError("not_found", `${input2} does not exist`);
     return target;
   }
   async function project(input2) {
     const dir = await folder(input2);
-    if (!existsSync20(join18(dir, "project.json")))
+    if (!existsSync25(join25(dir, "project.json")))
       throw new DerushlyError("not_found", `${input2} is not a Derushly project (no project.json): import it with project_create`);
     return dir;
   }
@@ -48268,7 +50203,7 @@ function createServer2(opts = {}) {
   }
   tool("project_create", {
     title: "Create a project",
-    description: "Creates a Derushly project in a new folder: from a template (library_list: blank, ad, or one saved with template_save) in a format (9x16, 16x9, 1x1, 4x5), with media files checked and copied into assets/ (the ad template places them as clips under a hook, then three points, a key figure and an end card); or by importing a HyperFrames project folder (source; the source is not changed). .env files are never copied. Returns the scenes and their editable texts.",
+    description: "Creates a Derushly project in a new folder: from a template (library_list: blank, ad, testimonial, product, story, tutorial, or one saved with template_save) in a format (9x16, 16x9, 1x1, 4x5), with media files checked and copied into assets/ and placed by the template (ad: clips under a hook, three points, a key figure, an end card; testimonial: a quote, the person on camera with sound and a name strip, a result, an end card; product: a reveal, the first image on a card, the clips, three points, an end card; story: one chapter title per clip, an end card; tutorial: a title, one labelled step per clip, a recap, an end card); or by importing a HyperFrames project folder (source; the source is not changed). .env files are never copied. Returns the scenes and their editable texts.",
     input: {
       project: text(1e3).describe("New project folder (must not exist, or be empty)"),
       source: text(1e3).optional().describe("HyperFrames project folder to import, instead of a template"),
@@ -48297,7 +50232,7 @@ function createServer2(opts = {}) {
   });
   tool("project_get", {
     title: "Read a project",
-    description: "Reads a project: composition, scenes (with their editable variables and current values), audio clips, captions, formats (main format and variants), open notes and the current version. Call it before editing.",
+    description: "Reads a project: composition, scenes (with their editable variables and current values), audio clips, captions, formats (main format and variants), languages (main language and versions, with what is left to translate), open notes and the current version. Call it before editing.",
     input: { ...projectArg, include: external_exports.array(external_exports.enum(["variables", "captions", "history", "journal"])).max(4).optional().describe("Extra parts; default: variables") },
     readOnly: true
   }, async ({ project: p, include }) => {
@@ -48312,6 +50247,7 @@ function createServer2(opts = {}) {
       ...parts.has("history") ? { history: history(dir) } : {},
       ...parts.has("journal") ? { journal: journalEntries(dir, 30) } : {},
       formats: listFormats(dir),
+      languages: listLanguages(dir),
       brands: listBrands(dir),
       openNotes: listNotes(dir, { status: "open" }),
       render: renderStatus(dir)
@@ -48360,9 +50296,9 @@ function createServer2(opts = {}) {
   }, async ({ project: p, path }) => {
     const dir = await project(p);
     const file3 = inside(dir, path);
-    if (!existsSync20(file3))
+    if (!existsSync25(file3))
       throw new DerushlyError("not_found", `${path} does not exist in the project`);
-    return { ok: true, path, bytes: statSync7(file3).size, type: sniff(file3) ?? "unknown", probe: probe(file3) ?? null };
+    return { ok: true, path, bytes: statSync9(file3).size, type: sniff(file3) ?? "unknown", probe: probe(file3) ?? null };
   });
   tool("media_import", {
     title: "Bring media files in",
@@ -48453,8 +50389,8 @@ function createServer2(opts = {}) {
   }, async ({ project: p, id, before, after, shorten, lengthen, ripple: ripple2, transitionIn, transitionOut, media: media2, transform: place, extend: extend2, ...patch }) => {
     const dir = await project(p);
     if (before || after) {
-      const r3 = moveScene(dir, id, { ...before ? { before } : {}, ...after ? { after } : {} });
-      return { ok: true, ...r3.result, version: r3.version };
+      const r4 = moveScene(dir, id, { ...before ? { before } : {}, ...after ? { after } : {} });
+      return { ok: true, ...r4.result, version: r4.version };
     }
     if ([patch.duration, shorten, lengthen].filter((x) => x !== void 0).length > 1)
       throw new DerushlyError("usage", "use only one of duration, shorten, lengthen");
@@ -48498,8 +50434,8 @@ function createServer2(opts = {}) {
     if (action === "layering") {
       if (!layering)
         throw new DerushlyError("usage", "layering needs layering: tracks or default");
-      const r3 = setLayering(dir, layering);
-      return { ok: true, layering: r3.result, version: r3.version };
+      const r4 = setLayering(dir, layering);
+      return { ok: true, layering: r4.result, version: r4.version };
     }
     if (!id)
       throw new DerushlyError("usage", `${action} needs id`);
@@ -48668,11 +50604,11 @@ function createServer2(opts = {}) {
   }, async ({ project: p }) => ({ ok: true, adapters: listAdapters(p ? await project(p) : void 0) }));
   tool("voice_generate", {
     title: "Generate a voice line",
-    description: "Synthesises a voice line from a text with a speech adapter (adapters_list) into assets/vo/<id>.wav, records its provenance (adapter, model, voice, text, licence) and places it on the timeline when start is given. A remote adapter sends the text to the service and may cost: the user confirms first.",
+    description: "Synthesises a voice line from a text with a speech adapter (adapters_list) into assets/vo/<id>.wav, records its provenance (adapter, model, voice, text, licence) and places it on the timeline when start is given. For a language version, give languageVersion (en, ar...) and clip (the main language's voice clip it replaces): the line plays in that clip's place in that version only, and the speech language defaults to the version's. Without adapter (and DERUSHLY_TTS), the free local voice speaks: English, French, Spanish, Italian, Brazilian Portuguese, Hindi; its first use downloads its model once (about 220 MB): the user confirms first, progress is reported. A remote adapter sends the text to the service and may cost: the user confirms first.",
     input: {
       ...projectArg,
       text: text(4e3),
-      adapter: text(40).optional().describe("Default: DERUSHLY_TTS"),
+      adapter: text(40).optional().describe("Default: DERUSHLY_TTS, else local (the free voice)"),
       voice: text(80).optional(),
       language: text(20).optional(),
       speed: external_exports.number().min(0.25).max(4).optional(),
@@ -48680,19 +50616,96 @@ function createServer2(opts = {}) {
       start: seconds.optional(),
       volume: external_exports.number().min(0).max(4).optional(),
       extend: external_exports.boolean().optional(),
+      languageVersion: text(20).optional().describe("Language version this line belongs to (project_get languages)"),
+      clip: text(100).optional().describe("With languageVersion: the voice clip of the main language it replaces"),
       ...confirmedArg
     }
-  }, async ({ project: p, confirmed, ...input2 }) => {
+  }, async ({ project: p, confirmed, languageVersion, ...input2 }, extra) => {
     const dir = await project(p);
     const adapter = adapterFor(dir, "tts", input2.adapter);
     if (isRemote2(adapter))
       await confirm2(`Generate a voice line (${input2.text.length} characters) with ${adapter.name}? The text is sent to the service (${adapter.cost}).`, confirmed);
-    const r2 = await generateVoice(dir, { ...clean3(input2), adapter: adapter.id });
+    const setup = adapter.setupNeeded?.("tts");
+    if (setup)
+      await confirm2(`The first voice line downloads ${setup.what} (about ${setup.mb} MB, once). Download it?`, confirmed);
+    const progress = progressOf(extra);
+    const r2 = await generateVoice(dir, {
+      ...clean3(input2),
+      ...languageVersion ? { version: languageVersion } : {},
+      adapter: adapter.id,
+      ...setup ? { install: true, ...progress ? { onSetup: (pct) => progress(pct, "Downloading the free voice") } : {} } : {}
+    });
     return { ok: true, ...r2.result, license: adapter.license, version: r2.version };
+  });
+  tool("voices_list", {
+    title: "List voices",
+    description: `The voices each speech adapter offers, with language and gender when known, and the default for the language (default: the project's main language; language "en" or "fr" filters). Adapters come with whether they can speak here. Use it before voice_generate or voice_replace to choose a voice, and voice_sample to let the user hear one.`,
+    input: { project: text(1e3).optional().describe("Project folder: its language and .env"), adapter: text(40).optional(), language: text(20).optional() },
+    readOnly: true
+  }, async ({ project: p, adapter, language }) => ({ ok: true, ...listVoices(p ? await project(p) : void 0, { ...adapter ? { adapter } : {}, ...language ? { language } : {} }) }));
+  tool("voice_sample", {
+    title: "Make a voice sample",
+    description: "Speaks a short sentence with a voice (in its language, else the project's) into a WAV in Derushly's cache, made once per voice, and gives its path and file:// link so the user can listen before choosing. Free local voice: its first use downloads its model (about 220 MB), the user confirms first. A remote adapter sends the sentence to the service: the user confirms first.",
+    input: { project: text(1e3).optional(), adapter: text(40).optional(), voice: text(80).optional(), language: text(20).optional(), ...confirmedArg },
+    openWorld: true
+  }, async ({ project: p, adapter: name, voice, language, confirmed }, extra) => {
+    const dir = p ? await project(p) : void 0;
+    const adapter = adapterFor(dir ?? process.cwd(), "tts", name);
+    if (isRemote2(adapter))
+      await confirm2(`Speak a short sample with ${adapter.name}? The sentence is sent to the service (${adapter.cost}).`, confirmed);
+    const setup = adapter.setupNeeded?.("tts");
+    if (setup)
+      await confirm2(`The first voice downloads ${setup.what} (about ${setup.mb} MB, once). Download it?`, confirmed);
+    const progress = progressOf(extra);
+    const r2 = await voiceSample(dir, {
+      adapter: adapter.id,
+      ...voice ? { voice } : {},
+      ...language ? { language } : {},
+      ...setup ? { install: true, ...progress ? { onSetup: (pct) => progress(pct, "Downloading the free voice") } : {} } : {}
+    });
+    return { ok: true, ...r2, url: fileUrl(r2.file) };
+  });
+  tool("voice_replace", {
+    title: "Change the voice of a line",
+    description: "Speaks a voice line already in the project again with another voice, adapter or speed (same text, read from its provenance, or text), puts it at the same time in place of the old file (kept, so history_undo brings it back) and times the captions lying on it again by pause detection. With languageVersion, changes that version's reading of the clip. Free local voice's first use downloads its model, a remote adapter sends the text: the user confirms first.",
+    input: {
+      ...projectArg,
+      clip: text(100),
+      adapter: text(40).optional().describe("Default: the adapter the line was made with"),
+      voice: text(80).optional(),
+      language: text(20).optional(),
+      speed: external_exports.number().min(0.25).max(4).optional(),
+      text: text(4e3).optional().describe("What is said, when the line was not generated from a text"),
+      languageVersion: text(20).optional(),
+      extend: external_exports.boolean().optional(),
+      captions: external_exports.boolean().optional().describe("false: leave the captions as they are"),
+      ...confirmedArg
+    }
+  }, async ({ project: p, confirmed, languageVersion, ...input2 }, extra) => {
+    const dir = await project(p);
+    const was = openProject(dir);
+    const src = was.project.audio.find((a) => a.id === input2.clip)?.src;
+    const made = src ? was.project.media?.[src] : void 0;
+    if (src && made?.origin !== "tts" && !input2.text)
+      throw new DerushlyError("usage", `${input2.clip} (${src}) was not made from a text: give the text it says`);
+    const adapter = adapterFor(dir, "tts", input2.adapter ?? (made?.origin === "tts" ? made.adapter : void 0));
+    if (isRemote2(adapter))
+      await confirm2(`Speak the line ${input2.clip} again with ${adapter.name}? The text is sent to the service (${adapter.cost}).`, confirmed);
+    const setup = adapter.setupNeeded?.("tts");
+    if (setup)
+      await confirm2(`The first voice downloads ${setup.what} (about ${setup.mb} MB, once). Download it?`, confirmed);
+    const progress = progressOf(extra);
+    const r2 = await replaceVoice(dir, {
+      ...clean3(input2),
+      adapter: adapter.id,
+      ...languageVersion ? { version: languageVersion } : {},
+      ...setup ? { install: true, ...progress ? { onSetup: (pct) => progress(pct, "Downloading the free voice") } : {} } : {}
+    });
+    return { ok: true, ...r2.result, version: r2.version };
   });
   tool("captions_transcribe", {
     title: "Make captions from the voice",
-    description: "Makes captions from voice clips (default: every voice clip), placed at their time and grouped into short lines; replaces the captions lying in those clips' time. With the script (text: one per clip, in order) the free local pause detection times it; otherwise a transcription adapter (adapters_list). A remote adapter sends the audio to the service: the user confirms first.",
+    description: "Makes captions from voice clips (default: every voice clip), placed at their time and grouped into short lines; replaces the captions lying in those clips' time. With languageVersion, that version's voice lines are read and its captions written. With the script (text: one per clip, in order) the free local pause detection times it; otherwise a transcription adapter (adapters_list). A remote adapter sends the audio to the service: the user confirms first.",
     input: {
       ...projectArg,
       clips: external_exports.array(text(100)).max(100).optional(),
@@ -48700,14 +50713,75 @@ function createServer2(opts = {}) {
       language: text(20).optional(),
       text: external_exports.union([text(8e3), external_exports.array(text(8e3)).max(100)]).optional().describe("What is said: one text, or one per clip"),
       replace: external_exports.boolean().optional().describe("false: refuse when captions already cover a clip"),
+      languageVersion: text(20).optional().describe("Language version: read its voice lines, write its captions"),
       ...confirmedArg
     }
-  }, async ({ project: p, confirmed, ...input2 }) => {
+  }, async ({ project: p, confirmed, languageVersion, ...input2 }) => {
     const dir = await project(p);
     const adapter = adapterFor(dir, "transcribe", input2.adapter, input2.text !== void 0);
     if (isRemote2(adapter))
       await confirm2(`Transcribe the voice clips with ${adapter.name}? The audio is sent to the service (${adapter.cost}).`, confirmed);
-    const r2 = await transcribeCaptions(dir, { ...clean3(input2), adapter: adapter.id });
+    const r2 = await transcribeCaptions(dir, { ...clean3(input2), ...languageVersion ? { version: languageVersion } : {}, adapter: adapter.id });
+    return { ok: true, ...r2.result, version: r2.version };
+  });
+  tool("language_update", {
+    title: "Add or change language versions",
+    description: "The same video in other languages: each version keeps the edit and has its own texts, captions and voice (check, snapshot, preview and render take language). First name the main language (main: true, e.g. fr), then add versions (en, ar...). Arabic, Hebrew, Persian and Urdu are written right to left: the direction follows the code unless dir says otherwise. Then translation_get, translate everything, translation_set; then voice_generate and captions_transcribe with languageVersion.",
+    input: {
+      ...projectArg,
+      languages: external_exports.array(external_exports.object({
+        id: external_exports.string().max(20).describe("Language code: en, fr, ar, he, pt-br..."),
+        main: external_exports.boolean().optional().describe("This is the language of the project itself (not a version)"),
+        name: external_exports.union([text(60), external_exports.null()]).optional(),
+        dir: external_exports.union([external_exports.enum(["ltr", "rtl"]), external_exports.null()]).optional().describe("Text direction; null: from the code"),
+        remove: external_exports.boolean().optional().describe("Remove this version")
+      })).min(1).max(20)
+    }
+  }, async ({ project: p, languages }) => {
+    const dir = await project(p);
+    const done = [];
+    let version3 = 0;
+    for (const l of languages) {
+      if (l.remove) {
+        const r4 = removeLanguage(dir, l.id);
+        done.push({ removed: r4.result });
+        version3 = r4.version;
+        continue;
+      }
+      const r2 = setLanguage(dir, clean3({ id: l.id, main: l.main, name: l.name, dir: l.dir }));
+      done.push({ language: r2.result });
+      version3 = r2.version;
+    }
+    return { ok: true, version: version3, changes: done, languages: listLanguages(dir) };
+  });
+  tool("translation_get", {
+    title: "Get everything to translate",
+    description: "For a language version: every text of the scenes, every caption (with its timing) and every voice line (with what is said), beside the main language, and what is still untranslated. Translate it all at once, then send it back with translation_set.",
+    input: { ...projectArg, language: external_exports.string().max(20).describe("The version (project_get languages)") },
+    readOnly: true
+  }, async ({ project: p, language }) => ({ ok: true, ...translationGet(await project(p), language) }));
+  tool("translation_set", {
+    title: "Write a version's texts and captions",
+    description: "Writes the translated texts and captions of a language version, all in one version (history_undo undoes it). texts: scene, variable (and index for one list item) and value, as variables_set; keep *word* accents only in texts marked rich. captions: id and text keep the main captions' timing; with start and duration a caption is added or moved (when the version's voice has another rhythm, prefer captions_transcribe with languageVersion). The main language is not changed.",
+    input: {
+      ...projectArg,
+      language: external_exports.string().max(20),
+      texts: external_exports.array(external_exports.object({
+        scene: text(200),
+        variable: text(200),
+        index: external_exports.number().int().min(1).max(500).optional(),
+        value: external_exports.union([text(5e3), external_exports.array(text(5e3)).max(500)])
+      })).max(500).optional(),
+      captions: external_exports.array(external_exports.object({ id: text(100), text: text(1e3), start: seconds.optional(), duration: external_exports.number().min(0.05).max(3600).optional() })).max(1e3).optional(),
+      replaceCaptions: external_exports.boolean().optional().describe("Start this version's captions from nothing (give every caption with start and duration)")
+    }
+  }, async ({ project: p, language, texts, captions, replaceCaptions }) => {
+    const dir = await project(p);
+    const r2 = translationSet(dir, language, {
+      ...texts ? { texts: texts.map((t2) => ({ scene: t2.scene, target: t2.index ? `${t2.variable}[${t2.index}]` : t2.variable, value: t2.value })) } : {},
+      ...captions ? { captions: captions.map((c) => clean3(c)) } : {},
+      ...replaceCaptions ? { replaceCaptions } : {}
+    });
     return { ok: true, ...r2.result, version: r2.version };
   });
   tool("notes_list", {
@@ -48743,9 +50817,9 @@ function createServer2(opts = {}) {
     description: "Checks the project: validity, media, network and non-deterministic code, then the engine's own checks (runtime errors, layout, TikTok/Reels/Shorts safe zones, contrast, text size). Errors block a render; read the warnings too. Can take a minute.",
     input: { ...projectArg, ...formatArg, at: external_exports.array(seconds).max(20).optional().describe("Extra times to inspect"), static: external_exports.boolean().optional().describe("Only the checks that need no browser (fast)") },
     readOnly: true
-  }, async ({ project: p, at, static: staticOnly, format }) => {
+  }, async ({ project: p, at, static: staticOnly, format, language }) => {
     const dir = await project(p);
-    const variant = format ? { variant: format } : {};
+    const variant = versionOf({ format, language });
     if (staticOnly)
       return check2(dir, { staticOnly: true, ...variant });
     return exclusive("check", () => engine.check(dir, { ...variant, ...at ? { at } : {}, ...opts.mode ? { mode: opts.mode } : {} }));
@@ -48755,10 +50829,10 @@ function createServer2(opts = {}) {
     description: "Renders still frames at the given times and returns them as images (plus their paths in exports/snapshots/), to check a change visually. Takes 10 to 60 seconds.",
     input: { ...projectArg, ...formatArg, at: external_exports.array(seconds).min(1).max(8) },
     readOnly: true
-  }, async ({ project: p, at, format }) => {
+  }, async ({ project: p, at, format, language }) => {
     const dir = await project(p);
-    const r2 = await exclusive("snapshot", () => engine.snapshot(dir, at, { ...opts.mode ? { mode: opts.mode } : {}, ...format ? { variant: format } : {} }));
-    const images = r2.files.map((f) => image(join18(dir, f.path)));
+    const r2 = await exclusive("snapshot", () => engine.snapshot(dir, at, { ...opts.mode ? { mode: opts.mode } : {}, ...versionOf({ format, language }) }));
+    const images = r2.files.map((f) => image(join25(dir, f.path)));
     return {
       content: [
         { type: "text", text: JSON.stringify({ ok: true, ...r2 }, null, 1) },
@@ -48789,17 +50863,25 @@ function createServer2(opts = {}) {
       return { ok: false, state: "failed", ...job2.error };
     if (job2?.done) {
       const r2 = job2.done;
-      return { ok: r2.mismatches.length === 0, state: "done", ...r2, path: join18(dir, r2.output), url: fileUrl(join18(dir, r2.output)) };
+      return { ok: r2.mismatches.length === 0, state: "done", ...r2, path: join25(dir, r2.output), url: fileUrl(join25(dir, r2.output)) };
     }
-    return { ok: true, state: status?.state ?? "none", progress: status?.progress ?? 0, ...status ? { status } : {}, next: status?.state === "running" ? "call render_status again in about 30 seconds" : void 0 };
+    const installing2 = status?.state === "running" && status.stage === "installing";
+    return {
+      ok: true,
+      state: status?.state ?? "none",
+      progress: status?.progress ?? 0,
+      ...status ? { status } : {},
+      ...installing2 && status.setup ? { setup: status.setup } : {},
+      next: status?.state === "running" ? installing2 ? "installing what the first render needs (setup.percent): call render_status again in about 30 seconds" : "call render_status again in about 30 seconds" : void 0
+    };
   }
   tool("preview_generate", {
     title: "Quick low-quality render",
     description: "Renders a draft-quality MP4 of the whole video or of a part (start, end), to watch a change quickly. Runs in the background: if it is not done within ~40 s, follow it with render_status.",
     input: { ...projectArg, ...formatArg, start: seconds.optional(), end: seconds.optional() }
-  }, async ({ project: p, start, end, format }) => {
+  }, async ({ project: p, start, end, format, language }) => {
     const dir = await project(p);
-    const job2 = startJob(dir, "preview", { quality: "draft", ...format ? { variant: format } : {}, ...start !== void 0 ? { start } : {}, ...end !== void 0 ? { end } : {} });
+    const job2 = startJob(dir, "preview", { quality: "draft", ...versionOf({ format, language }), ...start !== void 0 ? { start } : {}, ...end !== void 0 ? { end } : {} });
     return jobAnswer(dir, job2);
   });
   tool("render_start", {
@@ -48807,15 +50889,18 @@ function createServer2(opts = {}) {
     description: "Renders the final MP4 into exports/ without network access, after the user confirms (it takes minutes and a lot of CPU). Run check first. Runs in the background: follow it with render_status until state is done, then report the file.",
     input: { ...projectArg, ...formatArg, quality: external_exports.enum(["draft", "standard", "high"]).optional(), ...confirmedArg },
     openWorld: false
-  }, async ({ project: p, quality, confirmed, format }) => {
+  }, async ({ project: p, quality, confirmed, format, language }) => {
     const dir = await project(p);
     const v = describe3(dir);
     const formats = listFormats(dir);
     const f = formats.find((x) => format ? x.id === format : x.main);
     if (!f)
       throw new DerushlyError("not_found", `unknown format "${format}" (formats: ${formats.map((x) => x.id).join(", ")})`);
-    await confirm2(`Render "${v.name}" (${f.ratio}, ${f.width}x${f.height}, ${v.composition.duration}s, quality ${quality ?? "standard"})? It takes a few minutes.`, confirmed);
-    const job2 = startJob(dir, "render", { quality: quality ?? "standard", ...format ? { variant: format } : {} });
+    const lang = resolveLanguage(openProject(dir).project, language);
+    const setup = opts.engine ? [] : renderSetupNeeded(dir, opts.mode ?? "auto");
+    const first = setup.length ? ` First, ${describeSetup(setup)} will be downloaded.` : "";
+    await confirm2(`Render "${v.name}"${lang ? ` in ${lang.name ?? lang.id}` : ""} (${f.ratio}, ${f.width}x${f.height}, ${v.composition.duration}s, quality ${quality ?? "standard"})? It takes a few minutes.${first}`, confirmed);
+    const job2 = startJob(dir, "render", { quality: quality ?? "standard", ...versionOf({ format, language }), ...setup.length ? { install: true } : {} });
     return jobAnswer(dir, job2);
   });
   tool("render_status", {
@@ -48834,11 +50919,11 @@ function createServer2(opts = {}) {
     readOnly: true
   }, async ({ project: p, limit }) => {
     const dir = await project(p);
-    const ex = join18(dir, EXPORTS_DIR);
-    const files = existsSync20(ex) ? readdirSync7(ex).filter((f) => f.toLowerCase().endsWith(".mp4")) : [];
-    const list3 = files.map((f) => ({ f, t: statSync7(join18(ex, f)).mtimeMs })).sort((a, b) => b.t - a.t).slice(0, limit ?? 10).map(({ f, t: t2 }) => {
-      const path = join18(ex, f);
-      return { file: `${EXPORTS_DIR}/${f}`, path, url: fileUrl(path), bytes: statSync7(path).size, modified: new Date(t2).toISOString(), ...probe(path) ?? {} };
+    const ex = join25(dir, EXPORTS_DIR);
+    const files = existsSync25(ex) ? readdirSync8(ex).filter((f) => f.toLowerCase().endsWith(".mp4")) : [];
+    const list3 = files.map((f) => ({ f, t: statSync9(join25(ex, f)).mtimeMs })).sort((a, b) => b.t - a.t).slice(0, limit ?? 10).map(({ f, t: t2 }) => {
+      const path = join25(ex, f);
+      return { file: `${EXPORTS_DIR}/${f}`, path, url: fileUrl(path), bytes: statSync9(path).size, modified: new Date(t2).toISOString(), ...probe(path) ?? {} };
     });
     return { ok: true, exports: list3 };
   });
@@ -48850,7 +50935,23 @@ function createServer2(opts = {}) {
   }, async ({ project: p, file: file3, at }) => {
     const dir = await project(p);
     const r2 = exportFrames(dir, file3, at);
-    const images = r2.files.map((f) => image(join18(dir, f.path)));
+    const images = r2.files.map((f) => image(join25(dir, f.path)));
+    return {
+      content: [
+        { type: "text", text: JSON.stringify({ ok: true, ...r2 }, null, 1) },
+        ...images.filter((x) => !!x).map((x) => ({ type: "image", ...x }))
+      ]
+    };
+  }, true);
+  tool("reference_study", {
+    title: "Study a reference video",
+    description: "Reads an example video the user wants theirs to look like (a file inside the allowed folders; not a URL) and returns its format, length, pace (shots found at picture changes, cuts per minute, shot lengths), main colours and key frames as images (the middle of each shot). Take inspiration from it: format, pace, colours, where and how texts sit, the hook. The file is only read: it is not copied into a project and never rendered. Do not copy its texts, logos or footage.",
+    input: { file: text(1e3).describe("Video file inside the allowed folders"), frames: external_exports.number().int().min(1).max(12).optional().describe("Key frames to return (default 6)") },
+    readOnly: true
+  }, async ({ file: file3, frames }) => {
+    const src = await folder(file3);
+    const r2 = studyReference(src, frames ? { frames } : {});
+    const images = r2.frames.map((f) => image(f.path));
     return {
       content: [
         { type: "text", text: JSON.stringify({ ok: true, ...r2 }, null, 1) },
@@ -48887,24 +50988,32 @@ function createServer2(opts = {}) {
   };
   tool("doctor", {
     title: "Check the machine",
-    description: 'Checks what this machine has for rendering (Node, FFmpeg, the pinned HyperFrames engine and its browser, Docker and the isolated render image) and says how to fix what is missing. fix: "local" installs the engine, fix: "docker" builds the image; both download files once and ask the user first.',
+    description: 'Checks what this machine has for rendering (Node, FFmpeg, the pinned HyperFrames engine and its browser, Docker and the isolated render image) and says how to fix what is missing. fix: "local" installs what is missing (FFmpeg, the engine, its browser), fix: "docker" builds the image; both download files once, ask the user first and report progress.',
     input: { fix: external_exports.enum(["local", "docker"]).optional(), ...confirmedArg },
     openWorld: true
-  }, async ({ fix, confirmed }) => {
-    if (fix)
-      await confirm2(fix === "docker" ? "Build the Derushly render image with Docker (downloads about 1 GB once)?" : "Install the HyperFrames render engine and its browser (downloads about 300 MB once)?", confirmed);
-    return exclusive("doctor", async () => doctor({ ...fix ? { fix: true, docker: fix === "docker" } : {} }));
+  }, async ({ fix, confirmed }, extra) => {
+    if (fix === "local") {
+      const steps = localSetupNeeded(DEFAULT_ENGINE);
+      if (steps.length)
+        await confirm2(`Install ${describeSetup(steps)} for local renders?`, confirmed);
+    } else if (fix)
+      await confirm2("Build the Derushly render image with Docker (downloads about 1 GB once)?", confirmed);
+    const progress = progressOf(extra);
+    return exclusive("doctor", async () => doctor({
+      ...fix ? { fix: true, docker: fix === "docker" } : {},
+      ...progress ? { onProgress: (p) => progress(p.percent, p.label) } : {},
+      signal: extra.signal
+    }));
   });
   return server2;
 }
 function image(path) {
-  if (!existsSync20(path))
+  if (!existsSync25(path))
     return null;
-  const ffmpeg = process.env.DERUSHLY_FFMPEG || "ffmpeg";
-  const r2 = spawnSync9(ffmpeg, ["-v", "error", "-i", path, "-vf", "scale=540:-2", "-q:v", "4", "-f", "image2pipe", "-vcodec", "mjpeg", "-"], { windowsHide: true, maxBuffer: 16 * 1024 * 1024, timeout: 2e4 });
+  const r2 = spawnSync10(ffmpegPath(), ["-v", "error", "-i", path, "-vf", "scale=540:-2", "-q:v", "4", "-f", "image2pipe", "-vcodec", "mjpeg", "-"], { windowsHide: true, maxBuffer: 16 * 1024 * 1024, timeout: 2e4 });
   if (r2.status === 0 && r2.stdout.length)
     return { data: r2.stdout.toString("base64"), mimeType: "image/jpeg" };
-  return { data: readFileSync14(path).toString("base64"), mimeType: "image/png" };
+  return { data: readFileSync17(path).toString("base64"), mimeType: "image/png" };
 }
 
 // packages/mcp/dist/main.js
@@ -48925,7 +51034,7 @@ for (let i = 0; i < argv.length; i++) {
   else if (argv[i] === "--confirm" && argv[i + 1])
     confirm = argv[++i];
   else if (argv[i] === "--version") {
-    console.log("derushly-mcp 0.1.1");
+    console.log("derushly-mcp 0.2.0");
     process.exit(0);
   }
 }

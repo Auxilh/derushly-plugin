@@ -18,7 +18,7 @@ Le lien contient un jeton valable une seule fois. Pour une autre fenêtre, relan
 
 ## L'écran
 
-- **En-tête** : annuler / rétablir (`Ctrl+Z`, `Ctrl+Maj+Z` ou `Ctrl+Y`), choix du format affiché, zones sûres, état du travail en cours, **Vérifier** et **Rendre…**.
+- **En-tête** : annuler / rétablir (`Ctrl+Z`, `Ctrl+Maj+Z` ou `Ctrl+Y`), choix du format affiché, choix de la langue affichée (quand le projet a des versions), zones sûres, état du travail en cours, **Vérifier** et **Rendre…**.
 - **Aperçu** : la vidéo jouée par le lecteur HyperFrames, dans le format choisi. Le cadre pointillé montre la zone sûre du format (TikTok, Reels, Shorts, ou marges de 5 %). Les zones des notes ouvertes s'affichent pendant leur intervalle.
 - **Timeline** : pistes de scènes et de clips, sous-titres et audio. Glisser un bloc le déplace (aussi d'une piste à l'autre), tirer un bord le rogne (clip, son) ou change sa durée (bloc, sous-titre). `Maj` + glisser sélectionne un intervalle et ouvre une note dessus.
 - **Barre de montage**, au-dessus de la timeline :
@@ -39,17 +39,18 @@ Le lien contient un jeton valable une seule fois. Pour une autre fenêtre, relan
 | Textes | les textes de chaque scène ; les couleurs (du kit de marque ou libres) et les images des blocs ; un champ est enregistré quand on le quitte |
 | Médias | import de fichiers depuis l'ordinateur (vérifiés puis copiés dans `assets/`, avec leur licence) ; ajout d'un clip, d'une image ou d'un son à l'instant affiché ; blocs prêts à l'emploi (titre, liste, chiffre, nom, image, écran de fin) |
 | Scènes | début, durée, ordre, suppression ; transitions d'entrée et de sortie ; placement (position, échelle, angle, opacité) ; pour un clip : cadrage, zoom lent, décalage, son ; durée de la vidéo ; « décaler la suite » déplace ce qui suit et change la durée de la vidéo |
-| Audio | voix de synthèse depuis un texte ; volume (gain et dB), début, durée, fondus, suppression |
+| Audio | voix de synthèse depuis un texte, avec la liste des voix et un bouton « Écouter » pour entendre une voix avant de choisir ; « Changer la voix » d'une ligne générée (même texte, même place, sous-titres recalés) ; volume (gain et dB), début, durée, fondus, suppression |
 | Sous-titres | création depuis les clips de voix (texte dit calé sur les pauses, ou transcription) ; texte (`*mot*` mis en valeur), début, fin ; ajout et suppression |
 | Marque | kits de marque : couleurs, logos, polices, style des sous-titres ; application à la vidéo |
 | Notes | nouvelle note, notes existantes avec leurs images avant / après, validation et réouverture |
 | Formats | variantes 16:9, 9:16, 1:1, 4:5 : cadrage (contenir ou remplir), couleur des bandes, zone sûre |
+| Langues | langue principale, versions (ajout, retrait), sens d'écriture, ce qui reste à traduire. Quand une version est affichée, les onglets Textes et Sous-titres modifient cette version et montrent le texte d'origine à côté ; l'aperçu, **Vérifier** et **Rendre…** travaillent dans cette langue |
 | Rendus | fichiers produits dans `exports/` |
 | Historique | versions du projet et ce qui a changé |
 
 Chaque modification crée une version du projet, comme en ligne de commande.
 
-Avant d'appeler un service de voix ou de transcription en ligne, la page demande confirmation : le texte ou le son part vers ce service.
+Avant d'appeler un service de voix ou de transcription en ligne, la page demande confirmation : le texte ou le son part vers ce service. La première voix générée avec la voix gratuite demande aussi confirmation, car elle télécharge son modèle une fois (environ 220 Mo).
 
 ## Vérifier et rendre
 

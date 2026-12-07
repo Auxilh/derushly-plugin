@@ -20,7 +20,7 @@ codex plugin marketplace add Auxilh/derushly-plugin
 codex plugin add derushly@derushly
 ```
 
-Le plugin contient le serveur (un seul fichier Node, `server/derushly-mcp.mjs`) et le skill `derushly`, qui dit à l'agent dans quel ordre utiliser les outils. Au premier usage, l'agent appelle `doctor` pour vérifier que le moteur de rendu est prêt.
+Le plugin contient le serveur (un seul fichier Node, `server/derushly-mcp.mjs`) et le skill `derushly`, qui dit à l'agent dans quel ordre utiliser les outils. Au premier usage, l'agent appelle `doctor` pour vérifier que le moteur de rendu est prêt. S'il ne l'est pas, `doctor` avec `fix: "local"` ou le premier `render_start` installe FFmpeg, le moteur et son navigateur, après l'accord de l'utilisateur.
 
 ### À la main
 
@@ -72,7 +72,7 @@ Chaque outil publie le schéma de ses entrées et, sauf `snapshot` (qui répond 
 | `project_create` | crée un projet dans un nouveau dossier (`project`) : depuis un modèle (`template`, `format`, `name`, `fps`) avec des fichiers (`media`, `license`), ou en important un projet HyperFrames (`source`, qui n'est pas modifié) |
 | `library_list` | blocs prêts à l'emploi (et leurs variables), modèles, transitions, mouvements de clip |
 | `template_save` | enregistre le projet comme modèle (`name`, `description?`, `overwrite?`) |
-| `project_get` | scènes, variables (textes modifiables et valeurs), pistes audio, formats, notes ouvertes, dernier rendu ; `include` ajoute `captions`, `history`, `journal` |
+| `project_get` | scènes, variables (textes modifiables et valeurs), pistes audio, formats, langues (principale et versions, avec ce qui reste à traduire), notes ouvertes, dernier rendu ; `include` ajoute `captions`, `history`, `journal` |
 | `project_sync` | après une modification faite ailleurs : `keep: true` la reprend, `keep: false` l'écarte (avec confirmation) |
 | `history_undo`, `history_redo` | annuler, rétablir |
 | `project_archive` | archive `.tar.gz` du projet dans `exports/archives/`, sans historique, rendus ni `.env` |
@@ -91,8 +91,23 @@ Chaque outil publie le schéma de ses entrées et, sauf `snapshot` (qui répond 
 | --- | --- |
 | `brand_update` | crée ou modifie un kit de marque (`id`, `name`, `colors`, `fonts`, `logos`, `captions`), l'applique (`apply`) ; `null` retire une entrée ; `remove: true` retire le kit (avec confirmation) |
 | `adapters_list` | moteurs de voix et de transcription : où ils tournent, coût, besoins, licence, prêts ou non et pourquoi (`project` pour lire son `.env`) |
-| `voice_generate` | voix de synthèse depuis un texte (`text`, `adapter`, `voice`, `language`, `speed`, `id`, `start`, `volume`, `extend`) dans `assets/vo/` ; un service distant demande confirmation |
+| `voice_generate` | voix de synthèse depuis un texte (`text`, `adapter`, `voice`, `language`, `speed`, `id`, `start`, `volume`, `extend`) dans `assets/vo/` ; sans `adapter`, la voix gratuite locale (premier usage : téléchargement d'environ 220 Mo après confirmation, avec progression) ; un service distant demande confirmation |
+| `voices_list` | voix de chaque moteur (`adapter`, `language` ; par défaut la langue du projet), avec langue, genre, voix par défaut, et si chaque moteur peut parler ici |
+| `voice_sample` | court extrait d'une voix (`adapter`, `voice`, `language`), fait une fois et gardé dans le cache de Derushly, pour l'écouter avant de choisir ; renvoie le chemin et le lien `file://` |
+| `voice_replace` | redit une ligne de voix avec une autre voix, un autre moteur ou une autre vitesse (`clip`, `voice`, `adapter`, `speed`, `text`, `languageVersion`, `extend`, `captions`) : même texte, même place, sous-titres recalés ; l'ancien fichier reste, `history_undo` le remet |
 | `captions_transcribe` | sous-titres depuis les clips de voix (`clips`, `text` : un texte par clip, `adapter`, `language`, `replace`) ; un service distant demande confirmation |
+
+Avec `languageVersion` (`en`, `ar`…), `voice_generate` lit la ligne d'une version : `clip` désigne la voix de la langue principale qu'elle remplace dans cette version, et la langue de synthèse est celle de la version. `captions_transcribe` lit alors les voix de la version et écrit ses sous-titres.
+
+### Langues
+
+| Outil | Effet |
+| --- | --- |
+| `language_update` | `languages: [{ id, main?, name?, dir?, remove? }]` : `main: true` nomme la langue du projet (à faire d'abord), sinon ajoute, change ou retire une version ; `dir` force `ltr` ou `rtl` (`null` : d'après le code) |
+| `translation_get` | pour une version (`language`) : tous les textes des scènes, les sous-titres avec leur minutage et les lignes de voix, à côté de la langue principale, et ce qui reste à traduire (`missing`) |
+| `translation_set` | écrit les textes (`texts: [{ scene, variable, index?, value }]`) et les sous-titres (`captions: [{ id, text, start?, duration? }]`) d'une version, en une seule version du projet ; `replaceCaptions: true` repart de zéro |
+
+L'agent traduit tout en une passe : `translation_get`, puis un seul `translation_set`, puis la voix et les sous-titres de la version. La langue principale n'est jamais modifiée.
 
 Voir [ADAPTERS.md](ADAPTERS.md) pour les moteurs et [PROJECT_FORMAT.md](PROJECT_FORMAT.md#kits-de-marque) pour les kits.
 
@@ -129,14 +144,16 @@ Les notes viennent en général de l'éditeur, où l'utilisateur les place sur u
 | --- | --- |
 | `check` | contrôles de Derushly et de HyperFrames ; `static: true` pour les seuls contrôles sans navigateur |
 | `format` (sur `check`, `snapshot`, `preview_generate`, `render_start`) | travaille dans une variante (`1x1`…) ; par défaut, le format principal |
+| `language` (sur les mêmes outils) | travaille dans une version de langue (`en`, `ar`…), combinable avec `format` ; `check` signale alors ce qui n'est pas traduit et les caractères absents de la police de la marque (`missing_glyphs`) |
 | `snapshot` | images aux instants `at` (8 au plus), renvoyées comme images dans la réponse |
 | `preview_generate` | aperçu en qualité brouillon d'un intervalle (`start`, `end`), sans confirmation |
-| `render_start` | rendu final (avec confirmation) |
+| `render_start` | rendu final (avec confirmation). Au premier rendu local, la question annonce le téléchargement de ce qui manque (FFmpeg, moteur, navigateur) ; `render_status` en donne alors l'avancement dans `setup` |
 | `render_status` | état du rendu en cours ou du dernier rendu |
 | `export_get` | rendus produits : chemin, URL `file:`, taille, dimensions, durée |
+| `reference_study` | lit une vidéo d'exemple (`file`, dans les dossiers autorisés ; pas d'adresse web) et renvoie son format, sa durée, son rythme (plans, coupes par minute, durées), ses couleurs principales et des images clés (`frames`, 6 par défaut, 12 au plus) comme images. La vidéo est seulement lue : jamais copiée dans un projet ni rendue. Non proposé par la version hébergée |
 | `export_frames` | images d'un fichier rendu (`file`, tel que `export_get` le donne) aux instants `at` (8 au plus), extraites par FFmpeg en quelques secondes et renvoyées comme images ; enregistrées dans `exports/frames/`. `snapshot` montre le projet, `export_frames` le fichier |
 | `editor_open` | lance l'éditeur local du projet et renvoie un lien d'ouverture à usage unique ; un second appel réutilise l'éditeur et donne un nouveau lien. `open: false` n'ouvre pas le navigateur. L'éditeur s'arrête avec le serveur |
-| `doctor` | état de la machine ; `fix: "docker"` ou `fix: "local"` installe le moteur (avec confirmation) |
+| `doctor` | état de la machine ; `fix: "local"` installe ce qui manque (FFmpeg, moteur, navigateur), `fix: "docker"` construit l'image (avec confirmation, progression envoyée au client) |
 
 ## Rendus en arrière-plan
 

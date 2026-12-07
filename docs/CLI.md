@@ -31,7 +31,7 @@
 
 | Commande | Effet |
 | --- | --- |
-| `create <dossier> [--template blank\|ad\|<modèle>] [--format 9x16\|16x9\|1x1\|4x5] [--name n] [--fps n] [--license "..."] [fichier ...]` | nouveau projet depuis un modèle ; les fichiers donnés sont vérifiés et copiés dans `assets/` (le modèle `ad` en fait des clips) |
+| `create <dossier> [--template blank\|ad\|testimonial\|product\|story\|tutorial\|<modèle>] [--format 9x16\|16x9\|1x1\|4x5] [--name n] [--fps n] [--license "..."] [fichier ...]` | nouveau projet depuis un modèle ; les fichiers donnés sont vérifiés et copiés dans `assets/` (les modèles intégrés, sauf `blank`, en font des clips) |
 | `templates` | modèles intégrés et enregistrés |
 | `template save <dossier> <nom> [--description "..."] [--force]` | enregistre le projet comme modèle (sans historique, notes, rendus ni `.env`) |
 | `library` | blocs prêts à l'emploi et leurs variables, modèles, transitions, mouvements |
@@ -83,6 +83,7 @@ caption remove <dossier> <id>
 
 ```text
 create <dossier> --template ad --format 9x16 [--license "..."] clip1.mp4 clip2.mp4 photo.png
+create <dossier> --template testimonial interview.mp4
 media import <dossier> <fichier> ... [--license "..."] [--folder assets/vo]
 scene add <dossier> <id> --media <assets/...> --start s [--duration s] [--media-start s] [--fit cover|contain]
           [--volume 0..1] [--motion zoom-in|zoom-out] [--transition-in t] [--transition-out t] [--extend]
@@ -101,7 +102,16 @@ duration <dossier> <secondes>
 - **Transitions** : `fade`, `wipe-left|right|up|down`, `slide-left|right|up|down`, `iris`, `zoom`, `blur`, avec une durée facultative (`fade:0.4`, 0,4 s par défaut).
 - **`--extend`** allonge la vidéo quand l'élément finit après elle (sinon c'est refusé). `duration` change la durée de la vidéo ; la musique qui allait jusqu'à la fin suit.
 - **Rôle d'un son** : sans `--role`, il se déduit du dossier (`vo/`, `music/`, `sfx/`) ou du nom (`voix-1.wav`, `musique.mp3`). Une musique plus longue que la vidéo est coupée à la fin ; un autre son trop long est refusé (donner `--role music`, `--duration` ou `--extend`).
-- **Modèle `ad`** : les vidéos et images données deviennent des plans, dans l'ordre ; un fichier nommé `logo…` est importé sans être placé (il va dans le kit de marque).
+- **Modèles intégrés** : les vidéos et images données deviennent des plans, dans l'ordre ; un fichier nommé `logo…` est importé sans être placé (il va dans le kit de marque). Sans média, chaque modèle se remplit de cartes aux couleurs de la marque. Tous les textes se changent ensuite comme ceux de n'importe quelle scène.
+
+| Modèle | Déroulé | Médias donnés |
+|---|---|---|
+| `blank` | vidéo vide de 10 s avec une piste de sous-titres | importés, pas placés |
+| `ad` (publicité) | accroche sur le premier plan, autres plans, trois arguments, chiffre clé, écran de fin | 4 plans de 3 s au plus |
+| `testimonial` (témoignage) | citation, la personne à l'image avec son nom et son rôle, résultat chiffré, écran de fin | 2 vidéos au plus, gardées avec leur son (12 s chacune au plus) |
+| `product` (annonce produit) | titre de lancement, le produit sur une carte, plans, trois atouts, écran de fin | la première image va sur la carte, les autres fichiers deviennent des plans de 3 s |
+| `story` | un chapitre par plan, chacun avec son titre (1/3, 2/3…), écran de fin | 6 plans de 4 s au plus |
+| `tutorial` (tutoriel) | titre, une étape par plan avec son libellé, récapitulatif en trois points, écran de fin | 5 étapes ; une vidéo jusqu'à 20 s, une image 5 s |
 
 ## Kits de marque
 
@@ -125,16 +135,23 @@ derushly brand set ./pub acme --apply color.primary=#2fd29f color.background=#0a
 ```text
 adapters [<dossier>]
 voice <dossier> --text "..." | --text-file f [--adapter id] [--voice v] [--language fr] [--speed n] [--id x]
-      [--start s] [--volume v] [--extend] [--yes]
-transcribe <dossier> [--clips vo1,vo2] [--text "..." | --text-file f] [--adapter id] [--language fr] [--keep] [--yes]
+      [--start s] [--volume v] [--extend] [--yes] [--lang <code> --clip <id>]
+voices [<dossier>] [--adapter id] [--language fr]
+voice sample [<dossier>] [--adapter id] [--voice v] [--language fr] [--yes]
+voice replace <dossier> <clip> [--voice v] [--adapter id] [--speed n] [--language fr] [--text "..."] [--lang <code>] [--extend] [--keep-captions] [--yes]
+transcribe <dossier> [--clips vo1,vo2] [--text "..." | --text-file f] [--adapter id] [--language fr] [--keep] [--yes] [--lang <code>]
 ```
 
-- `voice` écrit `assets/vo/<id>.wav` et le place à `--start`.
+- `voice` écrit `assets/vo/<id>.wav` et le place à `--start`. Sans `--adapter`, c'est la voix gratuite qui parle, dans la langue du projet. Au premier usage, elle se télécharge une fois (environ 220 Mo) : la commande demande l'accord (`--yes` l'accorde) et affiche la progression. Voir [Voix et transcription](ADAPTERS.md#la-voix-gratuite).
+- `voices` liste les voix de chaque moteur, dans la langue du projet par défaut, avec la voix choisie quand on n'en nomme pas.
+- `voice sample` fait un court extrait d'une voix pour l'écouter avant de choisir. Il est gardé dans le cache : la commande donne le chemin du fichier.
+- `voice replace` fait redire une ligne déjà générée par une autre voix (ou un autre moteur, une autre vitesse). Le texte reste le même, la ligne garde sa place et ses sous-titres sont recalés. L'ancien fichier reste dans `assets/vo/`, donc `undo` remet l'ancienne voix. Pour une ligne enregistrée, `--text` donne ce qu'elle dit.
 - `transcribe` crée les sous-titres à partir des clips de voix.
   - Avec le texte dit, la détection des pauses le cale gratuitement.
   - Avec `--text-file`, le fichier contient un paragraphe par clip.
   - `--keep` refuse de remplacer des sous-titres existants.
 - Un service en ligne demande confirmation, sauf avec `--yes`.
+- `--lang` travaille sur une version (voir [Langues](#langues)).
 
 Moteurs, clés et réglages : [ADAPTERS.md](ADAPTERS.md).
 
@@ -167,6 +184,27 @@ variant remove <dossier> <id>
 - `--background` colore les bandes ; sans couleur, elles montrent le fond de la vidéo. `none` retire l'option.
 - `--safe-zone` choisit la zone sûre que `check` applique à ce format. Sur le format principal, seule cette option peut changer.
 - `check`, `snapshot` et `render` prennent `--variant <id>` pour travailler dans ce format. Le rendu d'une variante s'appelle `exports/<id>-v<version>-<format>.mp4`.
+
+## Langues
+
+Une version dans une autre langue garde le montage (scènes, durées, formats) et a ses propres textes, sous-titres et voix. Le dossier du projet contient la langue principale.
+
+```text
+languages <dossier>
+lang set <dossier> <code> [--main] [--name "English"] [--dir ltr|rtl|auto]
+lang remove <dossier> <code>
+lang texts <dossier> <code>
+lang translate <dossier> <code> [<scène>.<variable>=<valeur> ...] [caption.<id>=<texte> ...] [--file f.json]
+```
+
+- `languages` liste la langue principale puis les versions, avec ce qui reste à traduire (textes, sous-titres, voix).
+- `lang set --main` nomme d'abord la langue du projet (`fr`) ; sans `--main`, la commande ajoute ou modifie une version (`en`, `ar`, `pt-br`…).
+- Le sens d'écriture découle du code : arabe, hébreu, persan et ourdou s'écrivent de droite à gauche. `--dir` le force, `auto` revient au code.
+- `lang texts` donne en une fois tout ce qu'il faut traduire, à côté de la langue principale : les textes des scènes, les sous-titres avec leur minutage, les lignes de voix avec ce qui est dit.
+- `lang translate` écrit les textes et les sous-titres d'une version en une seule modification. Les textes suivent les règles de `set` ; `caption.<id>=…` traduit un sous-titre en gardant son minutage. Le fichier JSON a la forme `{"texts":[{"scene","variable","value"}],"captions":[{"id","text"}]}`.
+- `voice --lang <code> --clip <id>` lit une ligne de voix dans cette langue ; elle remplace le clip `<id>` dans cette version seulement (`assets/vo/<id>-<code>.wav`).
+- `transcribe --lang <code>` crée les sous-titres de la version à partir de ses voix.
+- `check`, `snapshot` et `render` prennent `--lang <code>`, combinable avec `--variant`. `check` signale ce qui est encore dans la langue principale (`untranslated`, `untranslated_captions`, `untranslated_voice`). Le rendu s'appelle `exports/<id>-v<version>-<code>.mp4`, `…-<code>-<format>.mp4` avec un format.
 
 ## Montage
 
@@ -205,11 +243,12 @@ Lance l'éditeur local et l'ouvre dans le navigateur (`--no-open` affiche seulem
 | `render <dossier> [--yes] [--quality draft\|standard\|high] [--start s --end s] [--output exports/x.mp4] [--timeout min] [--force] [--variant id]` | rendu MP4 ; `--start`/`--end` rendent un extrait, `--variant` un autre format |
 | `render-status <dossier>` | état du dernier rendu (en cours, terminé, échoué, progression) |
 | `frames <dossier> <exports/x.mp4> --at s[,s...] [--out chemin]` | images PNG d'un fichier rendu, extraites par FFmpeg, dans `exports/frames/` |
-| `doctor [--fix [--docker]] [--engine x.y.z]` | état de la machine ; `--fix` installe le moteur local, `--fix --docker` construit l'image |
+| `reference <vidéo> [--frames n] [--out chemin]` | lit une vidéo d'exemple pour s'en inspirer : format, plans et rythme, couleurs principales, images clés (1 à 12, 6 par défaut) ; voir [Vidéos de référence](#vidéos-de-référence) |
+| `doctor [--fix [--docker]] [--engine x.y.z]` | état de la machine ; `--fix` installe ce qui manque pour le rendu local (FFmpeg, moteur, navigateur) avec une barre de progression, `--fix --docker` construit l'image |
 
 ### Ce que contrôle `check`
 
-- **Projet** : validité de `project.json`, fichiers générés modifiés ailleurs, moments d'une demi-seconde ou plus sans scène ni clip à l'écran (`empty_frame`).
+- **Projet** : validité de `project.json`, fichiers générés modifiés ailleurs, moments d'une demi-seconde ou plus sans scène ni clip à l'écran (`empty_frame`), caractères que les polices du kit de marque appliqué ne savent pas dessiner (`missing_glyphs`, lu dans les fichiers TTF, OTF, WOFF et WOFF2), et, avec `--lang`, ce qui n'est pas encore traduit.
 - **Médias** : présence, type réel, taille et durée maximales.
 - **Réseau** : fichiers chargés depuis Internet (seuls les fichiers GSAP fournis avec HyperFrames sont acceptés).
 - **Code** : `Date.now()`, `new Date()`, `Math.random()`, `fetch`, `XMLHttpRequest`, `WebSocket`.
@@ -223,7 +262,8 @@ Chaque constat a une gravité (`error` ou `warning`), une source, un code, un me
 - **Refus** : le rendu est refusé tant que le contrôle sans moteur trouve des erreurs. `--force` passe outre.
 - **Fichier** : `exports/<id>-v<version>.mp4`, `exports/<id>-v<version>-<format>.mp4` pour une variante, avec `-preview-<début>-<fin>s` en plus pour un extrait.
 - **Un seul rendu à la fois** par projet : un deuxième rendu est refusé tant que le premier tourne.
-- **Progression** : affichée sur la sortie d'erreur et écrite dans `.derushly/render.json`.
+- **Progression** : barre sur la sortie d'erreur (une ligne par tranche de 10 % hors d'un terminal), écrite aussi dans `.derushly/render.json`.
+- **Premier rendu** : si le rendu local n'est pas prêt (FFmpeg, moteur ou navigateur manquant, et pas d'image Docker), la question de confirmation annonce le téléchargement (environ 320 Mo, une seule fois) ; avec votre accord, ou `--yes`, il est fait avant le rendu, avec sa propre barre de progression.
 - **Réponse** : décrit le fichier produit. `mismatches` liste les écarts avec le projet (dimensions, durée, absence d'audio) ; `ok` est `false` s'il y en a.
 
 ### Isolation
@@ -236,14 +276,30 @@ Chaque constat a une gravité (`error` ou `warning`), une source, un code, un me
 | Projet | monté en lecture seule | copie temporaire, sans `.env`, historique ni exports |
 | Privilèges | aucun, CPU et mémoire limités | ceux de l'utilisateur |
 
-Dans les deux cas, la télémétrie de HyperFrames est coupée et aucune installation automatique n'a lieu pendant un rendu.
+Dans les deux cas, la télémétrie de HyperFrames est coupée et le moteur n'installe rien pendant un rendu ; seul Derushly installe, avant le premier rendu, ce qui manque.
+
+## Vidéos de référence
+
+```text
+reference ./exemples/pub-concurrent.mp4 --frames 8
+```
+
+Une vidéo d'exemple, que l'utilisateur veut prendre pour modèle, est seulement lue : elle n'entre pas dans le projet et n'est jamais rendue. La commande donne :
+
+- son **format** (largeur, hauteur, le format Derushly le plus proche), sa durée, sa cadence, la présence de son ;
+- son **rythme** : les plans trouvés aux changements d'image, coupes franches comme fondus et volets (début et durée de chacun, à un quart de seconde près), le nombre de coupes par minute, la durée moyenne, la plus courte et la plus longue ;
+- ses **couleurs principales**, de la plus présente à la moins présente ;
+- des **images clés** en JPEG (le milieu de chaque plan, réparties sur la vidéo quand elle a peu de plans), écrites dans le dossier Derushly (`references/`) ou dans `--out`.
+
+Seuls les fichiers vidéo locaux sont acceptés (mêmes contrôles que `media import`, 10 minutes au plus) : pas de téléchargement depuis une adresse. Pour une vidéo en ligne, l'utilisateur l'enregistre d'abord lui-même, s'il en a le droit.
 
 ## Variables d'environnement
 
 | Variable | Effet |
 | --- | --- |
-| `DERUSHLY_HOME` | dossier du cache (moteurs installés, modèles enregistrés dans `templates/`) |
-| `DERUSHLY_FFMPEG` | chemin de `ffmpeg` |
+| `DERUSHLY_HOME` | dossier du cache (moteurs installés, FFmpeg téléchargé dans `ffmpeg/`, modèles enregistrés dans `templates/`) |
+| `DERUSHLY_FFMPEG` | chemin de `ffmpeg` (par défaut : celui du cache s'il a été téléchargé, sinon celui du `PATH`) |
+| `DERUSHLY_SKIP_FFMPEG` | `1` : ne pas télécharger FFmpeg à l'installation npm |
 | `DERUSHLY_ADAPTERS`, `DERUSHLY_TTS`, `DERUSHLY_TRANSCRIBE`… | moteurs de voix et de transcription : voir [ADAPTERS.md](ADAPTERS.md) |
 | `DERUSHLY_FFPROBE` | chemin de `ffprobe` |
 | `DERUSHLY_ENGINE_TESTS` | `docker`, `local` ou `docker,local` : lance aussi les tests de rendu réels |

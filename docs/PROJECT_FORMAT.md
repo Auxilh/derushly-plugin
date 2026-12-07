@@ -32,7 +32,9 @@ Tous les chemins sont relatifs au dossier du projet. Les chemins absolus, `..` e
   "composition": { "id": "main", "width": 1080, "height": 1920, "fps": 30, "duration": 29.5 },
   "scenes": [ ... ],
   "audio": [ ... ],
-  "variants": [ ... ]
+  "variants": [ ... ],
+  "language": "fr",
+  "languages": [ ... ]
 }
 ```
 
@@ -111,6 +113,34 @@ Une variante n'a pas de fichiers à elle : ils sont calculés au moment du contr
 - Les blocs prêts à l'emploi et la piste de sous-titres intégrée sont remis en page pour le cadre de la variante, avec les mêmes textes : `compositions/<bloc>@<variante>.html`. Seuls ceux qui n'ont pas été modifiés à la main le sont.
 - Les clips remplissent le nouveau cadre selon leur `fit`.
 - Les autres scènes sont mises à l'échelle (`fit`, `background`). Le placement (`transform`) suit : les décalages restent proportionnels au contenu.
+
+### Langues
+
+`language` (facultatif) est le code de la langue du projet tel qu'il est dans le dossier : `fr`, `en`, `ar`, `pt-br`… `dir` (facultatif) force le sens d'écriture, `ltr` ou `rtl` ; sans lui, il découle du code (arabe, hébreu, persan, ourdou… s'écrivent de droite à gauche). Quand l'un des deux est donné, `index.html` porte `lang` et `dir` sur sa balise `<html>`.
+
+`languages` (facultatif) déclare des versions dans d'autres langues. Une version garde le montage (scènes, durées, formats) et a ses propres textes, sous-titres et voix :
+
+```json
+{
+  "id": "ar",
+  "name": "Arabe",
+  "texts": { "hook": { "title-headline": "رسالتك *هنا*" }, "points": { "bullets-item": ["…", "…", "…"] } },
+  "captions": [ { "id": "cap1", "start": 0.5, "duration": 1.5, "text": "مرحبا *بالجميع*" } ],
+  "audio": { "vo1": { "src": "assets/vo/vo1-ar.wav", "duration": 3.2 } }
+}
+```
+
+| Champ | Sens |
+| --- | --- |
+| `id` | code de la langue, différent de `language` |
+| `dir` | sens d'écriture, si le code ne suffit pas |
+| `texts` | par scène, la valeur de chaque variable dans cette langue (même forme que `params`) ; une variable absente garde la valeur de la langue principale |
+| `captions` | les sous-titres de cette langue, avec leur propre minutage ; sans eux, la version n'affiche pas de sous-titres |
+| `audio` | par piste audio de la langue principale, le fichier joué à sa place (la voix lue dans cette langue) et sa durée |
+
+Comme une variante, une version n'a pas de fichiers à elle : `index.html`, la piste de sous-titres et les compositions dont les textes changent sont calculés au moment du contrôle, de l'image ou du rendu. Une version se combine avec un format. Le fichier rendu porte le code de la langue : `<id>-v<version>-ar-16x9.mp4`.
+
+Supprimer une scène ou une piste audio retire aussi ce que les versions en disaient.
 
 ### Pistes audio
 
@@ -229,6 +259,7 @@ Toute modification est validée avant d'être écrite ; l'écriture est atomique
 - **Timeline** : rien ne dépasse la fin de la composition.
 - **Variables** : seules les variables déclarées acceptent une valeur, et une liste garde sa longueur.
 - **Sous-titres et notes** : à l'intérieur de la vidéo.
+- **Langues** : codes valides et uniques ; les textes d'une version suivent les mêmes règles que les variables ; ses sous-titres et ses voix restent dans la vidéo.
 
 ## Modifications faites ailleurs
 
@@ -246,5 +277,7 @@ Un projet au format précédent (schéma 0.1, dossier `.mvi/`) est mis à jour �
 - les textes répétés sont regroupés en listes.
 
 Cette migration ne modifie pas les compositions.
+
+Les champs `language`, `dir` et `languages` sont facultatifs : un projet 1.0 qui ne les a pas s'ouvre sans changement.
 
 Indépendamment, les compositions générées par une version antérieure de Derushly sont mises à jour à la régénération suivante : le préambule qui lit les variables d'une scène consulte désormais les valeurs écrites dans la page (`data-variable-values`, puis les valeurs par défaut déclarées). L'aperçu de l'éditeur affiche ainsi les textes modifiés dès le chargement ; le rendu n'en change pas.

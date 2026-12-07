@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "derushly",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Edit and render HyperFrames videos from your agent: texts, scenes, audio, captions, correction notes, checks, snapshots, offline MP4 renders.",
   "author": {
     "name": "Auxilh",
