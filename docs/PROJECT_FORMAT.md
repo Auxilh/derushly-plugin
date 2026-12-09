@@ -83,7 +83,7 @@ Une scène peut être un clip vidéo ou image au lieu d'un composant :
 | --- | --- |
 | `src` | vidéo (`.mp4`, `.mov`, `.webm`, `.m4v`) ou image du projet |
 | `mediaStart` | vidéo : point de départ dans le fichier |
-| `fit` | `cover` (par défaut) : remplit le cadre ; `contain` : image entière |
+| `fit` | `cover` (par défaut) : remplit le cadre ; `contain` : image entière, bandes unies ; `blur` : image entière sur une copie floutée d'elle-même qui remplit le cadre (choisi seul quand la forme de l'image est très différente de celle du cadre) |
 | `volume`, `muted` | vidéo : le son n'est joué que si `volume` est donné (gain de 0 à 4) |
 | `motion` | `zoom-in` ou `zoom-out` : zoom lent pendant le clip |
 
@@ -179,7 +179,7 @@ Supprimer une scène ou une piste audio retire aussi ce que les versions en disa
 {
   "schema": "1.0", "id": "acme", "name": "Acme",
   "colors": { "primary": "#2fd29f", "background": "#0a0e14", "text": "#e8edf3", "accent": "#f05d5d" },
-  "fonts": { "display": { "file": "fonts/satoshi-variable.woff2", "family": "Satoshi" } },
+  "fonts": { "heading": { "file": "fonts/satoshi-variable.woff2", "family": "Satoshi" } },
   "logos": { "main": "logos/logo.svg" },
   "captions": { "highlight": "brand.primary", "position": "bottom", "uppercase": false }
 }
@@ -188,7 +188,8 @@ Supprimer une scène ou une piste audio retire aussi ce que les versions en disa
 Le kit appliqué est écrit dans `index.html` sous forme de variables CSS :
 
 - `--brand-<couleur>` ;
-- `--brand-font-<rôle>` (avec son `@font-face`) ;
+- pour chaque couleur, celles qui se lisent dessus : `--brand-on-<couleur>` (texte : la couleur `text` ou `background` du kit si elle se lit, sinon blanc ou presque noir), `--brand-accent-on-<couleur>` (l'accent s'il se voit, sinon une autre couleur du kit, sinon celle du texte) et `--brand-on-accent-on-<couleur>` (texte sur cet accent). Une variable de couleur les prend comme les autres (`brand.on-primary`) ; les titres sur une couleur du kit des modèles s'en servent ;
+- `--brand-font-<rôle>` (avec son `@font-face`) : les titres prennent `heading` (ou `display`), le reste `body` ;
 - `--brand-logo-<nom>` ;
 - `--brand-caption-*`.
 
@@ -213,7 +214,7 @@ Le kit fait partie de l'historique : annuler une modification du kit la défait.
 }
 ```
 
-`cuePattern` est le balisage d'un sous-titre, relevé à l'import. Les mots sont séparés par des espaces ; `*mot*` reçoit la classe d'accent (la ponctuation collée, `*matin*.`, reste dans le mot).
+`cuePattern` est le balisage d'un sous-titre, relevé à l'import. Les mots sont séparés par des espaces ; `*mot*` ou `*plusieurs mots*` reçoivent la classe d'accent (la ponctuation collée, `*matin*.`, reste dans le mot). Un passage coupé entre deux sous-titres reste mis en valeur dans chacun.
 
 Un projet créé depuis un modèle a la piste de sous-titres intégrée, stylée par le kit de marque. Quand les sous-titres viennent de la voix, `source` dit comment :
 

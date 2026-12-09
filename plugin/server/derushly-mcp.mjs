@@ -34703,6 +34703,8 @@ function validateParams(scene) {
       errors.push(`scene ${scene.id}: variable "${k}" must be a string`);
     } else if (v.type === "color" && !(COLOR_VALUE.test(value.trim()) || /^brand\.[a-z][a-z0-9-]*$/i.test(value.trim()))) {
       errors.push(`scene ${scene.id}: "${k}" takes a CSS colour (#1a2b3c, rgb(...), a name) or a brand colour (brand.accent); got "${value}"`);
+    } else if (v.type === "number" && !(/^\d+(\.\d+)?$/.test(value.trim()) && Number(value) >= (v.min ?? 0) && Number(value) <= (v.max ?? 1e3))) {
+      errors.push(`scene ${scene.id}: "${k}" takes a number from ${v.min ?? 0} to ${v.max ?? 1e3}; got "${value}"`);
     } else if (v.type === "media" && value && (/^[a-z][a-z0-9+.-]*:/i.test(value) || value.startsWith("/") || value.split(/[\\/]/).includes("..") || !/\.(png|jpe?g|webp|gif|svg)$/i.test(value))) {
       errors.push(`scene ${scene.id}: "${k}" takes an image file of the project (assets/\u2026png, jpg, webp, gif, svg); got "${value}"`);
     }
@@ -35293,6 +35295,15 @@ function elementRule(root, s2) {
     css.push(`filter: ${filters.join(" ")}`);
   return css.length ? `${root} > #${s2.id} { ${css.join("; ")}; }` : "";
 }
+function blurRules(root, p, size) {
+  return `${root} > .derushly-media[data-fit="blur"] { object-fit: contain; }
+    ${root} > .derushly-backdrop { object-fit: cover; filter: ${backdropFilter(p, size)}; transform: scale(1.12); }`;
+}
+var backdropFilter = (p, size) => `blur(${Math.round((size ?? Math.min(p.composition.width ?? 1920, p.composition.height ?? 1080)) * 0.035)}px) brightness(0.62) saturate(1.15)`;
+function backdropRule(root, s2, p, size) {
+  const rule = elementRule(root, { ...s2, id: `${s2.id}--bg`, transform: void 0 });
+  return p ? rule.replace("filter: ", `filter: ${backdropFilter(p, size)} `) : rule;
+}
 function headBlock(p, kit) {
   const root = `[data-composition-id="${p.composition.id ?? "main"}"]`;
   const rules = [];
@@ -35302,10 +35313,16 @@ function headBlock(p, kit) {
     rules.push(`${root} { position: relative; }`);
     rules.push(`${root} > .derushly-media { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }`);
     rules.push(`${root} > .derushly-media[data-fit="contain"] { object-fit: contain; }`);
+    if (p.scenes.some((s2) => s2.media?.fit === "blur"))
+      rules.push(blurRules(root, p));
   }
-  for (const s2 of p.scenes)
-    if (!s2.captions)
-      rules.push(elementRule(root, s2));
+  for (const s2 of p.scenes) {
+    if (s2.captions)
+      continue;
+    rules.push(elementRule(root, s2));
+    if (s2.media?.fit === "blur")
+      rules.push(backdropRule(root, s2, p));
+  }
   const css = rules.filter(Boolean);
   if (!css.length)
     return "";
@@ -35376,6 +35393,7 @@ import { cpSync, existsSync as existsSync4, mkdirSync as mkdirSync3, readFileSyn
 import { basename, join as join5 } from "node:path";
 var COPY_EXCLUDE = /* @__PURE__ */ new Set([".env", "renders", "node_modules", ".hyperframes", "snapshots", "capture", ".media", ".thumbnails", ".waveform-cache"]);
 var TIMELINE_MARK = "<!--MVI:TIMELINE-->";
+var BACKDROP_CLASS = "derushly-backdrop";
 var CAPTIONS_MARK = "<!--MVI:CAPTIONS-->";
 var num = (v) => v === void 0 || v === null || v === "" ? void 0 : Number(v);
 var clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== void 0));
@@ -35457,6 +35475,8 @@ function readTimeline(root, report) {
     if (!isEl(el))
       continue;
     const tag2 = tagOf(el);
+    if ((el.getAttribute("class") ?? "").split(/\s+/).includes(BACKDROP_CLASS))
+      continue;
     if (el.getAttribute("data-composition-src")) {
       const scene = clean({
         id: el.getAttribute("data-composition-id"),
@@ -35483,7 +35503,7 @@ function readTimeline(root, report) {
         media: clean({
           src: el.getAttribute("src"),
           mediaStart: num(el.getAttribute("data-media-start")),
-          fit: fit === "contain" || fit === "cover" ? fit : void 0,
+          fit: fit === "contain" || fit === "cover" || fit === "blur" ? fit : void 0,
           volume: tag2 === "video" && el.getAttribute("data-has-audio") === "true" ? num(el.getAttribute("data-volume")) ?? 1 : void 0,
           muted: tag2 === "video" && el.getAttribute("data-has-audio") !== "true" ? true : void 0,
           motion: motion === "zoom-in" || motion === "zoom-out" ? motion : void 0
@@ -35796,6 +35816,270 @@ function parseCaptions(html, src, report) {
   };
 }
 
+// packages/core/dist/library/components.js
+var t = (id, label, value, mode2 = "text", extra = {}) => ({ id, type: "string", label, default: value, mode: mode2, ...extra });
+var color = (id, label, value, property) => ({ id, type: "color", label, default: value, mode: "color", property });
+var media = (id, label, value) => ({ id, type: "media", label, default: value, mode: "src" });
+var num2 = (id, label, value, property, min, max) => ({ id, type: "number", label, default: value, mode: "color", property, min, max });
+var list = (id, label, items) => ({ id, type: "list", label, items: items.map((v, i) => ({ id: `${id}-${i + 1}`, default: v, mode: "text" })) });
+var flat = (vars) => vars.flatMap((v) => v.type === "list" ? v.items.map((it) => ({ id: it.id, type: "string", label: it.id, default: it.default, mode: it.mode })) : [{ ...v, ...v.mode === "rich" ? { spanAttrs: "" } : {} }]);
+function layoutOf(size) {
+  const u = Math.round(Math.min(size.width, size.height)) / 100;
+  const portrait = size.height > size.width * 1.2;
+  return portrait ? { u, portrait, left: Math.round(13 * u), right: Math.round(27 * u), rightLow: Math.round(28 * u), cy: "33%" } : { u, portrait, left: Math.round(9 * u), right: Math.round(9 * u), rightLow: Math.round(9 * u), cy: "50%" };
+}
+var heading = `var(--brand-font-heading, var(--brand-font-display, var(--brand-font-body, "Inter", system-ui, sans-serif)))`;
+function file2(id, size, vars, css, body, timeline, opening) {
+  const l = layoutOf(size);
+  const u = l.u;
+  const first = flat(vars)[0].id;
+  const decl = flat(vars).map(({ id: vid, type, label, default: d }) => ({ id: vid, type: type === "media" || type === "number" ? "string" : type, label, default: d }));
+  return `<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: var(--brand-font-body, ${heading}); }
+    #root .v { display: contents; }
+    ${opening.drift} { scale: var(--drift, 1); }
+    ${css(u, l).trim().split("\n").map((l2) => l2.trim()).join("\n    ")}
+  </style>
+  <div id="root" data-composition-id="${id}" data-width="${size.width}" data-height="${size.height}"${declAttr(decl)}>
+${body}
+    <script>${preludeFor(flat(vars))}
+      window.__timelines = window.__timelines || {};
+      var tl = gsap.timeline({ paused: true });
+      // The first frame is the thumbnail on social players: when the scene opens the video, its
+      // message is on screen at 0 s; the rest still comes in, and the whole slowly grows, so the
+      // opening never stands still.
+      var host = (function () { for (var n = document.getElementById(${JSON.stringify(first)}); n && n.getAttribute; n = n.parentElement) {
+        if (n.getAttribute("data-start") !== null) return n; } return null; })();
+      var opens = !!host && parseFloat(host.getAttribute("data-start")) === 0;
+      var keep = opens ? ${JSON.stringify(opening.keep)} : [];
+      function from(sel, vars, at) { if (keep.indexOf(sel) < 0) tl.from(sel, vars, at); }
+      ${timeline.trim().replace(/\btl\.from\(/g, "from(").split("\n").map((l2) => l2.trim()).join("\n      ")}
+      if (opens) tl.fromTo(${JSON.stringify(opening.drift)}, { "--drift": 1 }, { "--drift": 1.06, duration: parseFloat(host.getAttribute("data-duration")) || 3, ease: "none" }, 0);
+      window.__timelines["${id}"] = tl;
+    </script>
+  </div>
+</template>
+`;
+}
+var title = {
+  id: "title",
+  label: "Title",
+  description: "A headline with a small label above and a line below. *word* puts a word in the accent colour. Over a clip, the shade keeps it readable.",
+  duration: 3,
+  variables: [
+    t("title-kicker", "Label", "NOUVEAU"),
+    t("title-headline", "Headline", "Votre *message* ici", "rich", { tag: "em" }),
+    t("title-sub", "Line below", "Une phrase pour le pr\xE9ciser."),
+    color("title-bg", "Background", "transparent", "--bg"),
+    color("title-shade", "Shade over a clip", "rgba(0,0,0,0.55)", "--shade"),
+    color("title-fg", "Text colour", "brand.text", "--fg"),
+    color("title-accent", "Accent colour", "brand.accent", "--accent"),
+    color("title-kicker-text", "Label text colour", "brand.on-accent", "--kicker-ink"),
+    num2("title-headline-size", "Headline size (1 = as designed)", "1", "--headline-size", 0.5, 2),
+    num2("title-sub-size", "Line below size (1 = as designed)", "1", "--sub-size", 0.5, 2.5),
+    num2("title-sub-weight", "Line below weight (400 regular, 600 semi-bold, 800 bold)", "500", "--sub-weight", 100, 900)
+  ],
+  html: (size) => file2("title", size, title.variables, (u, l) => `
+    .fill { position: absolute; inset: 0; background: var(--bg, transparent); }
+    .shade { position: absolute; inset: 0; background: var(--shade, transparent); }
+    .box { position: absolute; left: ${l.left}px; right: ${l.right}px; top: ${l.cy}; transform: translateY(-50%); color: var(--fg, #ffffff); text-align: center; }
+    .kicker { display: inline-block; font-family: ${heading}; font-weight: 700; font-size: ${3.4 * u}px; letter-spacing: 0.14em; padding: ${0.8 * u}px ${2 * u}px; border-radius: ${10 * u}px; background: var(--accent, #ffd400); color: var(--kicker-ink, #0b0b0b); }
+    .headline { margin-top: ${3 * u}px; font-family: ${heading}; font-weight: 900; font-size: calc(${(l.portrait ? 9 : 10.5) * u}px * var(--headline-size, 1)); line-height: 1.02; letter-spacing: -0.02em; white-space: pre-line; text-wrap: balance; }
+    .headline em { font-style: normal; color: var(--accent, #ffd400); }
+    .sub { margin-top: ${3 * u}px; font-size: calc(${4.8 * u}px * var(--sub-size, 1)); font-weight: var(--sub-weight, 500); line-height: 1.3; opacity: 0.92; text-wrap: balance; }`, `    <div id="title-bg" class="v"><div id="title-shade" class="v"><div id="title-fg" class="v"><div id="title-accent" class="v"><div id="title-kicker-text" class="v"><div id="title-headline-size" class="v"><div id="title-sub-size" class="v"><div id="title-sub-weight" class="v">
+      <div class="fill"></div><div class="shade"></div>
+      <div class="box">
+        <div class="kicker" id="title-kicker">NOUVEAU</div>
+        <div class="headline" id="title-headline">Votre <em>message</em> ici</div>
+        <div class="sub" id="title-sub">Une phrase pour le pr\xE9ciser.</div>
+      </div>
+    </div></div></div></div></div></div></div></div>`, `tl.from(".kicker", { y: 30, opacity: 0, duration: 0.35, ease: "power3.out" }, 0.1);
+   tl.from(".headline", { y: 60, opacity: 0, duration: 0.5, ease: "power3.out" }, 0.2);
+   tl.from(".sub", { y: 30, opacity: 0, duration: 0.45, ease: "power2.out" }, 0.5);`, { keep: [".headline"], drift: ".box" })
+};
+var bullets = {
+  id: "bullets",
+  label: "Three points",
+  description: "A heading and three short points that appear one after the other.",
+  duration: 4.5,
+  variables: [
+    t("bullets-heading", "Heading", "Pourquoi *nous*\xA0?", "rich", { tag: "em" }),
+    list("bullets-item", "Points", ["Premier avantage", "Deuxi\xE8me avantage", "Troisi\xE8me avantage"]),
+    color("bullets-bg", "Background", "brand.background", "--bg"),
+    color("bullets-fg", "Text colour", "brand.text", "--fg"),
+    color("bullets-accent", "Accent colour", "brand.accent", "--accent")
+  ],
+  html: (size) => file2("bullets", size, bullets.variables, (u, l) => `
+    .fill { position: absolute; inset: 0; background: var(--bg, #111418); }
+    .box { position: absolute; left: ${l.left}px; right: ${l.rightLow}px; ${l.portrait ? "top: 17%" : `top: ${l.cy}; transform: translateY(-50%)`}; color: var(--fg, #ffffff); }
+    .heading { font-family: ${heading}; font-weight: 900; font-size: ${(l.portrait ? 7.5 : 8.5) * u}px; text-wrap: balance; line-height: 1.05; letter-spacing: -0.02em; margin-bottom: ${6 * u}px; white-space: pre-line; }
+    .heading em { font-style: normal; color: var(--accent, #ffd400); }
+    .item { display: flex; align-items: center; gap: ${3.5 * u}px; font-size: ${(l.portrait ? 5 : 5.6) * u}px; font-weight: 700; line-height: 1.2; margin-top: ${3.6 * u}px; }
+    .dot { flex: none; width: ${6 * u}px; height: ${6 * u}px; border-radius: 50%; background: var(--accent, #ffd400); position: relative; }
+    .dot::after { content: ""; position: absolute; left: 30%; top: 22%; width: 22%; height: 40%; border: solid var(--bg, #111418); border-width: 0 ${0.9 * u}px ${0.9 * u}px 0; transform: rotate(45deg); }`, `    <div id="bullets-bg" class="v"><div id="bullets-fg" class="v"><div id="bullets-accent" class="v">
+      <div class="fill"></div>
+      <div class="box">
+        <div class="heading" id="bullets-heading">Pourquoi <em>nous</em>&nbsp;?</div>
+        <div class="item"><span class="dot"></span><span id="bullets-item-1">Premier avantage</span></div>
+        <div class="item"><span class="dot"></span><span id="bullets-item-2">Deuxi\xE8me avantage</span></div>
+        <div class="item"><span class="dot"></span><span id="bullets-item-3">Troisi\xE8me avantage</span></div>
+      </div>
+    </div></div></div>`, `tl.from(".heading", { y: 50, opacity: 0, duration: 0.45, ease: "power3.out" }, 0.1);
+   tl.from(".item", { x: -60, opacity: 0, duration: 0.4, ease: "power3.out", stagger: 0.55 }, 0.6);`, { keep: [".heading"], drift: ".box" })
+};
+var stat = {
+  id: "stat",
+  label: "Key figure",
+  description: "One big number with what it measures, and a source line.",
+  duration: 3,
+  variables: [
+    t("stat-value", "Figure", "x3"),
+    t("stat-label", "What it measures", "plus de clients en un mois"),
+    t("stat-note", "Source or detail", "Chiffres internes, 2026"),
+    color("stat-bg", "Background", "brand.background", "--bg"),
+    color("stat-fg", "Text colour", "brand.text", "--fg"),
+    color("stat-accent", "Figure colour", "brand.primary", "--accent")
+  ],
+  html: (size) => file2("stat", size, stat.variables, (u, l) => `
+    .fill { position: absolute; inset: 0; background: var(--bg, #1b2330); }
+    .box { position: absolute; left: ${l.left}px; right: ${l.right}px; top: ${l.cy}; transform: translateY(-50%); color: var(--fg, #ffffff); text-align: center; }
+    .value { font-family: ${heading}; font-weight: 900; font-size: ${30 * u}px; line-height: 0.95; letter-spacing: -0.04em; color: var(--accent, #ffd400); }
+    .label { margin-top: ${3 * u}px; font-family: ${heading}; font-weight: 800; font-size: ${6.2 * u}px; line-height: 1.12; text-wrap: balance; }
+    .note { margin-top: ${4 * u}px; font-size: ${3.2 * u}px; opacity: 0.7; }`, `    <div id="stat-bg" class="v"><div id="stat-fg" class="v"><div id="stat-accent" class="v">
+      <div class="fill"></div>
+      <div class="box">
+        <div class="value" id="stat-value">x3</div>
+        <div class="label" id="stat-label">plus de clients en un mois</div>
+        <div class="note" id="stat-note">Chiffres internes, 2026</div>
+      </div>
+    </div></div></div>`, `tl.from(".value", { scale: 0.6, opacity: 0, duration: 0.55, ease: "back.out(1.8)" }, 0.1);
+   tl.from(".label", { y: 40, opacity: 0, duration: 0.45, ease: "power3.out" }, 0.45);
+   tl.from(".note", { opacity: 0, duration: 0.4 }, 0.8);`, { keep: [".value", ".label"], drift: ".box" })
+};
+var picture = {
+  id: "picture",
+  label: "Picture card",
+  description: "An image of the project (a screenshot, a product) shown on a card, with a caption.",
+  duration: 3.5,
+  variables: [
+    media("picture-src", "Image", ""),
+    t("picture-caption", "Caption", "Tout est l\xE0, en un coup d'\u0153il."),
+    color("picture-bg", "Background", "brand.background", "--bg"),
+    color("picture-fg", "Text colour", "brand.text", "--fg"),
+    color("picture-accent", "Accent colour", "brand.accent", "--accent")
+  ],
+  html: (size) => {
+    const portrait = size.height > size.width;
+    return file2("picture", size, picture.variables, (u, l) => `
+    .fill { position: absolute; inset: 0; background: var(--bg, #111418); }
+    .slot { position: absolute; left: 50%; top: ${portrait ? 36 : 44}%; transform: translate(-50%, -50%); width: ${portrait ? 70 * u : 120 * u}px; height: ${portrait ? 80 * u : 64 * u}px; }
+    .card { width: 100%; height: 100%; border-radius: ${3 * u}px; overflow: hidden; background: rgba(255,255,255,0.06); box-shadow: 0 ${3 * u}px ${8 * u}px rgba(0,0,0,0.45); border: ${0.5 * u}px solid var(--accent, #ffd400); }
+    .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cap { position: absolute; left: ${l.left}px; right: ${l.rightLow}px; top: ${portrait ? 64 : 86}%; transform: translateY(-50%); }
+    .caption { color: var(--fg, #ffffff); text-align: center; font-family: ${heading}; font-weight: 800; font-size: ${5.4 * u}px; line-height: 1.15; }`, `    <div id="picture-bg" class="v"><div id="picture-fg" class="v"><div id="picture-accent" class="v">
+      <div class="fill"></div>
+      <div class="slot"><div class="card"><img id="picture-src" alt="" /></div></div>
+      <div class="cap"><div class="caption" id="picture-caption">Tout est l\xE0, en un coup d'\u0153il.</div></div>
+    </div></div></div>`, `tl.from(".card", { y: 80, opacity: 0, scale: 0.94, duration: 0.6, ease: "power3.out" }, 0.1);
+   tl.from(".caption", { y: 30, opacity: 0, duration: 0.45, ease: "power2.out" }, 0.45);`, { keep: [".card"], drift: ".slot" });
+  }
+};
+var lowerThird = {
+  id: "lower-third",
+  label: "Name strip",
+  description: "A name and a role at the bottom of the frame, over a clip.",
+  duration: 4,
+  variables: [
+    t("lower-third-name", "Name", "Camille Martin"),
+    t("lower-third-role", "Role", "Fondatrice"),
+    color("lower-third-panel", "Panel colour", "rgba(10,12,16,0.82)", "--panel"),
+    color("lower-third-fg", "Text colour", "#ffffff", "--fg"),
+    color("lower-third-accent", "Accent colour", "brand.accent", "--accent")
+  ],
+  html: (size) => file2("lower-third", size, lowerThird.variables, (u, l) => `
+    /* Above the captions (57 % down in portrait, 84 % in landscape), so both can show at once. */
+    .strip { position: absolute; left: ${l.left}px; max-width: calc(100% - ${l.left + l.rightLow}px); bottom: ${l.portrait ? 49 : 24}%; display: flex; align-items: stretch; color: var(--fg, #ffffff); }
+    .bar { width: ${1.4 * u}px; background: var(--accent, #ffd400); }
+    .panel { padding: ${2.2 * u}px ${3.6 * u}px; background: var(--panel, rgba(10,12,16,0.82)); }
+    .name { font-family: ${heading}; font-weight: 800; font-size: ${5.2 * u}px; line-height: 1.1; }
+    .role { margin-top: ${0.8 * u}px; font-size: ${3.4 * u}px; opacity: 0.85; }`, `    <div id="lower-third-panel" class="v"><div id="lower-third-fg" class="v"><div id="lower-third-accent" class="v">
+      <div class="strip"><div class="bar"></div><div class="panel">
+        <div class="name" id="lower-third-name">Camille Martin</div>
+        <div class="role" id="lower-third-role">Fondatrice</div>
+      </div></div>
+    </div></div></div>`, `tl.from(".strip", { x: -120, opacity: 0, duration: 0.5, ease: "power3.out" }, 0.1);
+   tl.from(".role", { opacity: 0, duration: 0.35 }, 0.45);`, { keep: [".strip"], drift: ".strip" })
+};
+var endcard = {
+  id: "endcard",
+  label: "End card",
+  description: "The brand's logo (from the brand kit), a closing line, a call to action and an address.",
+  duration: 4,
+  variables: [
+    t("endcard-tagline", "Closing line", "Essayez *gratuitement*", "rich", { tag: "em" }),
+    t("endcard-cta", "Call to action", "Commencer"),
+    t("endcard-url", "Address", "exemple.fr"),
+    color("endcard-bg", "Background", "brand.background", "--bg"),
+    color("endcard-fg", "Text colour", "brand.text", "--fg"),
+    color("endcard-accent", "Button colour", "brand.accent", "--accent"),
+    color("endcard-button-text", "Button text colour", "brand.on-accent", "--button-text")
+  ],
+  html: (size) => file2("endcard", size, endcard.variables, (u, l) => `
+    .fill { position: absolute; inset: 0; background: var(--bg, #111418); }
+    .box { position: absolute; left: ${l.left}px; right: ${l.right}px; top: ${l.cy}; transform: translateY(-50%); color: var(--fg, #ffffff); text-align: center; display: flex; flex-direction: column; align-items: center; }
+    .logo { width: ${46 * u}px; height: ${14 * u}px; background: var(--brand-logo-main, none) center / contain no-repeat; }
+    .tagline { margin-top: ${5 * u}px; font-family: ${heading}; font-weight: 900; font-size: ${(l.portrait ? 7.6 : 8.4) * u}px; text-wrap: balance; line-height: 1.05; letter-spacing: -0.02em; white-space: pre-line; }
+    .tagline em { font-style: normal; color: var(--accent, #ffd400); }
+    .cta { margin-top: ${5 * u}px; padding: ${2.6 * u}px ${7 * u}px; border-radius: ${10 * u}px; background: var(--accent, #ffd400); color: var(--button-text, #111418); font-family: ${heading}; font-weight: 800; font-size: ${5.2 * u}px; }
+    .url { margin-top: ${3 * u}px; font-size: ${3.8 * u}px; opacity: 0.8; letter-spacing: 0.02em; }`, `    <div id="endcard-bg" class="v"><div id="endcard-fg" class="v"><div id="endcard-accent" class="v"><div id="endcard-button-text" class="v">
+      <div class="fill"></div>
+      <div class="box">
+        <div class="logo"></div>
+        <div class="tagline" id="endcard-tagline">Essayez <em>gratuitement</em></div>
+        <div class="cta" id="endcard-cta">Commencer</div>
+        <div class="url" id="endcard-url">exemple.fr</div>
+      </div>
+    </div></div></div></div>`, `tl.from(".logo", { y: -40, opacity: 0, duration: 0.5, ease: "power3.out" }, 0.1);
+   tl.from(".tagline", { y: 50, opacity: 0, duration: 0.5, ease: "power3.out" }, 0.35);
+   tl.from(".cta", { scale: 0.7, opacity: 0, duration: 0.45, ease: "back.out(2)" }, 0.75);
+   tl.from(".url", { opacity: 0, duration: 0.4 }, 1.05);`, { keep: [".logo", ".tagline"], drift: ".box" })
+};
+var COMPONENTS = [title, bullets, stat, picture, lowerThird, endcard];
+function componentDef(id) {
+  return COMPONENTS.find((c) => c.id === id);
+}
+var componentFile = (id) => `compositions/${id}.html`;
+var CAPTIONS_PATTERN = `<div id="{{ID}}" class="cue caption-cue clip" data-start="{{START}}" data-duration="{{DURATION}}"><div class="line">{{WORDS}}</div></div>`;
+var CAPTIONS_PATTERN_V1 = `<div id="{{ID}}" class="cue clip" data-start="{{START}}" data-duration="{{DURATION}}"><div class="line">{{WORDS}}</div></div>`;
+function captionsTemplate(size, mark) {
+  const { u, portrait } = layoutOf(size);
+  return `<template>
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; }
+    .cue { position: absolute; left: ${layoutOf(size).left}px; right: ${layoutOf(size).rightLow}px; top: var(--brand-caption-y, ${portrait ? "57%" : "84%"}); height: 0; display: flex; align-items: center; justify-content: center; }
+    .line { max-width: 100%; padding: 0.28em 0.6em 0.34em; border-radius: 0.38em; background: var(--brand-caption-bg, rgba(0,0,0,0.72));
+      color: var(--brand-caption-color, #ffffff); font-family: var(--brand-caption-font, ${heading});
+      font-weight: 800; font-size: calc(var(--brand-caption-size, 5.5) * ${u}px); line-height: 1.12; text-align: center;
+      text-transform: var(--brand-caption-transform, none); letter-spacing: -0.01em; }
+    .w.hl { color: var(--brand-caption-highlight, var(--brand-accent, #ffd400)); }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="${size.width}" data-height="${size.height}">
+    ${mark}
+    <script>
+      window.__timelines = window.__timelines || {};
+      var tl = gsap.timeline({ paused: true });
+      Array.prototype.forEach.call(document.querySelectorAll(".cue"), function (c) {
+        var line = c.querySelector(".line");
+        if (line) tl.from(line, { scale: 0.9, opacity: 0, duration: 0.16, ease: "back.out(2)", immediateRender: false }, parseFloat(c.getAttribute("data-start")) || 0);
+      });
+      window.__timelines["captions"] = tl;
+    </script>
+  </div>
+</template>
+`;
+}
+
 // packages/core/dist/hyperframes/build.js
 var esc2 = (s2) => String(s2).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 var escAttr = (s2) => esc2(s2).replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -35885,14 +36169,7 @@ function buildFiles(dir, s2) {
   }
   const ind = "      ";
   const lines = [];
-  const clipLine = (sc) => {
-    const m = sc.media;
-    const video = /\.(mp4|mov|webm|m4v)$/i.test(m.src);
-    const sound = video && !m.muted && m.volume !== void 0 && m.volume > 0;
-    const common = `${attr("id", sc.id)} class="clip derushly-media"${attr("src", m.src)}${attr("data-start", sc.start)}${attr("data-duration", sc.duration)}`;
-    const fx = `${attr("data-fit", m.fit)}${attr("data-motion", m.motion)}${attr("data-transition-in", transitionAttr(sc.transitionIn))}${attr("data-transition-out", transitionAttr(sc.transitionOut))}${attr("style", sc.style)}`;
-    return video ? `${ind}<video${common}${attr("data-media-start", m.mediaStart)}${attr("data-track-index", sc.track)}${sound ? ` data-has-audio="true"${attr("data-volume", m.volume)}` : " muted"} playsinline${fx}></video>` : `${ind}<img${common}${attr("data-track-index", sc.track)} alt=""${fx} />`;
-  };
+  const clipLine = (sc) => (sc.media?.fit === "blur" ? backdropLine(sc, ind) + "\n" : "") + mediaLine(sc, ind);
   const sceneLine = (sc) => {
     const overrides = shared(uses, sc) ? elementOverrides(sc) : {};
     const values = Object.keys(overrides).length ? ` data-variable-values='${JSON.stringify(overrides).replace(/&/g, "&amp;").replace(/'/g, "&#39;")}'` : "";
@@ -35919,20 +36196,32 @@ function buildFiles(dir, s2) {
   if (captions) {
     const tpl = readText(dir, FILES.captionsTemplate);
     const cues = captions.cues.map((c) => {
-      const words = c.text.trim().split(/\s+/).map((w) => {
-        const m = w.match(/^(["«“(]*)\*(.+)\*([.,!?;:…»”)"]*)$/);
-        const accent = !!m;
-        const t2 = m ? `${m[1]}${m[2]}${m[3]}` : w;
+      const words = captionWords(c.text).map(({ text: text2, accent }) => {
         const cls = [captions.wordClass, accent ? captions.accentClass : null].filter(Boolean).join(" ");
-        return `<span class="${escAttr(cls)}">${esc2(t2)}</span>`;
+        return `<span class="${escAttr(cls)}">${esc2(text2)}</span>`;
       }).join(" ");
-      return captions.cuePattern.replace("{{ID}}", escAttr(c.id)).replace("{{START}}", String(c.start)).replace("{{DURATION}}", String(c.duration)).replace("{{WORDS}}", words);
+      return (captions.cuePattern === CAPTIONS_PATTERN_V1 ? CAPTIONS_PATTERN : captions.cuePattern).replace("{{ID}}", escAttr(c.id)).replace("{{START}}", String(c.start)).replace("{{DURATION}}", String(c.duration)).replace("{{WORDS}}", words);
     });
     const html = tpl.replace(CAPTIONS_MARK, cues.join("\n    "));
     files[captions.component] = html;
     fp.captions = { file: captions.component, sha: sha(html) };
   }
   return { files, fp, result: { scenes: project.scenes.length, audio: project.audio.length, captions: captions?.cues.length ?? 0 } };
+}
+var VIDEO_RE = /\.(mp4|mov|webm|m4v)$/i;
+function mediaLine(sc, ind = "") {
+  const m = sc.media;
+  const video = VIDEO_RE.test(m.src);
+  const sound = video && !m.muted && m.volume !== void 0 && m.volume > 0;
+  const common = `${attr("id", sc.id)} class="clip derushly-media"${attr("src", m.src)}${attr("data-start", sc.start)}${attr("data-duration", sc.duration)}`;
+  const fx = `${attr("data-fit", m.fit)}${attr("data-motion", m.motion)}${attr("data-transition-in", transitionAttr(sc.transitionIn))}${attr("data-transition-out", transitionAttr(sc.transitionOut))}${attr("style", sc.style)}`;
+  return video ? `${ind}<video${common}${attr("data-media-start", m.mediaStart)}${attr("data-track-index", sc.track)}${sound ? ` data-has-audio="true"${attr("data-volume", m.volume)}` : " muted"} playsinline${fx}></video>` : `${ind}<img${common}${attr("data-track-index", sc.track)} alt=""${fx} />`;
+}
+function backdropLine(sc, ind = "") {
+  const m = sc.media;
+  const common = `${attr("id", `${sc.id}--bg`)} class="clip derushly-media ${BACKDROP_CLASS}"${attr("src", m.src)}${attr("data-start", sc.start)}${attr("data-duration", sc.duration)}`;
+  const fx = `${attr("data-motion", m.motion)}${attr("data-transition-in", transitionAttr(sc.transitionIn))}${attr("data-transition-out", transitionAttr(sc.transitionOut))} aria-hidden="true"`;
+  return VIDEO_RE.test(m.src) ? `${ind}<video${common}${attr("data-media-start", m.mediaStart)}${attr("data-track-index", sc.track)} muted playsinline${fx}></video>` : `${ind}<img${common}${attr("data-track-index", sc.track)} alt=""${fx} />`;
 }
 var SCENE_KEYS = ["start", "duration", "track", "width", "height", "style"];
 function readBack(dir, state) {
@@ -36049,6 +36338,31 @@ function readBack(dir, state) {
     files[FILES.captionsTemplate] = parsed.template;
   }
   return { changes, warnings: report.warnings, files };
+}
+function captionWords(text2) {
+  const tokens = text2.trim().split(/\s+/).filter(Boolean).map((w) => {
+    const m = w.match(/^(["«“(]*)(\*?)(.*?)(\*?)([.,!?;:…»”)"]*)$/s);
+    const [, pre, open2, core, close, post] = m;
+    if (!core)
+      return { text: w, opens: false, closes: false, accent: false };
+    return { text: `${pre}${core}${post}`, opens: !!open2, closes: !!close, accent: false };
+  });
+  let inside2 = false;
+  let from = 0;
+  tokens.forEach((t2, i) => {
+    if (t2.opens)
+      inside2 = true;
+    t2.accent = inside2;
+    if (t2.closes) {
+      if (!t2.opens && !inside2)
+        for (let j = from; j <= i; j++)
+          tokens[j].accent = true;
+      t2.accent = true;
+      inside2 = false;
+      from = i + 1;
+    }
+  });
+  return tokens.map(({ text: t2, accent }) => ({ text: t2, accent }));
 }
 
 // packages/core/dist/project/store.js
@@ -36431,6 +36745,15 @@ function analyzeMedia(dir, limits = DEFAULT_LIMITS) {
     ffprobe
   };
 }
+function farShape(width, height, frame) {
+  if (!width || !height)
+    return false;
+  return Math.abs(Math.log(width / height / (frame.width / frame.height))) > Math.log(1.6);
+}
+function autoFit(path, frame) {
+  const p = existsSync7(path) ? probe(path) : void 0;
+  return farShape(p?.width, p?.height, frame) ? "blur" : void 0;
+}
 
 // packages/core/dist/ops/brand.js
 var FONT_EXT = /* @__PURE__ */ new Set([".woff2", ".woff", ".ttf", ".otf"]);
@@ -36505,6 +36828,80 @@ var colorOf = (k, v) => {
   const name = v?.replace(/^brand./, "");
   return v === void 0 ? void 0 : k.colors[name] !== void 0 ? `var(--brand-${name})` : v;
 };
+function rgbOf(c) {
+  const s2 = c.trim().toLowerCase();
+  if (s2 === "white")
+    return [255, 255, 255];
+  if (s2 === "black")
+    return [0, 0, 0];
+  let m = s2.match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/);
+  if (m) {
+    const h2 = m[1];
+    const full = h2.length <= 4 ? h2.slice(0, 3).split("").map((x) => x + x).join("") : h2.slice(0, 6);
+    return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
+  }
+  m = s2.match(/^(rgba?|hsla?)\(([^)]*)\)$/);
+  if (!m)
+    return void 0;
+  const parts = m[2].split(/[\s,/]+/).filter(Boolean).slice(0, 3);
+  if (parts.length < 3)
+    return void 0;
+  const num3 = (p, scale) => p.endsWith("%") ? parseFloat(p) / 100 * scale : parseFloat(p);
+  if (m[1].startsWith("rgb")) {
+    const v = parts.map((p) => Math.min(255, Math.max(0, num3(p, 255))));
+    return v.some(Number.isNaN) ? void 0 : v;
+  }
+  const [h, sat, l] = [parseFloat(parts[0]), num3(parts[1], 1), num3(parts[2], 1)];
+  if ([h, sat, l].some(Number.isNaN))
+    return void 0;
+  const a = Math.min(1, sat) * Math.min(l, 1 - l);
+  const f = (n2) => {
+    const k = (n2 + h / 30) % 12;
+    return 255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)));
+  };
+  return [f(0), f(8), f(4)];
+}
+var luminance = ([r2, g, b]) => {
+  const ch = (v) => {
+    const x = v / 255;
+    return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * ch(r2) + 0.7152 * ch(g) + 0.0722 * ch(b);
+};
+var contrast = (a, b) => {
+  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+};
+function readableOn(colors) {
+  const rgb = Object.fromEntries(Object.entries(colors).map(([n2, c]) => [n2, rgbOf(c)]).filter(([, v]) => v));
+  const WHITE = [255, 255, 255];
+  const INK = [11, 11, 11];
+  const on2 = (bg) => {
+    for (const n2 of ["text", "background"])
+      if (rgb[n2] && contrast(rgb[n2], bg) >= 4.5)
+        return [`var(--brand-${n2})`, rgb[n2]];
+    return contrast(WHITE, bg) >= contrast(INK, bg) ? ["#ffffff", WHITE] : ["#0b0b0b", INK];
+  };
+  const out = [];
+  for (const name of Object.keys(colors)) {
+    const bg = rgb[name];
+    if (!bg || colors.accent !== void 0 && !rgb.accent && name !== "accent") {
+      out.push(`--brand-on-${name}: ${bg ? on2(bg)[0] : "var(--brand-text, #ffffff)"};`);
+      if (name !== "accent")
+        out.push(`--brand-accent-on-${name}: var(--brand-accent, #ffd400);`, `--brand-on-accent-on-${name}: var(--brand-on-accent, #0b0b0b);`);
+      continue;
+    }
+    const [text2, textRgb] = on2(bg);
+    out.push(`--brand-on-${name}: ${text2};`);
+    if (!rgb.accent || name === "accent")
+      continue;
+    const shown = (c) => contrast(c, bg) >= 3 && Math.hypot(c[0] - textRgb[0], c[1] - textRgb[1], c[2] - textRgb[2]) > 80;
+    const pick2 = shown(rgb.accent) ? "accent" : Object.entries(rgb).filter(([n2, c]) => n2 !== name && shown(c)).sort((a, b) => contrast(b[1], bg) - contrast(a[1], bg))[0]?.[0];
+    const accent = pick2 ? [`var(--brand-${pick2})`, rgb[pick2]] : [text2, textRgb];
+    out.push(`--brand-accent-on-${name}: ${accent[0]};`, `--brand-on-accent-on-${name}: ${on2(accent[1])[0]};`);
+  }
+  return out;
+}
 var CAPTION_Y = { bottom: void 0, middle: "50%", top: "16%" };
 function brandCss(k) {
   const base2 = `${BRANDS_DIR}/${k.id}/`;
@@ -36513,7 +36910,7 @@ function brandCss(k) {
     const ext = extname2(f.file).toLowerCase();
     lines.push(`@font-face { font-family: ${cssString(f.family)}; src: url("${encodeURI(base2 + f.file)}") format("${FONT_FORMAT[ext]}"); font-weight: ${f.weight ?? "100 900"}; font-style: ${f.style ?? "normal"}; font-display: block; }`);
   }
-  const vars = [];
+  const vars = readableOn(k.colors ?? {});
   for (const [name, c] of Object.entries(k.colors ?? {}))
     vars.push(`--brand-${name}: ${c.trim()};`);
   for (const [role, f] of Object.entries(k.fonts ?? {}))
@@ -36561,6 +36958,16 @@ function intoKit(dir, id, file3, sub, exts, copies) {
   }
   return `${sub}/${basename2(full)}`;
 }
+function kitOf(from, id) {
+  const src = resolve2(from);
+  if (!existsSync8(join9(src, "project.json")))
+    throw new DerushlyError("not_found", `${from} is not a Derushly project (no project.json): give the folder of the project whose kit to copy`);
+  const kits = openProject(src).kits ?? [];
+  const kit = kits.find((k) => k.id === id);
+  if (!kit)
+    throw new DerushlyError("not_found", `no brand kit "${id}" in ${from} (kits there: ${kits.map((k) => k.id).join(", ") || "none"}): give fromId`);
+  return { kit, dir: src };
+}
 function setBrand(dir, input2) {
   if (!KIT_ID_RE.test(input2.id))
     throw new DerushlyError("invalid", `kit id "${input2.id}": lowercase letters, digits and dashes`);
@@ -36569,7 +36976,25 @@ function setBrand(dir, input2) {
     return mutate(dir, "brand set", input2, (s2) => {
       const kits = s2.kits ??= [];
       let kit = kits.find((k) => k.id === input2.id);
-      if (!kit) {
+      const created = !kit;
+      if (kit && input2.from)
+        throw new DerushlyError("exists", `this project already has a brand kit "${input2.id}": give another id to copy the kit of ${input2.from}, or remove this one first`);
+      if (!kit && input2.from) {
+        const other = kitOf(input2.from, input2.fromId ?? input2.id);
+        const copy = (f, sub, exts) => intoKit(dir, input2.id, join9(other.dir, BRANDS_DIR, other.kit.id, f), sub, exts, copies);
+        kit = {
+          ...structuredClone(other.kit),
+          schema: SCHEMA,
+          id: input2.id,
+          fonts: Object.fromEntries(Object.entries(other.kit.fonts ?? {}).map(([role, f]) => [role, { ...f, file: copy(f.file, "fonts", FONT_EXT) }])),
+          logos: Object.fromEntries(Object.entries(other.kit.logos ?? {}).map(([name, l]) => [name, copy(l, "logos", IMAGE_EXT)]))
+        };
+        kits.push(kit);
+      } else if (!kit) {
+        const content = Object.keys(input2.colors ?? {}).length || Object.keys(input2.fonts ?? {}).length || Object.keys(input2.logos ?? {}).length || input2.captions;
+        if (!content) {
+          throw new DerushlyError("not_found", `no brand kit "${input2.id}" in this project (kits: ${kits.map((k) => k.id).join(", ") || "none"}). To create it, give its colours, fonts or logos; to reuse the kit of another project, give from (that project's folder).`);
+        }
         kit = { schema: SCHEMA, id: input2.id, name: input2.name ?? input2.id, colors: {}, fonts: {}, logos: {} };
         kits.push(kit);
       }
@@ -36581,7 +37006,8 @@ function setBrand(dir, input2) {
         else
           kit.colors[name] = c.trim();
       }
-      for (const [role, f] of Object.entries(input2.fonts ?? {})) {
+      for (const [role, given] of Object.entries(input2.fonts ?? {})) {
+        const f = typeof given === "string" ? { file: given } : given;
         if (f === null) {
           delete kit.fonts[role];
           continue;
@@ -36604,7 +37030,7 @@ function setBrand(dir, input2) {
         s2.project.brand = kit.id;
       else if (input2.apply === false && s2.project.brand === kit.id)
         delete s2.project.brand;
-      return { kit, applied: s2.project.brand ?? null };
+      return { kit, applied: s2.project.brand ?? null, created };
     });
   } catch (e) {
     for (const c of copies)
@@ -36680,8 +37106,8 @@ function validate2(project, captions, notes, kits) {
         errors.push(`scene ${s2.id}: volume out of range 0..4`);
       if ((m.volume !== void 0 || m.muted !== void 0) && !video)
         errors.push(`scene ${s2.id}: volume and muted only apply to a video`);
-      if (m.fit !== void 0 && m.fit !== "cover" && m.fit !== "contain")
-        errors.push(`scene ${s2.id}: fit must be cover or contain`);
+      if (m.fit !== void 0 && m.fit !== "cover" && m.fit !== "contain" && m.fit !== "blur")
+        errors.push(`scene ${s2.id}: fit must be cover, contain or blur`);
       if (m.motion !== void 0 && m.motion !== "zoom-in" && m.motion !== "zoom-out")
         errors.push(`scene ${s2.id}: motion must be zoom-in or zoom-out`);
       if (s2.variables?.length || s2.params && Object.keys(s2.params).length)
@@ -36880,254 +37306,6 @@ function describe3(dir) {
 // packages/core/dist/ops/timeline.js
 import { existsSync as existsSync9 } from "node:fs";
 import { extname as extname3 } from "node:path";
-
-// packages/core/dist/library/components.js
-var t = (id, label, value, mode2 = "text", extra = {}) => ({ id, type: "string", label, default: value, mode: mode2, ...extra });
-var color = (id, label, value, property) => ({ id, type: "color", label, default: value, mode: "color", property });
-var media = (id, label, value) => ({ id, type: "media", label, default: value, mode: "src" });
-var list = (id, label, items) => ({ id, type: "list", label, items: items.map((v, i) => ({ id: `${id}-${i + 1}`, default: v, mode: "text" })) });
-var flat = (vars) => vars.flatMap((v) => v.type === "list" ? v.items.map((it) => ({ id: it.id, type: "string", label: it.id, default: it.default, mode: it.mode })) : [{ ...v, ...v.mode === "rich" ? { spanAttrs: "" } : {} }]);
-function layoutOf(size) {
-  const u = Math.round(Math.min(size.width, size.height)) / 100;
-  const portrait = size.height > size.width * 1.2;
-  return portrait ? { u, portrait, left: Math.round(13 * u), right: Math.round(27 * u), rightLow: Math.round(28 * u), cy: "33%" } : { u, portrait, left: Math.round(9 * u), right: Math.round(9 * u), rightLow: Math.round(9 * u), cy: "50%" };
-}
-function file2(id, size, vars, css, body, timeline) {
-  const l = layoutOf(size);
-  const u = l.u;
-  const decl = flat(vars).map(({ id: vid, type, label, default: d }) => ({ id: vid, type: type === "media" ? "string" : type, label, default: d }));
-  return `<template>
-  <style>
-    #root { position: absolute; inset: 0; overflow: hidden; font-family: var(--brand-font-body, var(--brand-font-heading, "Inter", system-ui, sans-serif)); }
-    #root .v { display: contents; }
-    ${css(u, l).trim().split("\n").map((l2) => l2.trim()).join("\n    ")}
-  </style>
-  <div id="root" data-composition-id="${id}" data-width="${size.width}" data-height="${size.height}"${declAttr(decl)}>
-${body}
-    <script>${preludeFor(flat(vars))}
-      window.__timelines = window.__timelines || {};
-      var tl = gsap.timeline({ paused: true });
-      ${timeline.trim().split("\n").map((l2) => l2.trim()).join("\n      ")}
-      window.__timelines["${id}"] = tl;
-    </script>
-  </div>
-</template>
-`;
-}
-var heading = `var(--brand-font-heading, "Inter", system-ui, sans-serif)`;
-var title = {
-  id: "title",
-  label: "Title",
-  description: "A headline with a small label above and a line below. *word* puts a word in the accent colour. Over a clip, the shade keeps it readable.",
-  duration: 3,
-  variables: [
-    t("title-kicker", "Label", "NOUVEAU"),
-    t("title-headline", "Headline", "Votre *message* ici", "rich", { tag: "em" }),
-    t("title-sub", "Line below", "Une phrase pour le pr\xE9ciser."),
-    color("title-bg", "Background", "transparent", "--bg"),
-    color("title-shade", "Shade over a clip", "rgba(0,0,0,0.55)", "--shade"),
-    color("title-fg", "Text colour", "brand.text", "--fg"),
-    color("title-accent", "Accent colour", "brand.accent", "--accent")
-  ],
-  html: (size) => file2("title", size, title.variables, (u, l) => `
-    .fill { position: absolute; inset: 0; background: var(--bg, transparent); }
-    .shade { position: absolute; inset: 0; background: var(--shade, transparent); }
-    .box { position: absolute; left: ${l.left}px; right: ${l.right}px; top: ${l.cy}; transform: translateY(-50%); color: var(--fg, #ffffff); text-align: center; }
-    .kicker { display: inline-block; font-family: ${heading}; font-weight: 700; font-size: ${3.4 * u}px; letter-spacing: 0.14em; padding: ${0.8 * u}px ${2 * u}px; border-radius: ${10 * u}px; background: var(--accent, #ffd400); color: var(--bg-text, #0b0b0b); }
-    .headline { margin-top: ${3 * u}px; font-family: ${heading}; font-weight: 900; font-size: ${(l.portrait ? 9 : 10.5) * u}px; line-height: 1.02; letter-spacing: -0.02em; white-space: pre-line; text-wrap: balance; }
-    .headline em { font-style: normal; color: var(--accent, #ffd400); }
-    .sub { margin-top: ${3 * u}px; font-size: ${4.4 * u}px; line-height: 1.3; opacity: 0.88; text-wrap: balance; }`, `    <div id="title-bg" class="v"><div id="title-shade" class="v"><div id="title-fg" class="v"><div id="title-accent" class="v">
-      <div class="fill"></div><div class="shade"></div>
-      <div class="box">
-        <div class="kicker" id="title-kicker">NOUVEAU</div>
-        <div class="headline" id="title-headline">Votre <em>message</em> ici</div>
-        <div class="sub" id="title-sub">Une phrase pour le pr\xE9ciser.</div>
-      </div>
-    </div></div></div></div>`, `tl.from(".kicker", { y: 30, opacity: 0, duration: 0.35, ease: "power3.out" }, 0.1);
-   tl.from(".headline", { y: 60, opacity: 0, duration: 0.5, ease: "power3.out" }, 0.2);
-   tl.from(".sub", { y: 30, opacity: 0, duration: 0.45, ease: "power2.out" }, 0.5);`)
-};
-var bullets = {
-  id: "bullets",
-  label: "Three points",
-  description: "A heading and three short points that appear one after the other.",
-  duration: 4.5,
-  variables: [
-    t("bullets-heading", "Heading", "Pourquoi *nous*\xA0?", "rich", { tag: "em" }),
-    list("bullets-item", "Points", ["Premier avantage", "Deuxi\xE8me avantage", "Troisi\xE8me avantage"]),
-    color("bullets-bg", "Background", "brand.background", "--bg"),
-    color("bullets-fg", "Text colour", "brand.text", "--fg"),
-    color("bullets-accent", "Accent colour", "brand.accent", "--accent")
-  ],
-  html: (size) => file2("bullets", size, bullets.variables, (u, l) => `
-    .fill { position: absolute; inset: 0; background: var(--bg, #111418); }
-    .box { position: absolute; left: ${l.left}px; right: ${l.rightLow}px; ${l.portrait ? "top: 17%" : `top: ${l.cy}; transform: translateY(-50%)`}; color: var(--fg, #ffffff); }
-    .heading { font-family: ${heading}; font-weight: 900; font-size: ${(l.portrait ? 7.5 : 8.5) * u}px; text-wrap: balance; line-height: 1.05; letter-spacing: -0.02em; margin-bottom: ${6 * u}px; white-space: pre-line; }
-    .heading em { font-style: normal; color: var(--accent, #ffd400); }
-    .item { display: flex; align-items: center; gap: ${3.5 * u}px; font-size: ${(l.portrait ? 5 : 5.6) * u}px; font-weight: 700; line-height: 1.2; margin-top: ${3.6 * u}px; }
-    .dot { flex: none; width: ${6 * u}px; height: ${6 * u}px; border-radius: 50%; background: var(--accent, #ffd400); position: relative; }
-    .dot::after { content: ""; position: absolute; left: 30%; top: 22%; width: 22%; height: 40%; border: solid var(--bg, #111418); border-width: 0 ${0.9 * u}px ${0.9 * u}px 0; transform: rotate(45deg); }`, `    <div id="bullets-bg" class="v"><div id="bullets-fg" class="v"><div id="bullets-accent" class="v">
-      <div class="fill"></div>
-      <div class="box">
-        <div class="heading" id="bullets-heading">Pourquoi <em>nous</em>&nbsp;?</div>
-        <div class="item"><span class="dot"></span><span id="bullets-item-1">Premier avantage</span></div>
-        <div class="item"><span class="dot"></span><span id="bullets-item-2">Deuxi\xE8me avantage</span></div>
-        <div class="item"><span class="dot"></span><span id="bullets-item-3">Troisi\xE8me avantage</span></div>
-      </div>
-    </div></div></div>`, `tl.from(".heading", { y: 50, opacity: 0, duration: 0.45, ease: "power3.out" }, 0.1);
-   tl.from(".item", { x: -60, opacity: 0, duration: 0.4, ease: "power3.out", stagger: 0.55 }, 0.6);`)
-};
-var stat = {
-  id: "stat",
-  label: "Key figure",
-  description: "One big number with what it measures, and a source line.",
-  duration: 3,
-  variables: [
-    t("stat-value", "Figure", "x3"),
-    t("stat-label", "What it measures", "plus de clients en un mois"),
-    t("stat-note", "Source or detail", "Chiffres internes, 2026"),
-    color("stat-bg", "Background", "brand.background", "--bg"),
-    color("stat-fg", "Text colour", "brand.text", "--fg"),
-    color("stat-accent", "Figure colour", "brand.primary", "--accent")
-  ],
-  html: (size) => file2("stat", size, stat.variables, (u, l) => `
-    .fill { position: absolute; inset: 0; background: var(--bg, #1b2330); }
-    .box { position: absolute; left: ${l.left}px; right: ${l.right}px; top: ${l.cy}; transform: translateY(-50%); color: var(--fg, #ffffff); text-align: center; }
-    .value { font-family: ${heading}; font-weight: 900; font-size: ${30 * u}px; line-height: 0.95; letter-spacing: -0.04em; color: var(--accent, #ffd400); }
-    .label { margin-top: ${3 * u}px; font-family: ${heading}; font-weight: 800; font-size: ${6.2 * u}px; line-height: 1.12; text-wrap: balance; }
-    .note { margin-top: ${4 * u}px; font-size: ${3.2 * u}px; opacity: 0.7; }`, `    <div id="stat-bg" class="v"><div id="stat-fg" class="v"><div id="stat-accent" class="v">
-      <div class="fill"></div>
-      <div class="box">
-        <div class="value" id="stat-value">x3</div>
-        <div class="label" id="stat-label">plus de clients en un mois</div>
-        <div class="note" id="stat-note">Chiffres internes, 2026</div>
-      </div>
-    </div></div></div>`, `tl.from(".value", { scale: 0.6, opacity: 0, duration: 0.55, ease: "back.out(1.8)" }, 0.1);
-   tl.from(".label", { y: 40, opacity: 0, duration: 0.45, ease: "power3.out" }, 0.45);
-   tl.from(".note", { opacity: 0, duration: 0.4 }, 0.8);`)
-};
-var picture = {
-  id: "picture",
-  label: "Picture card",
-  description: "An image of the project (a screenshot, a product) shown on a card, with a caption.",
-  duration: 3.5,
-  variables: [
-    media("picture-src", "Image", ""),
-    t("picture-caption", "Caption", "Tout est l\xE0, en un coup d'\u0153il."),
-    color("picture-bg", "Background", "brand.background", "--bg"),
-    color("picture-fg", "Text colour", "brand.text", "--fg"),
-    color("picture-accent", "Accent colour", "brand.accent", "--accent")
-  ],
-  html: (size) => {
-    const portrait = size.height > size.width;
-    return file2("picture", size, picture.variables, (u, l) => `
-    .fill { position: absolute; inset: 0; background: var(--bg, #111418); }
-    .slot { position: absolute; left: 50%; top: ${portrait ? 36 : 44}%; transform: translate(-50%, -50%); width: ${portrait ? 70 * u : 120 * u}px; height: ${portrait ? 80 * u : 64 * u}px; }
-    .card { width: 100%; height: 100%; border-radius: ${3 * u}px; overflow: hidden; background: rgba(255,255,255,0.06); box-shadow: 0 ${3 * u}px ${8 * u}px rgba(0,0,0,0.45); border: ${0.5 * u}px solid var(--accent, #ffd400); }
-    .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .cap { position: absolute; left: ${l.left}px; right: ${l.rightLow}px; top: ${portrait ? 64 : 86}%; transform: translateY(-50%); }
-    .caption { color: var(--fg, #ffffff); text-align: center; font-family: ${heading}; font-weight: 800; font-size: ${5.4 * u}px; line-height: 1.15; }`, `    <div id="picture-bg" class="v"><div id="picture-fg" class="v"><div id="picture-accent" class="v">
-      <div class="fill"></div>
-      <div class="slot"><div class="card"><img id="picture-src" alt="" /></div></div>
-      <div class="cap"><div class="caption" id="picture-caption">Tout est l\xE0, en un coup d'\u0153il.</div></div>
-    </div></div></div>`, `tl.from(".card", { y: 80, opacity: 0, scale: 0.94, duration: 0.6, ease: "power3.out" }, 0.1);
-   tl.from(".caption", { y: 30, opacity: 0, duration: 0.45, ease: "power2.out" }, 0.45);`);
-  }
-};
-var lowerThird = {
-  id: "lower-third",
-  label: "Name strip",
-  description: "A name and a role at the bottom of the frame, over a clip.",
-  duration: 4,
-  variables: [
-    t("lower-third-name", "Name", "Camille Martin"),
-    t("lower-third-role", "Role", "Fondatrice"),
-    color("lower-third-panel", "Panel colour", "rgba(10,12,16,0.82)", "--panel"),
-    color("lower-third-fg", "Text colour", "#ffffff", "--fg"),
-    color("lower-third-accent", "Accent colour", "brand.accent", "--accent")
-  ],
-  html: (size) => file2("lower-third", size, lowerThird.variables, (u, l) => `
-    .strip { position: absolute; left: ${l.left}px; max-width: calc(100% - ${l.left + l.rightLow}px); bottom: ${l.portrait ? 38 : 12}%; display: flex; align-items: stretch; color: var(--fg, #ffffff); }
-    .bar { width: ${1.4 * u}px; background: var(--accent, #ffd400); }
-    .panel { padding: ${2.2 * u}px ${3.6 * u}px; background: var(--panel, rgba(10,12,16,0.82)); }
-    .name { font-family: ${heading}; font-weight: 800; font-size: ${5.2 * u}px; line-height: 1.1; }
-    .role { margin-top: ${0.8 * u}px; font-size: ${3.4 * u}px; opacity: 0.85; }`, `    <div id="lower-third-panel" class="v"><div id="lower-third-fg" class="v"><div id="lower-third-accent" class="v">
-      <div class="strip"><div class="bar"></div><div class="panel">
-        <div class="name" id="lower-third-name">Camille Martin</div>
-        <div class="role" id="lower-third-role">Fondatrice</div>
-      </div></div>
-    </div></div></div>`, `tl.from(".strip", { x: -120, opacity: 0, duration: 0.5, ease: "power3.out" }, 0.1);
-   tl.from(".role", { opacity: 0, duration: 0.35 }, 0.45);`)
-};
-var endcard = {
-  id: "endcard",
-  label: "End card",
-  description: "The brand's logo (from the brand kit), a closing line, a call to action and an address.",
-  duration: 4,
-  variables: [
-    t("endcard-tagline", "Closing line", "Essayez *gratuitement*", "rich", { tag: "em" }),
-    t("endcard-cta", "Call to action", "Commencer"),
-    t("endcard-url", "Address", "exemple.fr"),
-    color("endcard-bg", "Background", "brand.background", "--bg"),
-    color("endcard-fg", "Text colour", "brand.text", "--fg"),
-    color("endcard-accent", "Button colour", "brand.accent", "--accent"),
-    color("endcard-button-text", "Button text colour", "brand.background", "--button-text")
-  ],
-  html: (size) => file2("endcard", size, endcard.variables, (u, l) => `
-    .fill { position: absolute; inset: 0; background: var(--bg, #111418); }
-    .box { position: absolute; left: ${l.left}px; right: ${l.right}px; top: ${l.cy}; transform: translateY(-50%); color: var(--fg, #ffffff); text-align: center; display: flex; flex-direction: column; align-items: center; }
-    .logo { width: ${46 * u}px; height: ${14 * u}px; background: var(--brand-logo-main, none) center / contain no-repeat; }
-    .tagline { margin-top: ${5 * u}px; font-family: ${heading}; font-weight: 900; font-size: ${(l.portrait ? 7.6 : 8.4) * u}px; text-wrap: balance; line-height: 1.05; letter-spacing: -0.02em; white-space: pre-line; }
-    .tagline em { font-style: normal; color: var(--accent, #ffd400); }
-    .cta { margin-top: ${5 * u}px; padding: ${2.6 * u}px ${7 * u}px; border-radius: ${10 * u}px; background: var(--accent, #ffd400); color: var(--button-text, #111418); font-family: ${heading}; font-weight: 800; font-size: ${5.2 * u}px; }
-    .url { margin-top: ${3 * u}px; font-size: ${3.8 * u}px; opacity: 0.8; letter-spacing: 0.02em; }`, `    <div id="endcard-bg" class="v"><div id="endcard-fg" class="v"><div id="endcard-accent" class="v"><div id="endcard-button-text" class="v">
-      <div class="fill"></div>
-      <div class="box">
-        <div class="logo"></div>
-        <div class="tagline" id="endcard-tagline">Essayez <em>gratuitement</em></div>
-        <div class="cta" id="endcard-cta">Commencer</div>
-        <div class="url" id="endcard-url">exemple.fr</div>
-      </div>
-    </div></div></div></div>`, `tl.from(".logo", { y: -40, opacity: 0, duration: 0.5, ease: "power3.out" }, 0.1);
-   tl.from(".tagline", { y: 50, opacity: 0, duration: 0.5, ease: "power3.out" }, 0.35);
-   tl.from(".cta", { scale: 0.7, opacity: 0, duration: 0.45, ease: "back.out(2)" }, 0.75);
-   tl.from(".url", { opacity: 0, duration: 0.4 }, 1.05);`)
-};
-var COMPONENTS = [title, bullets, stat, picture, lowerThird, endcard];
-function componentDef(id) {
-  return COMPONENTS.find((c) => c.id === id);
-}
-var componentFile = (id) => `compositions/${id}.html`;
-var CAPTIONS_PATTERN = `<div id="{{ID}}" class="cue clip" data-start="{{START}}" data-duration="{{DURATION}}"><div class="line">{{WORDS}}</div></div>`;
-function captionsTemplate(size, mark) {
-  const { u, portrait } = layoutOf(size);
-  return `<template>
-  <style>
-    #root { position: absolute; inset: 0; pointer-events: none; }
-    .cue { position: absolute; left: ${layoutOf(size).left}px; right: ${layoutOf(size).rightLow}px; top: var(--brand-caption-y, ${portrait ? "57%" : "84%"}); height: 0; display: flex; align-items: center; justify-content: center; }
-    .line { max-width: 100%; padding: 0.28em 0.6em 0.34em; border-radius: 0.38em; background: var(--brand-caption-bg, rgba(0,0,0,0.72));
-      color: var(--brand-caption-color, #ffffff); font-family: var(--brand-caption-font, var(--brand-font-heading, "Inter", system-ui, sans-serif));
-      font-weight: 800; font-size: calc(var(--brand-caption-size, 5.5) * ${u}px); line-height: 1.12; text-align: center;
-      text-transform: var(--brand-caption-transform, none); letter-spacing: -0.01em; }
-    .w.hl { color: var(--brand-caption-highlight, var(--brand-accent, #ffd400)); }
-  </style>
-  <div id="root" data-composition-id="captions" data-width="${size.width}" data-height="${size.height}">
-    ${mark}
-    <script>
-      window.__timelines = window.__timelines || {};
-      var tl = gsap.timeline({ paused: true });
-      Array.prototype.forEach.call(document.querySelectorAll(".cue"), function (c) {
-        var line = c.querySelector(".line");
-        if (line) tl.from(line, { scale: 0.9, opacity: 0, duration: 0.16, ease: "back.out(2)", immediateRender: false }, parseFloat(c.getAttribute("data-start")) || 0);
-      });
-      window.__timelines["captions"] = tl;
-    </script>
-  </div>
-</template>
-`;
-}
-
-// packages/core/dist/ops/timeline.js
 var EPS3 = 1e-6;
 var clean2 = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== void 0 && v !== null));
 function extendTo(s2, end) {
@@ -37318,7 +37496,9 @@ function addScene(dir, input2, { ripple: doRipple = false } = {}) {
       const duration4 = input2.duration ?? clipDuration(dir, input2.media);
       if (!(duration4 > 0))
         throw new DerushlyError("invalid", `scene ${id}: duration must be > 0`);
-      scene = { id, media: clean2(input2.media), start: round(start), duration: round(duration4), ...input2.track !== void 0 ? { track: input2.track } : {} };
+      const full = !input2.transform && !input2.track;
+      const fit = input2.media.fit ?? (full ? autoFit(inside(dir, input2.media.src), { width: s2.project.composition.width ?? 1920, height: s2.project.composition.height ?? 1080 }) : void 0);
+      scene = { id, media: clean2({ ...input2.media, ...fit ? { fit } : {} }), start: round(start), duration: round(duration4), ...input2.track !== void 0 ? { track: input2.track } : {} };
     } else {
       const model = modelOf(s2, tx, input2);
       const duration4 = input2.duration ?? (input2.component?.startsWith(LIBRARY_PREFIX) ? model.duration : void 0);
@@ -38341,7 +38521,7 @@ function regenerator(dir, sc, main, read) {
 var readerOf = (dir, base2) => (rel) => base2[rel] ?? (existsSync12(join11(dir, rel)) ? readFileSync6(join11(dir, rel), "utf8") : null);
 function variantOverlay(dir, p, v, base2 = {}) {
   const read = readerOf(dir, base2);
-  const html = read("index.html");
+  let html = read("index.html");
   if (html === null)
     throw new DerushlyError("internal", "index.html is missing: rebuild the project");
   const w = p.composition.width ?? 1920;
@@ -38382,6 +38562,7 @@ function variantOverlay(dir, p, v, base2 = {}) {
     `</style>`
   ].filter(Boolean).join("\n    ");
   const viewport = `<meta name="viewport" content="width=${v.width}, height=${v.height}" />`;
+  html = html.replace(/(html,\s*body\s*\{[^}]*?width:\s*)\d+px(;\s*height:\s*)\d+px/, `$1${v.width}px$2${v.height}px`);
   let out = /<meta\s+name="viewport"[^>]*>/i.test(html) ? html.replace(/<meta\s+name="viewport"[^>]*>/i, viewport) : html.replace(/<head>/i, `<head>
     ${viewport}`);
   const rootTag = new RegExp(`<[a-z]+[^>]*data-composition-id="${root}"[^>]*>`, "i");
@@ -38393,9 +38574,26 @@ function variantOverlay(dir, p, v, base2 = {}) {
   for (const [id, path] of adapted) {
     out = out.replace(new RegExp(`<div id="${id}" [^>]*>`), (t2) => resize(t2).replace(/data-composition-src="[^"]*"/, `data-composition-src="${path}"`));
   }
+  const short = Math.min(v.width, v.height);
+  const blurred = [];
+  for (const sc of p.scenes) {
+    if (!sc.media || sc.media.fit !== void 0 || sc.transform || sc.track || autoFit(join11(dir, sc.media.src), v) !== "blur")
+      continue;
+    const b = { ...sc, media: { ...sc.media, fit: "blur" } };
+    const clip = new RegExp(`([ \\t]*)<(video|img) id="${sc.id}" [^>]*>(</video>)?`);
+    if (!clip.test(out))
+      continue;
+    out = out.replace(clip, (_t, ind) => `${backdropLine(b, ind)}
+${mediaLine(b, ind)}`);
+    blurred.push(backdropRule(sel, b, p, short));
+  }
+  const blurStyle = blurred.length || p.scenes.some((sc) => sc.media?.fit === "blur") ? `<style id="derushly-variant-blur">
+    ${[blurRules(sel, p, short), ...blurred].filter(Boolean).join("\n    ")}
+    </style>
+  ` : "";
   if (!/<\/head>/i.test(out))
     throw new DerushlyError("internal", "index.html has no </head>: rebuild the project");
-  files["index.html"] = out.replace(/<\/head>/i, `  ${style}
+  files["index.html"] = out.replace(/<\/head>/i, `  ${blurStyle}${style}
   </head>`);
   return files;
 }
@@ -38854,7 +39052,7 @@ function staticFindings(dir, language) {
   }
   return out;
 }
-function engineFindings(json2) {
+function engineFindings(json2, backdrops = 0) {
   const out = [];
   for (const [section, value] of Object.entries(json2)) {
     const findings = value?.findings;
@@ -38863,6 +39061,10 @@ function engineFindings(json2) {
     for (const f of findings) {
       if (f.severity !== "error" && f.severity !== "warning")
         continue;
+      if (f.code === "duplicate_media_discovery_risk" && backdrops > 0 && /Detected 2 matching/.test(f.message)) {
+        backdrops--;
+        continue;
+      }
       out.push({
         source: "engine",
         section,
@@ -38908,7 +39110,8 @@ async function check2(dir, opts = {}) {
     const r2 = await runEngine({ project: dir, output: join13(dir, EXPORTS_DIR), args, version: engineVersion(s2.project.engine.version), mode: opts.mode, timeoutMs: opts.timeoutMs ?? 6e5, onLine: opts.onLine, ...overlay ? { overlay } : {} });
     runner = r2.runner;
     blocked = r2.blocked;
-    findings.push(...engineFindings(parseJson(r2, "check")));
+    const page = overlay?.["index.html"] ?? (existsSync14(join13(dir, "index.html")) ? readFileSync9(join13(dir, "index.html"), "utf8") : "");
+    findings.push(...engineFindings(parseJson(r2, "check"), (page.match(/class="clip derushly-media derushly-backdrop"/g) ?? []).length));
   }
   const errors = findings.filter((f) => f.severity === "error").length;
   return { ok: errors === 0, errors, warnings: findings.length - errors, format: variant?.id ?? mainFormatId(s2.project), language: language?.id ?? s2.project.language ?? "main", ...runner ? { runner } : {}, findings, blocked };
@@ -39730,7 +39933,7 @@ function cutsFromScores(samples, duration3) {
 }
 function palette(file3, duration3) {
   const rate2 = Math.min(2, 60 / Math.max(duration3, 1));
-  const { stdout } = ff(["-i", file3, "-an", "-sn", "-dn", "-vf", `fps=${rate2},scale=12:12:flags=area`, "-frames:v", "120", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], Math.max(6e4, duration3 * 1e3), "reading the colours");
+  const { stdout } = ff(["-i", file3, "-an", "-sn", "-dn", "-vf", `fps=${rate2},scale=32:32:flags=area`, "-frames:v", "120", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], Math.max(6e4, duration3 * 1e3), "reading the colours");
   const groups = /* @__PURE__ */ new Map();
   for (let i = 0; i + 2 < stdout.length; i += 3) {
     const [r2, g, b] = [stdout[i], stdout[i + 1], stdout[i + 2]];
@@ -39744,7 +39947,36 @@ function palette(file3, duration3) {
   }
   const total = stdout.length / 3;
   const hex3 = (v) => Math.round(v).toString(16).padStart(2, "0");
-  return [...groups.values()].filter((e) => e.n / total >= 0.02).sort((a, b) => b.n - a.n).slice(0, 6).map((e) => `#${hex3(e.r / e.n)}${hex3(e.g / e.n)}${hex3(e.b / e.n)}`);
+  const mean = (e) => [e.r / e.n, e.g / e.n, e.b / e.n];
+  const all = [...groups.values()].sort((a, b) => b.n - a.n);
+  const main = all.filter((e) => e.n / total >= 0.02).slice(0, 6);
+  const vivid = ([r2, g, b]) => {
+    const hi = Math.max(r2, g, b);
+    return hi >= 90 && (hi - Math.min(r2, g, b)) / hi >= 0.45;
+  };
+  const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) > 70;
+  const hue = ([r2, g, b]) => {
+    const hi = Math.max(r2, g, b), d = hi - Math.min(r2, g, b);
+    const h = hi === r2 ? (g - b) / d % 6 : hi === g ? (b - r2) / d + 2 : (r2 - g) / d + 4;
+    return (h * 60 + 360) % 360;
+  };
+  const sameHue = (a, b) => {
+    const d = Math.abs(hue(a) - hue(b));
+    return Math.min(d, 360 - d) < 25;
+  };
+  const kept = main.map(mean);
+  const accents = [];
+  for (const e of all) {
+    if (accents.length >= 3 || e.n / total < 2e-3)
+      break;
+    const c = mean(e);
+    if (vivid(c) && kept.every((k) => far(k, c)) && !accents.some((a) => sameHue(a, c))) {
+      accents.push(c);
+      kept.push(c);
+    }
+  }
+  const css = ([r2, g, b]) => `#${hex3(r2)}${hex3(g)}${hex3(b)}`;
+  return { palette: kept.slice(0, main.length).map(css), accents: accents.map(css) };
 }
 function closestFormat(width, height) {
   const ratio2 = width / height;
@@ -39807,7 +40039,7 @@ function studyReference(file3, opts = {}) {
     shortestShot: r1(Math.min(...lengths)),
     longestShot: r1(Math.max(...lengths)),
     shotList: shotList.slice(0, 100),
-    palette: palette(src, duration3),
+    ...palette(src, duration3),
     frames,
     folder
   };
@@ -39822,15 +40054,25 @@ function componentScene(id, comp, start, duration3, size, params = {}, extra = {
     throw new DerushlyError("internal", `unknown component ${comp}`);
   return { id, component: componentFile(comp), start, duration: duration3, track: 1, width: size.width, height: size.height, variables: structuredClone(def.variables), params, ...extra };
 }
-function clipScene(id, m, start, max, opts = {}) {
+function clipScene(id, m, start, max, size, opts = {}) {
   const duration3 = round(Math.min(max, m.duration ?? max));
+  const far = farShape(m.width, m.height, size);
+  const whole = !!opts.whole && far;
+  const fit = whole ? { fit: "contain" } : far ? { fit: "blur" } : {};
+  let up = 0;
+  if (whole && m.width && m.height) {
+    const h = size.width * m.height / m.width / size.height;
+    if (h < 1)
+      up = round(Math.max(0, (1 - h) / 2 - 0.08) * 100);
+  }
   return {
     id,
-    media: { src: m.path, ...m.video ? opts.sound ? { volume: 1 } : { muted: true } : { motion: "zoom-in" } },
+    media: { src: m.path, ...m.video ? opts.sound ? { volume: 1 } : { muted: true } : { motion: "zoom-in" }, ...fit },
     start,
     duration: duration3,
     track: 0,
-    ...opts.transitionIn ? { transitionIn: opts.transitionIn } : {}
+    ...opts.transitionIn ? { transitionIn: opts.transitionIn } : {},
+    ...up ? { transform: { y: -up } } : {}
   };
 }
 function sequence(scenes, t2, size, parts) {
@@ -39840,6 +40082,13 @@ function sequence(scenes, t2, size, parts) {
   }
   return t2;
 }
+var on = (colour) => ({
+  "title-bg": `brand.${colour}`,
+  "title-shade": "transparent",
+  "title-fg": `brand.on-${colour}`,
+  "title-accent": `brand.accent-on-${colour}`,
+  "title-kicker-text": `brand.on-accent-on-${colour}`
+});
 var fade = (duration3 = 0.4) => ({ type: "fade", duration: duration3 });
 var BUILT_IN = [
   {
@@ -39860,14 +40109,14 @@ var BUILT_IN = [
       let t2 = 0;
       if (media2.length) {
         media2.slice(0, 4).forEach((m, i) => {
-          const clip = clipScene(`clip${i + 1}`, m, t2, 3, i ? { transitionIn: fade(0.3) } : {});
+          const clip = clipScene(`clip${i + 1}`, m, t2, 3, size, i ? { transitionIn: fade(0.3) } : {});
           scenes.push(clip);
           if (i === 0)
             scenes.push(componentScene("hook", "title", 0, clip.duration, size, { "title-bg": "transparent" }, { transitionOut: fade(0.3) }));
           t2 = round(t2 + clip.duration);
         });
       } else {
-        scenes.push(componentScene("hook", "title", 0, 3, size, { "title-bg": "brand.primary", "title-shade": "transparent" }, { transitionOut: fade(0.3) }));
+        scenes.push(componentScene("hook", "title", 0, 3, size, { ...on("primary") }, { transitionOut: fade(0.3) }));
         t2 = 3;
       }
       t2 = sequence(scenes, t2, size, [
@@ -39887,16 +40136,15 @@ var BUILT_IN = [
     board: (size, media2) => {
       const scenes = [];
       let t2 = sequence(scenes, 0, size, [
-        ["quote", "title", 3.5, {
+        ["quote", "title", 4.5, {
           "title-kicker": "AVIS CLIENT",
           "title-headline": "\xAB Un *vrai* gain de temps \xBB",
           "title-sub": "Camille Martin, Fondatrice",
-          "title-bg": "brand.primary",
-          "title-shade": "transparent"
+          ...on("primary")
         }, { transitionOut: fade(0.3) }]
       ]);
       media2.slice(0, 2).forEach((m, i) => {
-        const clip = clipScene(`clip${i + 1}`, m, t2, m.video ? 12 : 3, { sound: true, transitionIn: fade(0.3) });
+        const clip = clipScene(`clip${i + 1}`, m, t2, m.video ? 12 : 3, size, { sound: true, transitionIn: fade(0.3) });
         scenes.push(clip);
         if (i === 0)
           scenes.push(componentScene("name", "lower-third", t2, round(Math.min(4, clip.duration)), size));
@@ -39920,12 +40168,12 @@ var BUILT_IN = [
       const image2 = media2.find((m) => !m.video);
       const clips = media2.filter((m) => m !== image2).slice(0, 3);
       let t2 = sequence(scenes, 0, size, [
-        ["reveal", "title", 3, { "title-kicker": "NOUVEAU", "title-headline": "Voici *Nom du produit*", "title-sub": "Ce qu'il change, en une phrase.", "title-bg": "brand.primary", "title-shade": "transparent" }, { transitionOut: fade(0.3) }]
+        ["reveal", "title", 3, { "title-kicker": "NOUVEAU", "title-headline": "Voici *Nom du produit*", "title-sub": "Ce qu'il change, en une phrase.", ...on("primary") }, { transitionOut: fade(0.3) }]
       ]);
       if (image2)
         t2 = sequence(scenes, t2, size, [["product", "picture", 3.5, { "picture-src": image2.path, "picture-caption": "Disponible d\xE8s aujourd'hui." }, { transitionIn: { type: "zoom", duration: 0.4 } }]]);
       clips.forEach((m, i) => {
-        const clip = clipScene(`clip${i + 1}`, m, t2, 3, { transitionIn: fade(0.3) });
+        const clip = clipScene(`clip${i + 1}`, m, t2, 3, size, { transitionIn: fade(0.3) });
         scenes.push(clip);
         t2 = round(t2 + clip.duration);
       });
@@ -39952,11 +40200,11 @@ var BUILT_IN = [
         const transitionIn = i ? { type: slides[(i - 1) % slides.length], duration: 0.4 } : void 0;
         const params = { "title-kicker": `${i + 1}/${chapters.length}`, "title-headline": heads[i], "title-sub": "" };
         if (m) {
-          const clip = clipScene(`clip${i + 1}`, m, t2, 4, transitionIn ? { transitionIn } : {});
+          const clip = clipScene(`clip${i + 1}`, m, t2, 4, size, transitionIn ? { transitionIn } : {});
           scenes.push(clip, componentScene(`chapter${i + 1}`, "title", t2, clip.duration, size, { ...params, "title-bg": "transparent" }));
           t2 = round(t2 + clip.duration);
         } else {
-          t2 = sequence(scenes, t2, size, [[`chapter${i + 1}`, "title", 3, { ...params, "title-bg": i % 2 ? "brand.background" : "brand.primary", "title-shade": "transparent" }, transitionIn ? { transitionIn } : {}]]);
+          t2 = sequence(scenes, t2, size, [[`chapter${i + 1}`, "title", 3, { ...params, ...on(i % 2 ? "background" : "primary") }, transitionIn ? { transitionIn } : {}]]);
         }
       });
       t2 = sequence(scenes, t2, size, [["end", "endcard", 4, { "endcard-tagline": "\xC0 *suivre*", "endcard-cta": "S'abonner" }, { transitionIn: fade() }]]);
@@ -39972,18 +40220,18 @@ var BUILT_IN = [
     board: (size, media2) => {
       const scenes = [];
       let t2 = sequence(scenes, 0, size, [
-        ["intro", "title", 3, { "title-kicker": "TUTO", "title-headline": "Comment *faire* en 3 \xE9tapes", "title-sub": "Deux minutes, pas plus.", "title-bg": "brand.primary", "title-shade": "transparent" }, { transitionOut: fade(0.3) }]
+        ["intro", "title", 3, { "title-kicker": "TUTO", "title-headline": "Comment *faire* en 3 \xE9tapes", "title-sub": "Deux minutes, pas plus.", ...on("primary") }, { transitionOut: fade(0.3) }]
       ]);
       const steps = media2.length ? media2.slice(0, 5) : [void 0, void 0, void 0];
       const what = ["Ouvrez le projet", "Choisissez le r\xE9glage", "Exportez le r\xE9sultat", "V\xE9rifiez le rendu", "Partagez-le"];
       steps.forEach((m, i) => {
         const transitionIn = { type: "wipe-left", duration: 0.4 };
         if (m) {
-          const clip = clipScene(`clip${i + 1}`, m, t2, m.video ? 20 : 5, { transitionIn });
+          const clip = clipScene(`clip${i + 1}`, m, t2, m.video ? 20 : 5, size, { transitionIn, whole: true });
           scenes.push(clip, componentScene(`step${i + 1}`, "lower-third", t2, clip.duration, size, { "lower-third-name": `\xC9tape ${i + 1}`, "lower-third-role": what[i] }));
           t2 = round(t2 + clip.duration);
         } else {
-          t2 = sequence(scenes, t2, size, [[`step${i + 1}`, "title", 3, { "title-kicker": `\xC9TAPE ${i + 1}`, "title-headline": what[i], "title-sub": "", "title-bg": "brand.background", "title-shade": "transparent" }, { transitionIn }]]);
+          t2 = sequence(scenes, t2, size, [[`step${i + 1}`, "title", 3, { "title-kicker": `\xC9TAPE ${i + 1}`, "title-headline": what[i], "title-sub": "", ...on("background") }, { transitionIn }]]);
         }
       });
       t2 = sequence(scenes, t2, size, [
@@ -40107,7 +40355,8 @@ function createBuiltIn(dir, t2, size, opts) {
 function placeMedia(dir, t2, size, media2) {
   const files = media2.filter((m) => /\.(mp4|mov|webm|m4v|png|jpe?g|webp|gif|svg)$/i.test(m) && !/(^|[\/_.-])logo/i.test(m)).map((path) => {
     const video = /\.(mp4|mov|webm|m4v)$/i.test(path);
-    return { path, video, ...video ? { duration: probe(join19(dir, path))?.duration } : {} };
+    const p2 = probe(join19(dir, path));
+    return { path, video, ...video && p2?.duration ? { duration: p2.duration } : {}, ...p2?.width && p2.height ? { width: p2.width, height: p2.height } : {} };
   });
   if (!files.length)
     return;
@@ -40608,6 +40857,68 @@ function chooseAdapter(cap, name, env, hasText = false) {
     throw new DerushlyError("usage", `adapter ${a.id}: ${st.unavailable?.[cap] ?? st.reason}`);
   return a;
 }
+var CLINGS = new Set("le la les l' un une des du de d' au aux \xE0 a et ou en y ne n' se s' ce c' cet cette que qu' qui dont o\xF9 mon ma mes ton ta tes son sa ses notre nos votre vos leur leurs pour par sur sous dans avec sans chez vers entre jusqu'\xE0 plus tr\xE8s tout tous toute toutes si the an of to and or in on at for with from by as is are my your his her its our their this that these those very el los las del al y o con por para lo il gli di da per con der die das den dem ein eine und mit".split(" "));
+var LEADS = new Set("\xE0 de du des au aux pour par sur sous dans avec sans chez vers entre et ou mais car donc quand que qui dont o\xF9 parce puis comme jusqu'\xE0 to for with from in on at and but or because when that which who while if con por para pero porque cuando mit und aber weil wenn per ma perch\xE9 quando".split(" "));
+var bare = (t2) => t2.toLowerCase().replace(/^["«“(*]+|[*.,!?;:…»”)"]+$/g, "");
+var shownLength = (ws) => ws.reduce((n2, w) => n2 + w.text.replace(/\*/g, "").length, 0) + ws.length - 1;
+function splitPhrase(ws, lim) {
+  const n2 = ws.length;
+  if (!n2)
+    return [];
+  const open2 = [];
+  let inside2 = false;
+  ws.forEach((w, i) => {
+    if (/^["«“(]*\*/.test(w.text))
+      inside2 = true;
+    if (/[^*]\*[.,!?;:…»”)"]*$/.test(w.text) || /^\*[^*\s]+\*/.test(w.text))
+      inside2 = false;
+    open2[i] = inside2;
+  });
+  const cut2 = (j) => {
+    const before = ws[j - 1];
+    const after = ws[j];
+    let c = 0;
+    if (/[,;:]["»”)]*$/.test(before.text))
+      c -= 6;
+    if (CLINGS.has(bare(before.text)))
+      c += 12;
+    if (LEADS.has(bare(after.text)) || /^["«“(]*\*/.test(after.text))
+      c -= 3;
+    if (open2[j - 1])
+      c += 15;
+    return c;
+  };
+  const fits = (i, j) => {
+    const part = ws.slice(i, j);
+    return part.length === 1 || part.length <= lim.maxWords && shownLength(part) <= lim.maxChars && part.at(-1).end - part[0].start <= lim.maxDuration;
+  };
+  const cost = (i, j) => {
+    const part = ws.slice(i, j);
+    const len = shownLength(part);
+    let c = 10 + 0.01 * len * len;
+    if (n2 > 1 && part.length === 1)
+      c += 8;
+    if (n2 > 1 && part.at(-1).end - part[0].start < 0.8)
+      c += 6;
+    return c;
+  };
+  const best = [0];
+  const from = [0];
+  for (let j = 1; j <= n2; j++) {
+    best[j] = Infinity;
+    for (let i = j - 1; i >= 0 && (i === j - 1 || fits(i, j)); i--) {
+      const c = best[i] + cost(i, j) + (i > 0 ? cut2(i) : 0);
+      if (c < best[j]) {
+        best[j] = c;
+        from[j] = i;
+      }
+    }
+  }
+  const parts = [];
+  for (let j = n2; j > 0; j = from[j])
+    parts.unshift(ws.slice(from[j], j));
+  return parts;
+}
 function cuesFromWords(words, opts = {}) {
   const maxWords = opts.maxWords ?? 5;
   const maxChars = opts.maxChars ?? 34;
@@ -40615,24 +40926,45 @@ function cuesFromWords(words, opts = {}) {
   const gap = opts.gap ?? 0.45;
   const out = [];
   let cur = [];
+  let carry = false;
   const flush = () => {
     if (!cur.length)
       return;
     const first = cur[0];
     const last = cur.at(-1);
-    out.push({ start: first.start, end: Math.max(last.end, first.start + 0.4), text: cur.map((w) => w.text).join(" ") });
+    const texts = cur.map((w) => w.text);
+    if (carry)
+      texts[0] = texts[0].replace(/^(["«“(]*)/, "$1*");
+    let open2 = false;
+    for (const t2 of texts) {
+      if (/^["«“(]*\*/.test(t2))
+        open2 = true;
+      if (/[^*]\*[.,!?;:…»”)"]*$/.test(t2))
+        open2 = false;
+    }
+    if (open2)
+      texts[texts.length - 1] = texts.at(-1).replace(/([.,!?;:…»”)"]*)$/, "*$1");
+    carry = open2;
+    out.push({ start: first.start, end: Math.max(last.end, first.start + 0.4), text: texts.join(" ") });
     cur = [];
   };
+  let phrase = [];
+  const endPhrase = () => {
+    for (const part of splitPhrase(phrase, { maxWords, maxChars, maxDuration })) {
+      cur = part;
+      flush();
+    }
+    phrase = [];
+  };
   for (const w of words.filter((x) => x.text.trim() && !/^[♪�]+$/.test(x.text))) {
-    const prev = cur.at(-1);
-    const chars = cur.reduce((n2, x) => n2 + x.text.length + 1, 0) + w.text.length;
-    if (prev && (w.start - prev.end > gap || cur.length >= maxWords || chars > maxChars || w.end - cur[0].start > maxDuration))
-      flush();
-    cur.push({ ...w, text: w.text.trim() });
-    if (/[.!?…]["»”)]*$/.test(w.text) || /[,;:]$/.test(w.text) && cur.length >= 3)
-      flush();
+    const prev = phrase.at(-1);
+    if (prev && w.start - prev.end > gap)
+      endPhrase();
+    phrase.push({ ...w, text: w.text.trim() });
+    if (/[.!?…]["»”)]*$/.test(w.text))
+      endPhrase();
   }
-  flush();
+  endPhrase();
   const hold = opts.hold ?? 0.5;
   for (let i = 0; i < out.length; i++) {
     const a = out[i];
@@ -40652,6 +40984,44 @@ import { spawnSync as spawnSync9 } from "node:child_process";
 import { existsSync as existsSync22, mkdirSync as mkdirSync14, mkdtempSync as mkdtempSync3, rmSync as rmSync12, writeFileSync as writeFileSync8 } from "node:fs";
 import { tmpdir as tmpdir3 } from "node:os";
 import { join as join22 } from "node:path";
+
+// packages/core/dist/ops/guess-language.js
+var WORDS = {
+  en: ["the", "a", "an", "and", "is", "are", "of", "to", "in", "for", "your", "you", "with", "on", "this", "that", "it", "at", "from", "our", "we", "one", "two", "three", "when", "try", "get", "up", "free", "how", "what"],
+  fr: ["le", "la", "les", "de", "des", "du", "un", "une", "et", "est", "en", "que", "qui", "pour", "pas", "votre", "vos", "vous", "avec", "dans", "sur", "ce", "cette", "au", "aux", "nous", "plus", "deux", "trois", "quand", "essayez", "jusqu", "ne", "il", "elle", "sont"],
+  es: ["el", "la", "los", "las", "de", "del", "y", "es", "en", "que", "por", "para", "con", "un", "una", "su", "sus", "tu", "no", "lo", "al", "m\xE1s", "dos", "tres", "cuando", "pruebe", "nuestro"],
+  it: ["il", "lo", "la", "gli", "le", "di", "del", "della", "e", "\xE8", "che", "per", "con", "un", "una", "non", "sono", "al", "pi\xF9", "tuo", "tua", "due", "tre", "quando", "prova", "nostro"],
+  pt: ["o", "a", "os", "as", "de", "do", "da", "dos", "das", "e", "\xE9", "em", "que", "para", "com", "um", "uma", "n\xE3o", "seu", "sua", "no", "na", "voc\xEA", "dois", "tr\xEAs", "quando", "experimente", "nosso"]
+};
+var LETTERS = {
+  fr: /[éèêëàâçùûœîï]/g,
+  es: /[ñ¿¡áíóú]/g,
+  it: /[ìòùàè]/g,
+  pt: /[ãõçâêô]/g
+};
+function guessLanguage(text2) {
+  if (/[ऀ-ॿ]/.test(text2))
+    return "hi";
+  const lower = text2.toLowerCase();
+  const words = lower.split(/[^\p{L}]+/u).filter(Boolean);
+  if (!words.length)
+    return void 0;
+  const score = {};
+  for (const [lang, list3] of Object.entries(WORDS)) {
+    const set2 = new Set(list3);
+    score[lang] = words.filter((w) => set2.has(w)).length;
+    const letters = LETTERS[lang];
+    if (letters)
+      score[lang] += (lower.match(letters)?.length ?? 0) * 0.5;
+  }
+  const ranked = Object.entries(score).sort((a, b) => b[1] - a[1]);
+  const [best, second] = ranked;
+  if (best[1] < 1 || best[1] - second[1] < 1)
+    return void 0;
+  return best[0];
+}
+
+// packages/core/dist/ops/ai.js
 var isRemote2 = (a) => a.where === "remote";
 function adapterFor(dir, cap, name, hasText = false) {
   return chooseAdapter(cap, name, adapterEnv(dir), hasText);
@@ -40677,7 +41047,8 @@ async function generateVoice(dir, input2) {
   }
   if (!input2.id && version3)
     input2 = { ...input2, id: `${input2.clip}-${version3.id}` };
-  const language = input2.language ?? (version3 ? speechLanguage(version3.id) : s2.project.language ? speechLanguage(s2.project.language) : void 0);
+  const guessed = !input2.language && !version3 && !s2.project.language && !input2.voice ? guessLanguage(text2) : void 0;
+  const language = input2.language ?? (version3 ? speechLanguage(version3.id) : s2.project.language ? speechLanguage(s2.project.language) : guessed);
   const env = adapterEnv(dir);
   const adapter = chooseAdapter("tts", input2.adapter, env);
   const setup = adapter.setupNeeded?.("tts");
@@ -40747,7 +41118,7 @@ async function generateVoice(dir, input2) {
         clip = { id, src: path, role: "voice", start: round(input2.start), duration: round(duration3), ...input2.volume !== void 0 ? { volume: input2.volume } : {} };
         st.project.audio.push(clip);
       }
-      return { path, duration: round(duration3), adapter: adapter.id, ...speech.model ? { model: speech.model } : {}, ...speech.voice ? { voice: speech.voice } : {}, ...clip ? { clip } : {} };
+      return { path, duration: round(duration3), adapter: adapter.id, ...speech.model ? { model: speech.model } : {}, ...speech.voice ? { voice: speech.voice } : {}, ...guessed ? { language: guessed } : {}, ...clip ? { clip } : {} };
     });
   } catch (e) {
     rmSync12(full, { force: true });
@@ -40770,6 +41141,36 @@ function cut(dir, clip, out) {
   if (r2.status !== 0 || !existsSync22(out))
     throw new DerushlyError("engine", `ffmpeg could not cut ${clip.src}: ${(r2.stderr || String(r2.error)).slice(-300)}`);
 }
+function clipsToCaption(s2, ids) {
+  const sounding = s2.project.scenes.filter((sc) => sc.media && /\.(mp4|mov|webm|m4v)$/i.test(sc.media.src) && !sc.media.muted && (sc.media.volume ?? 0) > 0).map((sc) => ({ id: sc.id, src: sc.media.src, role: "voice", start: sc.start, duration: sc.duration, ...sc.media?.mediaStart ? { mediaStart: sc.media.mediaStart } : {} }));
+  const known = [...s2.project.audio, ...sounding];
+  const voices = s2.project.audio.filter((a) => a.role === "voice");
+  const clips = ids?.length ? ids.map((id) => {
+    const c = known.find((a) => a.id === id);
+    if (!c) {
+      const silent = s2.project.scenes.some((sc) => sc.id === id && sc.media);
+      throw new DerushlyError("not_found", silent ? `clip ${id} plays no sound: turn its sound on (scene_update media.volume) to caption what is said in it` : `Unknown clip "${id}" (audio clips: ${s2.project.audio.map((a) => a.id).join(", ") || "none"}; video clips with sound: ${sounding.map((a) => a.id).join(", ") || "none"})`);
+    }
+    return c;
+  }) : [...voices.length ? voices : sounding].sort((a, b) => a.start - b.start);
+  if (!clips.length)
+    throw new DerushlyError("not_found", "no voice clip, and no video clip with its sound on, to caption: give clip ids");
+  return clips;
+}
+function generatedTexts(s2, clips) {
+  const texts = clips.map((c) => s2.project.media?.[c.src]?.origin === "tts" ? s2.project.media?.[c.src]?.text : void 0);
+  return texts.every((t2) => t2) ? texts : void 0;
+}
+function scriptKnown(dir, input2 = {}) {
+  try {
+    const opened = openProject(dir);
+    const version3 = input2.version ? resolveLanguage(opened.project, input2.version) : null;
+    const s2 = version3 ? applyLanguage(opened, version3) : opened;
+    return !!generatedTexts(s2, clipsToCaption(s2, input2.clips));
+  } catch {
+    return false;
+  }
+}
 async function transcribeCaptions(dir, input2 = {}) {
   const opened = openProject(dir);
   const version3 = input2.version ? resolveLanguage(opened.project, input2.version) : null;
@@ -40777,18 +41178,12 @@ async function transcribeCaptions(dir, input2 = {}) {
     throw new DerushlyError("usage", `${input2.version} is the main language: transcribe without version`);
   const s2 = version3 ? applyLanguage(opened, version3) : opened;
   const language = input2.language ?? (version3 ? speechLanguage(version3.id) : void 0);
-  const clips = input2.clips?.length ? input2.clips.map((id) => {
-    const c = s2.project.audio.find((a) => a.id === id);
-    if (!c)
-      throw new DerushlyError("not_found", `Unknown audio clip "${id}" (clips: ${s2.project.audio.map((a) => a.id).join(", ")})`);
-    return c;
-  }) : s2.project.audio.filter((a) => a.role === "voice").sort((a, b) => a.start - b.start);
-  if (!clips.length)
-    throw new DerushlyError("not_found", "no voice clip to transcribe: give clip ids");
-  const texts = input2.text === void 0 ? [] : Array.isArray(input2.text) ? input2.text : [input2.text];
-  if (texts.length && texts.length !== clips.length) {
-    throw new DerushlyError("usage", `${clips.length} clips (${clips.map((c) => c.id).join(", ")}) but ${texts.length} text(s): give one text per clip, in that order`);
+  const clips = clipsToCaption(s2, input2.clips);
+  const given = input2.text === void 0 ? [] : Array.isArray(input2.text) ? input2.text : [input2.text];
+  if (given.length && given.length !== clips.length) {
+    throw new DerushlyError("usage", `${clips.length} clips (${clips.map((c) => c.id).join(", ")}) but ${given.length} text(s): give one text per clip, in that order`);
   }
+  const texts = given.length ? given : generatedTexts(s2, clips) ?? [];
   const env = adapterEnv(dir);
   const adapter = chooseAdapter("transcribe", input2.adapter, env, texts.length > 0);
   const work = mkdtempSync3(join22(tmpdir3(), "derushly-captions-"));
@@ -41206,8 +41601,23 @@ data: ${JSON.stringify(data)}
       log(`job ${j.id} ${kind} ${j.state}`);
       send("job", j);
       send("change", { why: kind });
+      setImmediate(nextSnapshot);
     });
     return j;
+  }
+  const waiting = [];
+  function nextSnapshot() {
+    if (job2?.state === "running")
+      return;
+    const next = waiting.shift();
+    if (!next)
+      return;
+    try {
+      noteSnapshot(next.id, next.at, next.variant);
+    } catch (e) {
+      log(`note ${next.id}: no snapshot (${e.message})`);
+      setImmediate(nextSnapshot);
+    }
   }
   const onLine = (j) => (line) => {
     j.lines.push(line.slice(0, 300));
@@ -41239,7 +41649,7 @@ data: ${JSON.stringify(data)}
       throw new DerushlyError("usage", `${k}: expected a text`);
     return v;
   };
-  const num2 = (a, k, required2 = false) => {
+  const num3 = (a, k, required2 = false) => {
     const v = a[k];
     if (v === void 0 && !required2)
       return void 0;
@@ -41250,7 +41660,7 @@ data: ${JSON.stringify(data)}
   const pick2 = (a, keys) => {
     const out = {};
     for (const k of keys) {
-      const v = num2(a, k);
+      const v = num3(a, k);
       if (v !== void 0)
         out[k] = Math.round(v * 1e3) / 1e3;
     }
@@ -41276,7 +41686,7 @@ data: ${JSON.stringify(data)}
       if (t2[k] === null)
         out[k] = null;
       else if (t2[k] !== void 0)
-        out[k] = num2(t2, k);
+        out[k] = num3(t2, k);
     return out;
   };
   const sceneExtras = (a) => {
@@ -41301,8 +41711,8 @@ data: ${JSON.stringify(data)}
       if (m[k] === null && patch)
         out[k] = null;
       else if (m[k] !== void 0)
-        out[k] = num2(m, k);
-    if (m.fit === "cover" || m.fit === "contain" || patch && m.fit === null)
+        out[k] = num3(m, k);
+    if (m.fit === "cover" || m.fit === "contain" || m.fit === "blur" || patch && m.fit === null)
       out.fit = m.fit;
     if (m.motion === "zoom-in" || m.motion === "zoom-out" || patch && m.motion === null)
       out.motion = m.motion;
@@ -41345,7 +41755,7 @@ data: ${JSON.stringify(data)}
       const media2 = a.media;
       return addScene(dir, {
         id: str(a, "id"),
-        start: num2(a, "start", true),
+        start: num3(a, "start", true),
         ...pick2(a, ["duration", "track"]),
         ...a.component ? { component: str(a, "component") } : {},
         ...a.from ? { from: str(a, "from") } : {},
@@ -41354,20 +41764,20 @@ data: ${JSON.stringify(data)}
         ...sceneExtras(a)
       }, { ripple: a.ripple === true });
     },
-    "clip.split": (a) => splitClip(dir, str(a, "id"), num2(a, "at", true)),
+    "clip.split": (a) => splitClip(dir, str(a, "id"), num3(a, "at", true)),
     "clip.trim": (a) => trimClip(dir, str(a, "id"), pick2(a, ["in", "out"]), { ripple: a.ripple === true }),
     "clip.duplicate": (a) => duplicateClip(dir, str(a, "id"), { ...pick2(a, ["at", "track"]), extend: a.extend === true }),
-    "clip.crossfade": (a) => crossfade(dir, str(a, "id"), num2(a, "duration")),
+    "clip.crossfade": (a) => crossfade(dir, str(a, "id"), num3(a, "duration")),
     "layering.set": (a) => setLayering(dir, a.layering === "default" ? "default" : "tracks"),
     "audio.add": (a) => addAudio(dir, {
       src: str(a, "src"),
-      start: num2(a, "start", true),
+      start: num3(a, "start", true),
       ...pick2(a, ["duration", "mediaStart", "volume", "fadeIn", "fadeOut", "track"]),
       ...a.role ? { role: str(a, "role") } : {},
       ...a.id ? { id: str(a, "id") } : {},
       ...a.extend === true ? { extend: true } : {}
     }),
-    "duration.set": (a) => setDuration(dir, num2(a, "duration", true)),
+    "duration.set": (a) => setDuration(dir, num3(a, "duration", true)),
     "brand.set": (a) => {
       const map2 = (k) => {
         const v = a[k];
@@ -41437,23 +41847,28 @@ data: ${JSON.stringify(data)}
       ...pick2(a, ["start", "duration"]),
       ...a.text !== void 0 ? { text: str(a, "text") } : {}
     }),
-    "caption.add": (a) => addCaption(dir, { text: str(a, "text"), start: num2(a, "start", true), duration: num2(a, "duration", true) }),
+    "caption.add": (a) => addCaption(dir, { text: str(a, "text"), start: num3(a, "start", true), duration: num3(a, "duration", true) }),
     "caption.remove": (a) => removeCaption(dir, str(a, "id")),
     "note.add": (a) => {
-      const from = num2(a, "from", true);
-      const to = num2(a, "to", true);
+      const from = num3(a, "from", true);
+      const to = num3(a, "to", true);
       const region = a.region;
       const r2 = addNote(dir, {
         from,
         to,
         text: str(a, "text"),
         ...typeof a.format === "string" && a.format ? { format: a.format } : {},
-        ...region ? { region: { x: num2(region, "x", true), y: num2(region, "y", true), w: num2(region, "w", true), h: num2(region, "h", true) } } : {}
+        ...region ? { region: { x: num3(region, "x", true), y: num3(region, "y", true), w: num3(region, "w", true), h: num3(region, "h", true) } } : {}
       });
       let snapshotJob;
+      const at = Math.min(Math.max(typeof a.at === "number" ? a.at : from, 0), Math.max(0, describe3(dir).composition.duration - 0.01));
+      const variant = typeof a.format === "string" ? a.format : void 0;
+      if (job2?.state === "running") {
+        waiting.push({ id: r2.result.id, at, ...variant ? { variant } : {} });
+        return { ...r2, snapshotQueued: true };
+      }
       try {
-        const at = typeof a.at === "number" ? a.at : from;
-        snapshotJob = noteSnapshot(r2.result.id, Math.min(Math.max(at, 0), Math.max(0, describe3(dir).composition.duration - 0.01)), typeof a.format === "string" ? a.format : void 0).id;
+        snapshotJob = noteSnapshot(r2.result.id, at, variant).id;
       } catch (e) {
         log(`note ${r2.result.id}: no snapshot (${e.message})`);
       }
@@ -41504,7 +41919,7 @@ data: ${JSON.stringify(data)}
         }
       }));
     },
-    "job.note-snapshot": (a) => noteSnapshot(str(a, "id"), num2(a, "at", true), typeof a.format === "string" ? a.format : void 0)
+    "job.note-snapshot": (a) => noteSnapshot(str(a, "id"), num3(a, "at", true), typeof a.format === "string" ? a.format : void 0)
   };
   const library = listLibrary();
   function assets() {
@@ -49981,9 +50396,9 @@ var OUTPUTS = {
   clip_edit: { ...version2, parts: list2("split: the two parts") },
   scene_delete: { ...version2 },
   timeline_update: { ...version2, changes: list2("What changed, in order") },
-  brand_update: { ...version2, removed: any2("Removed kit") },
+  brand_update: { ...version2, removed: any2("Removed kit"), created: external_exports.boolean().optional().describe("Whether the kit was new in this project") },
   adapters_list: { adapters: list2("Adapters and whether they are ready here") },
-  voice_generate: { ...version2, path: s("Audio file, relative to the project"), duration: n(), adapter: s(), license: s("Licence of the audio"), language: s("With languageVersion: that version"), replaces: s("With languageVersion: the clip it replaces there") },
+  voice_generate: { ...version2, path: s("Audio file, relative to the project"), duration: n(), adapter: s(), license: s("Licence of the audio"), language: s("With languageVersion: that version; otherwise the language guessed from the text when the project has none"), replaces: s("With languageVersion: the clip it replaces there") },
   voices_list: { voices: list2("Voices: adapter, id, language, gender, default for the language"), adapters: list2("Speech adapters and whether each can speak here") },
   voice_sample: { file: s("Sample WAV, absolute (Derushly's cache)"), url: s("file:// link of the sample"), adapter: s(), voice: s(), language: s(), text: s("What the sample says"), cached: external_exports.boolean().optional() },
   voice_replace: { ...version2, clip: s(), path: s("New audio file, relative to the project"), previous: s("Former file (kept, for undo)"), duration: n(), previousDuration: n(), adapter: s(), voice: s(), captions: any2("Captions timed again: added, removed") },
@@ -50005,7 +50420,7 @@ var OUTPUTS = {
 var outputSchema = (name) => OUTPUTS[name] ? external_exports.looseObject({ ok: external_exports.boolean(), ...OUTPUTS[name] }) : void 0;
 
 // packages/mcp/dist/server.js
-var VERSION = "0.2.0";
+var VERSION = "0.2.1";
 function openInBrowser(url2) {
   const [cmd, args] = process.platform === "win32" ? ["cmd", ["/c", "start", '""', url2.replaceAll("&", "^&")]] : process.platform === "darwin" ? ["open", [url2]] : ["xdg-open", [url2]];
   try {
@@ -50059,7 +50474,7 @@ var transition = external_exports.object({
 var mediaClip = external_exports.object({
   src: text(1e3).describe("Video or image of the project (assets/...); media_import brings files in"),
   mediaStart: seconds.optional().describe("Video: where in the file the clip starts"),
-  fit: external_exports.enum(["cover", "contain"]).optional(),
+  fit: external_exports.enum(["cover", "contain", "blur"]).optional().describe("cover: fills the frame, crops; contain: whole, plain bands; blur: whole, over a blurred copy of itself. Default: cover, or blur when the shape is far from the frame's"),
   volume: external_exports.number().min(0).max(4).optional().describe("Video: plays its sound at this gain (default silent)"),
   muted: external_exports.boolean().optional(),
   motion: external_exports.enum(["zoom-in", "zoom-out"]).optional().describe("Slow zoom over the clip")
@@ -50067,7 +50482,7 @@ var mediaClip = external_exports.object({
 var mediaPatch = external_exports.object({
   src: text(1e3).optional(),
   mediaStart: seconds.nullable().optional(),
-  fit: external_exports.enum(["cover", "contain"]).nullable().optional(),
+  fit: external_exports.enum(["cover", "contain", "blur"]).nullable().optional(),
   volume: external_exports.number().min(0).max(4).nullable().optional(),
   muted: external_exports.boolean().nullable().optional(),
   motion: external_exports.enum(["zoom-in", "zoom-out"]).nullable().optional()
@@ -50471,7 +50886,7 @@ function createServer2(opts = {}) {
   });
   const captionChange = external_exports.object({
     id: text(100).optional().describe("Caption to change or remove; omit to add one"),
-    text: text(1e3).optional().describe("Words separated by spaces; *word* = accented"),
+    text: text(1e3).optional().describe("Words separated by spaces; *word* or *several words* = accented"),
     start: seconds.optional(),
     duration: seconds.positive().optional(),
     remove: external_exports.boolean().optional()
@@ -50503,7 +50918,8 @@ function createServer2(opts = {}) {
     const done = [];
     const v0 = currentVersion(dir);
     try {
-      if (duration3 !== void 0)
+      const shorter = duration3 !== void 0 && duration3 < openProject(dir).project.composition.duration;
+      if (duration3 !== void 0 && !shorter)
         done.push({ duration: setDuration(dir, duration3).result });
       for (const a of audio ?? []) {
         if (a.src) {
@@ -50550,6 +50966,8 @@ function createServer2(opts = {}) {
         const { remove: _r, ...rest } = v;
         done.push({ format: setVariant(dir, Object.fromEntries(Object.entries(rest).filter(([, x]) => x !== void 0))).result });
       }
+      if (shorter)
+        done.push({ duration: setDuration(dir, duration3).result });
     } catch (e) {
       for (let i = 0; i <= done.length && currentVersion(dir) !== v0; i++)
         undo(dir);
@@ -50562,13 +50980,13 @@ function createServer2(opts = {}) {
   });
   tool("brand_update", {
     title: "Create, change or apply a brand kit",
-    description: "Creates or changes a brand kit (colours, font files, logos, caption style) kept in the project's brands/<id>/, and applies it (apply: true). Applied, its colours become CSS variables (--brand-<name>) the components use (colour variables take brand.<name>), its fonts and logos load in the video, and the caption style applies. Font and logo files are checked and copied into the kit. null removes an entry; remove: true removes the kit (asks first). project_get lists the kits.",
+    description: "Creates or changes a brand kit (colours, font files, logos, caption style) kept in the project's brands/<id>/, and applies it (apply: true). from: the folder of another project, whose kit (id, or fromId) is copied here with its files, to reuse a brand across videos. An unknown id with nothing to put in it is an error, not an empty kit. Applied, its colours become CSS variables (--brand-<name>) the components use (colour variables take brand.<name>), its fonts and logos load in the video, and the caption style applies. Font and logo files are checked and copied into the kit. null removes an entry; remove: true removes the kit (asks first). project_get lists the kits.",
     input: {
       ...projectArg,
       id: external_exports.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/),
       name: text(200).optional(),
       colors: external_exports.record(name40, external_exports.union([text(80), external_exports.null()])).optional().describe('{ primary: "#ff5a1f", background, text, accent... }'),
-      fonts: external_exports.record(name40, external_exports.union([external_exports.object({ file: text(1e3), family: text(100).optional(), weight: text(20).optional(), style: external_exports.enum(["normal", "italic"]).optional() }), external_exports.null()])).optional().describe("{ display: { file, family }, body: ... }: .woff2, .woff, .ttf or .otf"),
+      fonts: external_exports.record(name40, external_exports.union([text(1e3), external_exports.object({ file: text(1e3), family: text(100).optional(), weight: text(20).optional(), style: external_exports.enum(["normal", "italic"]).optional() }), external_exports.null()])).optional().describe("{ heading: file, body: { file, family } }: .woff2, .woff, .ttf or .otf; the family is read from the file name when not given. heading is used for titles, body for other texts"),
       logos: external_exports.record(name40, external_exports.union([text(1e3), external_exports.null()])).optional().describe("{ main: file }: the end card shows main"),
       captions: external_exports.union([external_exports.object({
         color: text(80).optional(),
@@ -50580,6 +50998,8 @@ function createServer2(opts = {}) {
         uppercase: external_exports.boolean().optional()
       }), external_exports.null()]).optional(),
       apply: external_exports.boolean().optional().describe("true: apply this kit; false: stop applying it"),
+      from: text(1e3).optional().describe("Folder of another project: copy its kit into this one (then the other fields change the copy)"),
+      fromId: external_exports.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/).optional().describe("With from: the kit's id there, when it differs from id"),
       remove: external_exports.boolean().optional(),
       ...confirmedArg
     }
@@ -50590,10 +51010,11 @@ function createServer2(opts = {}) {
       return { ok: true, removed: removeBrand(dir, input2.id).result };
     }
     const own2 = async (f) => isAbsolute4(f) ? folder(f) : f;
-    const fonts = input2.fonts ? Object.fromEntries(await Promise.all(Object.entries(input2.fonts).map(async ([k, v]) => [k, v ? { ...clean3(v), file: await own2(v.file) } : null]))) : void 0;
+    const fonts = input2.fonts ? Object.fromEntries(await Promise.all(Object.entries(input2.fonts).map(async ([k, v]) => [k, v === null ? null : typeof v === "string" ? { file: await own2(v) } : { ...clean3(v), file: await own2(v.file) }]))) : void 0;
     const logos = input2.logos ? Object.fromEntries(await Promise.all(Object.entries(input2.logos).map(async ([k, v]) => [k, v ? await own2(v) : null]))) : void 0;
     const captions = input2.captions === null ? null : input2.captions ? clean3(input2.captions) : void 0;
-    const r2 = setBrand(dir, clean3({ ...input2, fonts, logos, captions }));
+    const from = input2.from ? await project(input2.from) : void 0;
+    const r2 = setBrand(dir, clean3({ ...input2, fonts, logos, captions, from }));
     return { ok: true, ...r2.result, version: r2.version };
   });
   tool("adapters_list", {
@@ -50705,7 +51126,7 @@ function createServer2(opts = {}) {
   });
   tool("captions_transcribe", {
     title: "Make captions from the voice",
-    description: "Makes captions from voice clips (default: every voice clip), placed at their time and grouped into short lines; replaces the captions lying in those clips' time. With languageVersion, that version's voice lines are read and its captions written. With the script (text: one per clip, in order) the free local pause detection times it; otherwise a transcription adapter (adapters_list). A remote adapter sends the audio to the service: the user confirms first.",
+    description: "Makes captions from voice clips (default: every voice clip, else every video clip with its sound on), placed at their time and grouped into short lines; replaces the captions lying in those clips' time. clips takes audio clip ids or video clips (scenes) whose sound plays: a person speaking on camera. With languageVersion, that version's voice lines are read and its captions written. With the script (text: one per clip, in order) the free local pause detection times it; a voice made by voice_generate needs no text (its own is used); otherwise a transcription adapter (adapters_list). A remote adapter sends the audio to the service: the user confirms first.",
     input: {
       ...projectArg,
       clips: external_exports.array(text(100)).max(100).optional(),
@@ -50718,7 +51139,7 @@ function createServer2(opts = {}) {
     }
   }, async ({ project: p, confirmed, languageVersion, ...input2 }) => {
     const dir = await project(p);
-    const adapter = adapterFor(dir, "transcribe", input2.adapter, input2.text !== void 0);
+    const adapter = adapterFor(dir, "transcribe", input2.adapter, input2.text !== void 0 || scriptKnown(dir, { ...input2.clips ? { clips: input2.clips } : {}, ...languageVersion ? { version: languageVersion } : {} }));
     if (isRemote2(adapter))
       await confirm2(`Transcribe the voice clips with ${adapter.name}? The audio is sent to the service (${adapter.cost}).`, confirmed);
     const r2 = await transcribeCaptions(dir, { ...clean3(input2), ...languageVersion ? { version: languageVersion } : {}, adapter: adapter.id });
@@ -50945,7 +51366,7 @@ function createServer2(opts = {}) {
   }, true);
   tool("reference_study", {
     title: "Study a reference video",
-    description: "Reads an example video the user wants theirs to look like (a file inside the allowed folders; not a URL) and returns its format, length, pace (shots found at picture changes, cuts per minute, shot lengths), main colours and key frames as images (the middle of each shot). Take inspiration from it: format, pace, colours, where and how texts sit, the hook. The file is only read: it is not copied into a project and never rendered. Do not copy its texts, logos or footage.",
+    description: "Reads an example video the user wants theirs to look like (a file inside the allowed folders; not a URL) and returns its format, length, pace (shots found at picture changes, cuts per minute, shot lengths), main colours (palette), small vivid colours such as a logo or a button (accents) and key frames as images (the middle of each shot). Take inspiration from it: format, pace, colours, where and how texts sit, the hook. The file is only read: it is not copied into a project and never rendered. Do not copy its texts, logos or footage.",
     input: { file: text(1e3).describe("Video file inside the allowed folders"), frames: external_exports.number().int().min(1).max(12).optional().describe("Key frames to return (default 6)") },
     readOnly: true
   }, async ({ file: file3, frames }) => {
@@ -51034,7 +51455,7 @@ for (let i = 0; i < argv.length; i++) {
   else if (argv[i] === "--confirm" && argv[i + 1])
     confirm = argv[++i];
   else if (argv[i] === "--version") {
-    console.log("derushly-mcp 0.2.0");
+    console.log("derushly-mcp 0.2.1");
     process.exit(0);
   }
 }

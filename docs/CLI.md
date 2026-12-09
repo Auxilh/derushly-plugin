@@ -57,7 +57,7 @@ derushly set <dossier> <scène>.<variable>=<valeur> ...
 - **Listes** (textes répétés : notifications, puces) :
   - `night.night-t[2]=Texte` remplace un élément (numéroté à partir de 1) ;
   - `night.night-t=["a","b","c"]` remplace tous les éléments ; il en faut exactement autant qu'à l'origine.
-- **Mise en valeur** : dans les textes riches, `*mot*` met le mot en valeur.
+- **Mise en valeur** : dans les textes riches, `*mot*` met le mot en valeur, `*plusieurs mots*` le passage entier.
 
 ## Scènes, audio, sous-titres
 
@@ -85,11 +85,11 @@ caption remove <dossier> <id>
 create <dossier> --template ad --format 9x16 [--license "..."] clip1.mp4 clip2.mp4 photo.png
 create <dossier> --template testimonial interview.mp4
 media import <dossier> <fichier> ... [--license "..."] [--folder assets/vo]
-scene add <dossier> <id> --media <assets/...> --start s [--duration s] [--media-start s] [--fit cover|contain]
+scene add <dossier> <id> --media <assets/...> --start s [--duration s] [--media-start s] [--fit cover|contain|blur]
           [--volume 0..1] [--motion zoom-in|zoom-out] [--transition-in t] [--transition-out t] [--extend]
 scene add <dossier> <id> --component library:<bloc> --start s [--duration s] [variable=valeur ...]
 scene update <dossier> <id> [--transition-in t|none] [--transition-out t|none] [--src f] [--media-start s]
-          [--fit cover|contain] [--volume v|none] [--motion zoom-in|zoom-out|none] [--extend]
+          [--fit cover|contain|blur] [--volume v|none] [--motion zoom-in|zoom-out|none] [--extend]
           placement (add et update) : [--x %] [--y %] [--scale n] [--rotation deg] [--opacity 0..1] [--reset-transform]
 audio add <dossier> <assets/fichier> --start s [--id x] [--role voice|music|sfx] [--duration s] [--media-start s]
           [--volume v] [--fade-in s] [--fade-out s] [--track n] [--extend]
@@ -117,17 +117,17 @@ duration <dossier> <secondes>
 
 ```text
 brand show <dossier>
-brand set <dossier> <id> [--name "..."] [--apply] [color.<nom>=<css>] [font.<rôle>=<fichier>] [family.<rôle>="Nom"]
+brand set <dossier> <id> [--name "..."] [--apply] [--from <autre projet> [--from-id <son kit>]] [color.<nom>=<css>] [font.<rôle>=<fichier>] [family.<rôle>="Nom"]
           [logo.<nom>=<fichier>] [caption.color|highlight|background|font|size|position|uppercase=<valeur>]
 brand apply <dossier> <id>|none
 brand remove <dossier> <id>
 ```
 
-Un kit vit dans `brands/<id>/` (`kit.json`, polices, logos). Appliqué, il fournit aux blocs et aux sous-titres ses couleurs (`primary`, `background`, `text`, `accent`…), ses polices (`display`, `body`) et son logo (`main`). Une valeur vide retire l'entrée (`color.accent=`). Une variable de couleur accepte `brand.<nom>`.
+Un kit vit dans `brands/<id>/` (`kit.json`, polices, logos). Appliqué, il fournit aux blocs et aux sous-titres ses couleurs (`primary`, `background`, `text`, `accent`…), ses polices (`heading` pour les titres, aussi nommée `display` ; `body` pour le reste) et son logo (`main`). Une valeur vide retire l'entrée (`color.accent=`). Une variable de couleur accepte `brand.<nom>`.
 
 ```bash
 derushly brand set ./pub acme --apply color.primary=#2fd29f color.background=#0a0e14 \
-  font.display=./Satoshi.woff2 logo.main=./logo.svg caption.highlight=brand.primary
+  font.heading=./Satoshi.woff2 logo.main=./logo.svg caption.highlight=brand.primary
 ```
 
 ## Voix et sous-titres automatiques
@@ -139,14 +139,14 @@ voice <dossier> --text "..." | --text-file f [--adapter id] [--voice v] [--langu
 voices [<dossier>] [--adapter id] [--language fr]
 voice sample [<dossier>] [--adapter id] [--voice v] [--language fr] [--yes]
 voice replace <dossier> <clip> [--voice v] [--adapter id] [--speed n] [--language fr] [--text "..."] [--lang <code>] [--extend] [--keep-captions] [--yes]
-transcribe <dossier> [--clips vo1,vo2] [--text "..." | --text-file f] [--adapter id] [--language fr] [--keep] [--yes] [--lang <code>]
+transcribe <dossier> [--clips vo1,clip1] [--text "..." | --text-file f] [--adapter id] [--language fr] [--keep] [--yes] [--lang <code>]
 ```
 
 - `voice` écrit `assets/vo/<id>.wav` et le place à `--start`. Sans `--adapter`, c'est la voix gratuite qui parle, dans la langue du projet. Au premier usage, elle se télécharge une fois (environ 220 Mo) : la commande demande l'accord (`--yes` l'accorde) et affiche la progression. Voir [Voix et transcription](ADAPTERS.md#la-voix-gratuite).
 - `voices` liste les voix de chaque moteur, dans la langue du projet par défaut, avec la voix choisie quand on n'en nomme pas.
 - `voice sample` fait un court extrait d'une voix pour l'écouter avant de choisir. Il est gardé dans le cache : la commande donne le chemin du fichier.
 - `voice replace` fait redire une ligne déjà générée par une autre voix (ou un autre moteur, une autre vitesse). Le texte reste le même, la ligne garde sa place et ses sous-titres sont recalés. L'ancien fichier reste dans `assets/vo/`, donc `undo` remet l'ancienne voix. Pour une ligne enregistrée, `--text` donne ce qu'elle dit.
-- `transcribe` crée les sous-titres à partir des clips de voix.
+- `transcribe` crée les sous-titres à partir des clips de voix, ou du son d'un clip vidéo (`--clips clip1` : une personne filmée). Pour une voix générée par Derushly, son texte sert sans `--text`.
   - Avec le texte dit, la détection des pauses le cale gratuitement.
   - Avec `--text-file`, le fichier contient un paragraphe par clip.
   - `--keep` refuse de remplacer des sous-titres existants.
@@ -243,7 +243,7 @@ Lance l'éditeur local et l'ouvre dans le navigateur (`--no-open` affiche seulem
 | `render <dossier> [--yes] [--quality draft\|standard\|high] [--start s --end s] [--output exports/x.mp4] [--timeout min] [--force] [--variant id]` | rendu MP4 ; `--start`/`--end` rendent un extrait, `--variant` un autre format |
 | `render-status <dossier>` | état du dernier rendu (en cours, terminé, échoué, progression) |
 | `frames <dossier> <exports/x.mp4> --at s[,s...] [--out chemin]` | images PNG d'un fichier rendu, extraites par FFmpeg, dans `exports/frames/` |
-| `reference <vidéo> [--frames n] [--out chemin]` | lit une vidéo d'exemple pour s'en inspirer : format, plans et rythme, couleurs principales, images clés (1 à 12, 6 par défaut) ; voir [Vidéos de référence](#vidéos-de-référence) |
+| `reference <vidéo> [--frames n] [--out chemin]` | lit une vidéo d'exemple pour s'en inspirer : format, plans et rythme, couleurs principales et vives, images clés (1 à 12, 6 par défaut) ; voir [Vidéos de référence](#vidéos-de-référence) |
 | `doctor [--fix [--docker]] [--engine x.y.z]` | état de la machine ; `--fix` installe ce qui manque pour le rendu local (FFmpeg, moteur, navigateur) avec une barre de progression, `--fix --docker` construit l'image |
 
 ### Ce que contrôle `check`
@@ -288,7 +288,7 @@ Une vidéo d'exemple, que l'utilisateur veut prendre pour modèle, est seulement
 
 - son **format** (largeur, hauteur, le format Derushly le plus proche), sa durée, sa cadence, la présence de son ;
 - son **rythme** : les plans trouvés aux changements d'image, coupes franches comme fondus et volets (début et durée de chacun, à un quart de seconde près), le nombre de coupes par minute, la durée moyenne, la plus courte et la plus longue ;
-- ses **couleurs principales**, de la plus présente à la moins présente ;
+- ses **couleurs principales**, de la plus présente à la moins présente (`palette`), et ses **petites couleurs vives** que les principales noient, comme un logo ou un bouton (`accents`) ;
 - des **images clés** en JPEG (le milieu de chaque plan, réparties sur la vidéo quand elle a peu de plans), écrites dans le dossier Derushly (`references/`) ou dans `--out`.
 
 Seuls les fichiers vidéo locaux sont acceptés (mêmes contrôles que `media import`, 10 minutes au plus) : pas de téléchargement depuis une adresse. Pour une vidéo en ligne, l'utilisateur l'enregistre d'abord lui-même, s'il en a le droit.

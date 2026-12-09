@@ -89,13 +89,13 @@ Chaque outil publie le schéma de ses entrées et, sauf `snapshot` (qui répond 
 
 | Outil | Effet |
 | --- | --- |
-| `brand_update` | crée ou modifie un kit de marque (`id`, `name`, `colors`, `fonts`, `logos`, `captions`), l'applique (`apply`) ; `null` retire une entrée ; `remove: true` retire le kit (avec confirmation) |
+| `brand_update` | crée ou modifie un kit de marque (`id`, `name`, `colors`, `fonts`, `logos`, `captions`), l'applique (`apply`) ; `from` copie le kit d'un autre projet (son dossier ; `fromId` si son nom diffère), fichiers compris ; un nom inconnu sans contenu est refusé ; `null` retire une entrée ; `remove: true` retire le kit (avec confirmation) |
 | `adapters_list` | moteurs de voix et de transcription : où ils tournent, coût, besoins, licence, prêts ou non et pourquoi (`project` pour lire son `.env`) |
 | `voice_generate` | voix de synthèse depuis un texte (`text`, `adapter`, `voice`, `language`, `speed`, `id`, `start`, `volume`, `extend`) dans `assets/vo/` ; sans `adapter`, la voix gratuite locale (premier usage : téléchargement d'environ 220 Mo après confirmation, avec progression) ; un service distant demande confirmation |
 | `voices_list` | voix de chaque moteur (`adapter`, `language` ; par défaut la langue du projet), avec langue, genre, voix par défaut, et si chaque moteur peut parler ici |
 | `voice_sample` | court extrait d'une voix (`adapter`, `voice`, `language`), fait une fois et gardé dans le cache de Derushly, pour l'écouter avant de choisir ; renvoie le chemin et le lien `file://` |
 | `voice_replace` | redit une ligne de voix avec une autre voix, un autre moteur ou une autre vitesse (`clip`, `voice`, `adapter`, `speed`, `text`, `languageVersion`, `extend`, `captions`) : même texte, même place, sous-titres recalés ; l'ancien fichier reste, `history_undo` le remet |
-| `captions_transcribe` | sous-titres depuis les clips de voix (`clips`, `text` : un texte par clip, `adapter`, `language`, `replace`) ; un service distant demande confirmation |
+| `captions_transcribe` | sous-titres depuis les clips de voix, ou le son d'un clip vidéo (`clips`, `text` : un texte par clip, `adapter`, `language`, `replace`) ; une voix faite par `voice_generate` n'a pas besoin de `text` ; un service distant demande confirmation |
 
 Avec `languageVersion` (`en`, `ar`…), `voice_generate` lit la ligne d'une version : `clip` désigne la voix de la langue principale qu'elle remplace dans cette version, et la langue de synthèse est celle de la version. `captions_transcribe` lit alors les voix de la version et écrit ses sous-titres.
 
@@ -150,7 +150,7 @@ Les notes viennent en général de l'éditeur, où l'utilisateur les place sur u
 | `render_start` | rendu final (avec confirmation). Au premier rendu local, la question annonce le téléchargement de ce qui manque (FFmpeg, moteur, navigateur) ; `render_status` en donne alors l'avancement dans `setup` |
 | `render_status` | état du rendu en cours ou du dernier rendu |
 | `export_get` | rendus produits : chemin, URL `file:`, taille, dimensions, durée |
-| `reference_study` | lit une vidéo d'exemple (`file`, dans les dossiers autorisés ; pas d'adresse web) et renvoie son format, sa durée, son rythme (plans, coupes par minute, durées), ses couleurs principales et des images clés (`frames`, 6 par défaut, 12 au plus) comme images. La vidéo est seulement lue : jamais copiée dans un projet ni rendue. Non proposé par la version hébergée |
+| `reference_study` | lit une vidéo d'exemple (`file`, dans les dossiers autorisés ; pas d'adresse web) et renvoie son format, sa durée, son rythme (plans, coupes par minute, durées), ses couleurs principales (`palette`) et ses petites couleurs vives (`accents` : un logo, un bouton) et des images clés (`frames`, 6 par défaut, 12 au plus) comme images. La vidéo est seulement lue : jamais copiée dans un projet ni rendue. Non proposé par la version hébergée |
 | `export_frames` | images d'un fichier rendu (`file`, tel que `export_get` le donne) aux instants `at` (8 au plus), extraites par FFmpeg en quelques secondes et renvoyées comme images ; enregistrées dans `exports/frames/`. `snapshot` montre le projet, `export_frames` le fichier |
 | `editor_open` | lance l'éditeur local du projet et renvoie un lien d'ouverture à usage unique ; un second appel réutilise l'éditeur et donne un nouveau lien. `open: false` n'ouvre pas le navigateur. L'éditeur s'arrête avec le serveur |
 | `doctor` | état de la machine ; `fix: "local"` installe ce qui manque (FFmpeg, moteur, navigateur), `fix: "docker"` construit l'image (avec confirmation, progression envoyée au client) |
